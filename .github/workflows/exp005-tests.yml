@@ -1,0 +1,32 @@
+name: EXP-005 boundary sensitivity
+
+on:
+  push:
+    paths:
+      - "experiments/exp005_boundary_conditions.py"
+      - "tests/test_exp005.py"
+      - "src/chip4_elements/**"
+      - ".github/workflows/exp005-tests.yml"
+  pull_request:
+    paths:
+      - "experiments/exp005_boundary_conditions.py"
+      - "tests/test_exp005.py"
+      - "src/chip4_elements/**"
+      - ".github/workflows/exp005-tests.yml"
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Run EXP-005
+        run: python experiments/exp005_boundary_conditions.py
+      - name: Verify output
+        run: test -s artifacts/exp005/boundary_metrics.csv
