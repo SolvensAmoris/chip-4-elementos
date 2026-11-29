@@ -1,0 +1,30 @@
+name: EXP-003 tests
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "experiments/**"
+      - "tests/**"
+      - ".github/workflows/exp003-tests.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "experiments/**"
+      - "tests/**"
+      - ".github/workflows/exp003-tests.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Run EXP-003
+        run: python experiments/exp003_operator_order.py
