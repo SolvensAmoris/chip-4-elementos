@@ -7,10 +7,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 
 from chip4_elements.operators import Grid, as_grid  # noqa: E402
-from exp004_state_evolution import initial_field  # noqa: E402
+from experiments.exp004_state_evolution import initial_field  # noqa: E402
 
 BOUNDARIES = ("open", "reflect", "periodic")
 
