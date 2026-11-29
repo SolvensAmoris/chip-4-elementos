@@ -1,0 +1,32 @@
+name: EXP-004 evolution tests
+
+on:
+  push:
+    paths:
+      - "experiments/exp004_state_evolution.py"
+      - "tests/test_exp004.py"
+      - "src/chip4_elements/**"
+      - ".github/workflows/exp004-tests.yml"
+  pull_request:
+    paths:
+      - "experiments/exp004_state_evolution.py"
+      - "tests/test_exp004.py"
+      - "src/chip4_elements/**"
+      - ".github/workflows/exp004-tests.yml"
+
+jobs:
+  test-and-generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Generate EXP-004 outputs
+        run: python experiments/exp004_state_evolution.py
+      - name: Verify generated artifacts
+        run: test -s artifacts/exp004/evolution.svg && test -s artifacts/exp004/metrics.csv
