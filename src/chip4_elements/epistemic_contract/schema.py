@@ -140,6 +140,8 @@ class ContractRecord:
         )
         for scope_name, scope in scopes:
             _object(scope, scope_name)
+            if set(scope) != {"system", "experiment", "conditions"}:
+                raise SchemaError(f"{scope_name} contiene campos desconocidos")
             _required(scope, ("system", "experiment", "conditions"), scope_name)
             _object(scope["conditions"], f"{scope_name}.conditions")
             _string(scope["system"], f"{scope_name}.system")
