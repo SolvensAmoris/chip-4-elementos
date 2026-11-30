@@ -166,6 +166,10 @@ class EpistemicContractRegressionTests(unittest.TestCase):
 
     def test_authorized_scope_must_be_subset_of_executed_scope(self):
         item = valid_record()
+        item["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
         item["evidence"]["execution_conditions"]["conditions"]["alpha"] = {
             "kind": "range", "min": 0.1, "max": 0.3,
             "min_inclusive": True, "max_inclusive": True,
