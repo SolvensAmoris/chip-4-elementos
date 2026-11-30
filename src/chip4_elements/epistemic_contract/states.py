@@ -69,17 +69,18 @@ def transition_authorization(current, target, validation, outcome):
     return target
 
 
-def may_publish_result(validation, authorization):
-    """Publica un resultado experimental autorizado, sea positivo o negativo."""
+def may_publish_result(validation, outcome, authorization):
+    """Publica resultados evaluados y autorizados, positivos o negativos."""
     return (
         ValidationStatus(validation) == ValidationStatus.VALID
         and AuthorizationStatus(authorization) == AuthorizationStatus.AUTHORIZED
+        and ExperimentalOutcome(outcome) != ExperimentalOutcome.NOT_EVALUATED
     )
 
 
 def may_publish_conclusion(validation, outcome, authorization):
     """Una conclusión positiva exige resultado SUPPORTED y autorización."""
     return (
-        may_publish_result(validation, authorization)
+        may_publish_result(validation, outcome, authorization)
         and ExperimentalOutcome(outcome) == ExperimentalOutcome.SUPPORTED
     )
