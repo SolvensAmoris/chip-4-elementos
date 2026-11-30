@@ -16,13 +16,10 @@ def _scope_is_subset(accepted, tested):
         return False, "el sistema aceptado excede o difiere del sistema ensayado"
     if accepted["experiment"] != tested["experiment"]:
         return False, "el experimento aceptado difiere del experimento ensayado"
-    tested_conditions = tested["conditions"]
-    accepted_conditions = accepted["conditions"]
-    # La aceptación debe conservar todas las condiciones ensayadas. Puede añadir
-    # restricciones adicionales, pero no omitir condiciones ni ampliar sus valores.
-    for key, value in tested_conditions.items():
-        if key not in accepted_conditions or accepted_conditions[key] != value:
-            return False, f"la condición ensayada {key!r} no queda preservada en el alcance aceptado"
+    # Primera versión deliberadamente conservadora: solo admite igualdad exacta
+    # de condiciones. Los rangos/subconjuntos requieren predicados tipados.
+    if accepted["conditions"] != tested["conditions"]:
+        return False, "el alcance aceptado no coincide exactamente con las condiciones ensayadas"
     return True, ""
 
 
