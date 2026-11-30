@@ -129,7 +129,7 @@ class ContractRecord:
         protocol = parsed["protocol"]
         _string(protocol["version"], "protocol.version")
         _timestamp(protocol["preregistered_at"], "protocol.preregistered_at")
-        if protocol["analysis_type"] not in {"CONFIRMATORY", "EXPLORATORY"}:
+        if not isinstance(protocol["analysis_type"], str) or protocol["analysis_type"] not in {"CONFIRMATORY", "EXPLORATORY"}:
             raise SchemaError("protocol.analysis_type debe ser CONFIRMATORY o EXPLORATORY")
         if not isinstance(protocol["protocol_hash"], str) or len(protocol["protocol_hash"]) != 64:
             raise SchemaError("protocol.protocol_hash debe ser SHA-256 hexadecimal")
@@ -140,14 +140,14 @@ class ContractRecord:
 
         outcome = parsed["outcome"]
         allowed = {"SUPPORTED", "FAILED", "INDETERMINATE", "NOT_EVALUATED"}
-        if outcome["value"] not in allowed:
+        if not isinstance(outcome["value"], str) or outcome["value"] not in allowed:
             raise SchemaError(f"outcome.value debe pertenecer a {sorted(allowed)}")
         _string(outcome["rationale"], "outcome.rationale")
 
         evidence = parsed["evidence"]
         if not isinstance(evidence["data"], list) or not isinstance(evidence["deviations"], list):
             raise SchemaError("evidence.data y evidence.deviations deben ser listas")
-        if evidence["analysis_type"] not in {"CONFIRMATORY", "EXPLORATORY"}:
+        if not isinstance(evidence["analysis_type"], str) or evidence["analysis_type"] not in {"CONFIRMATORY", "EXPLORATORY"}:
             raise SchemaError("evidence.analysis_type debe ser CONFIRMATORY o EXPLORATORY")
         if protocol["analysis_type"] == "EXPLORATORY" and evidence["analysis_type"] == "CONFIRMATORY":
             raise SchemaError("un protocolo exploratorio no puede producir un análisis confirmatorio")

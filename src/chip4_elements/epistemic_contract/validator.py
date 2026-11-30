@@ -1,7 +1,7 @@
 """Validación semántica, prerregistro y límites del alcance ensayado."""
 
 from dataclasses import dataclass
-from .schema import ContractRecord, SchemaError, compute_protocol_hash
+from .schema import ContractRecord, IncompleteRecordError, SchemaError, compute_protocol_hash
 from .states import ValidationStatus
 
 
@@ -23,10 +23,10 @@ def _same_scope(accepted, tested):
 def validate_record(raw) -> ValidationReport:
     try:
         record = ContractRecord.from_dict(raw)
+    except IncompleteRecordError as exc:
+        return ValidationReport(ValidationStatus.INCOMPLETE, (str(exc),))
     except SchemaError as exc:
-        message = str(exc)
-        status = ValidationStatus.INCOMPLETE if "falta" in message or "faltan campos" in message else ValidationStatus.INVALID
-        return ValidationReport(status, (message,))
+        return ValidationReport(ValidationStatus.INVALID, (str(exc),))
 
     issues = []
     if record.tolerance["established_before_execution"] is not True:
@@ -48,6 +48,12 @@ def validate_record(raw) -> ValidationReport:
         record.evidence["execution_conditions"],
     ):
         issues.append("el alcance aceptado no coincide con las condiciones realmente ejecutadas")
+
+    if not _same_scope(
+        record.claim["scope"],
+        record.evidence["execution_conditions"],
+    ):
+        issues.append("el alcance del claim no coincide con las condiciones realmente ejecutadas")
 
     if record.invariant["applicable"]:
         if not record.metric["definition"].strip() or not record.metric["units"].strip():
