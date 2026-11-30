@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from .schema import ContractRecord, SchemaError
-from .states import ExperimentalOutcome, ValidationStatus
+from .states import ValidationStatus
 
 
 @dataclass(frozen=True)
@@ -18,9 +18,11 @@ def _scope_is_subset(accepted, tested):
         return False, "el experimento aceptado difiere del experimento ensayado"
     tested_conditions = tested["conditions"]
     accepted_conditions = accepted["conditions"]
-    for key, value in accepted_conditions.items():
-        if key not in tested_conditions or tested_conditions[key] != value:
-            return False, f"la condición aceptada {key!r} no está contenida en el alcance ensayado"
+    # La aceptación debe conservar todas las condiciones ensayadas. Puede añadir
+    # restricciones adicionales, pero no omitir condiciones ni ampliar sus valores.
+    for key, value in tested_conditions.items():
+        if key not in accepted_conditions or accepted_conditions[key] != value:
+            return False, f"la condición ensayada {key!r} no queda preservada en el alcance aceptado"
     return True, ""
 
 
@@ -43,9 +45,9 @@ def validate_record(raw) -> ValidationReport:
         if not record.metric["definition"].strip() or not record.metric["units"].strip():
             issues.append("el invariante requiere métrica definida y unidades")
 
-    tested_scope = record.claim["scope"]
-    accepted_scope = record.authorization["accepted_scope"]
-    contained, reason = _scope_is_subset(accepted_scope, tested_scope)
+    contained, reason = _scope_is_subset(
+        record.authorization["accepted_scope"], record.claim["scope"]
+    )
     if not contained:
         issues.append(reason)
 
