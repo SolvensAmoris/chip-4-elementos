@@ -99,6 +99,11 @@ def valid_record():
     return item
 
 
+def _rehash(item):
+    item["protocol"]["protocol_hash"] = compute_protocol_hash(item)
+    item["evidence"]["protocol_hash"] = item["protocol"]["protocol_hash"]
+
+
 class EpistemicContractRegressionTests(unittest.TestCase):
     def test_claim_scope_must_match_execution_when_authorization_matches(self):
         item = valid_record()
@@ -116,6 +121,138 @@ class EpistemicContractRegressionTests(unittest.TestCase):
             report.issues,
         )
         self.assertEqual(original_claim["conditions"]["alpha"], 0.1)
+
+    def test_claim_range_contains_single_executed_value(self):
+        item = valid_record()
+        item["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.VALID)
+
+    def test_execution_outside_claim_range_is_invalid(self):
+        item = valid_record()
+        item["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        item["evidence"]["execution_conditions"]["conditions"]["alpha"] = 0.31
+        _rehash(item)
+        report = validate_record(item)
+        self.assertEqual(report.status, ValidationStatus.INVALID)
+        self.assertTrue(any("claim" in issue for issue in report.issues))
+
+    def test_exclusive_range_endpoint_is_rejected(self):
+        item = valid_record()
+        item["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": False,
+        }
+        item["evidence"]["execution_conditions"]["conditions"]["alpha"] = 0.3
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+
+    def test_set_scope_contains_member_and_rejects_nonmember(self):
+        item = valid_record()
+        item["claim"]["scope"]["conditions"]["boundary"] = {
+            "kind": "set", "values": ["fixed-zero", "reflective"],
+        }
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.VALID)
+        item["evidence"]["execution_conditions"]["conditions"]["boundary"] = "periodic"
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+
+    def test_authorized_scope_must_be_subset_of_executed_scope(self):
+        item = valid_record()
+        item["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        item["evidence"]["execution_conditions"]["conditions"] = [
+            {"alpha": 0.1, "fraction": 0.1, "boundary": "fixed-zero"},
+            {"alpha": 0.2, "fraction": 0.1, "boundary": "fixed-zero"},
+            {"alpha": 0.3, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        item["authorization"]["accepted_scope"]["conditions"] = [
+            {"alpha": 0.1, "fraction": 0.1, "boundary": "fixed-zero"},
+            {"alpha": 0.2, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.VALID)
+        item["authorization"]["accepted_scope"]["conditions"].append(
+            {"alpha": 0.4, "fraction": 0.1, "boundary": "fixed-zero"}
+        )
+        _rehash(item)
+        report = validate_record(item)
+        self.assertEqual(report.status, ValidationStatus.INVALID)
+        self.assertTrue(any("autorizado" in issue for issue in report.issues))
+
+    def test_execution_range_cannot_claim_unverified_coverage(self):
+        item = valid_record()
+        item["evidence"]["execution_conditions"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+
+    def test_point_sets_do_not_invent_untested_cross_combinations(self):
+        item = valid_record()
+        item["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        item["claim"]["scope"]["conditions"]["temperature"] = {
+            "kind": "range", "min": 18, "max": 25,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        item["evidence"]["execution_conditions"]["conditions"] = [
+            {"alpha": 0.1, "temperature": 18, "fraction": 0.1, "boundary": "fixed-zero"},
+            {"alpha": 0.3, "temperature": 25, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        item["authorization"]["accepted_scope"]["conditions"] = [
+            {"alpha": 0.1, "temperature": 25, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+        item["authorization"]["accepted_scope"]["conditions"] = [
+            {"alpha": 0.1, "temperature": 18, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.VALID)
+
+    def test_missing_condition_dimension_is_not_unrestricted(self):
+        item = valid_record()
+        del item["evidence"]["execution_conditions"]["conditions"]["fraction"]
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+
+    def test_empty_conditions_are_incomplete_not_unrestricted(self):
+        item = valid_record()
+        item["claim"]["scope"]["conditions"] = {}
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INCOMPLETE)
+
+    def test_unknown_scope_fields_are_invalid(self):
+        item = valid_record()
+        item["claim"]["scope"]["unrecognized"] = "ignored?"
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+
+    def test_malformed_or_unknown_condition_descriptors_are_invalid(self):
+        malformed = (
+            {"kind": "range", "min": 0.1, "max": 0.3},
+            {"kind": "unknown", "values": [1]},
+            {"kind": "set", "values": ["A", "A"]},
+        )
+        for descriptor in malformed:
+            with self.subTest(descriptor=descriptor):
+                item = valid_record()
+                item["claim"]["scope"]["conditions"]["alpha"] = descriptor
+                _rehash(item)
+                self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
 
     def test_protocol_analysis_type_with_unhashable_values_returns_report(self):
         for bad_value in ([], {}):
