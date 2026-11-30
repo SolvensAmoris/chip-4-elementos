@@ -143,14 +143,38 @@ class ContractRecord:
             if set(scope) != {"system", "experiment", "conditions"}:
                 raise SchemaError(f"{scope_name} contiene campos desconocidos")
             _required(scope, ("system", "experiment", "conditions"), scope_name)
-            _object(scope["conditions"], f"{scope_name}.conditions")
-            if not scope["conditions"]:
-                raise IncompleteRecordError(f"{scope_name}.conditions debe declarar al menos una dimensión")
+            conditions = scope["conditions"]
             _string(scope["system"], f"{scope_name}.system")
             _string(scope["experiment"], f"{scope_name}.experiment")
-            for key, domain in scope["conditions"].items():
-                _string(key, f"{scope_name}.conditions key")
-                _validate_condition_domain(domain, f"{scope_name}.conditions.{key}")
+            if scope_name == "claim.scope":
+                _object(conditions, f"{scope_name}.conditions")
+                if not conditions:
+                    raise IncompleteRecordError(f"{scope_name}.conditions debe declarar al menos una dimensión")
+                for key, domain in conditions.items():
+                    _string(key, f"{scope_name}.conditions key")
+                    _validate_condition_domain(domain, f"{scope_name}.conditions.{key}")
+            else:
+                # La ejecución y la autorización describen puntos realmente probados,
+                # no rangos declarados ni productos cartesianos inferidos.
+                if isinstance(conditions, dict):
+                    points = [conditions]
+                elif isinstance(conditions, list) and conditions:
+                    points = conditions
+                else:
+                    raise IncompleteRecordError(f"{scope_name}.conditions debe contener uno o más puntos ejecutados")
+                dimensions = None
+                for index, point in enumerate(points):
+                    _object(point, f"{scope_name}.conditions[{index}]")
+                    if not point:
+                        raise IncompleteRecordError(f"{scope_name}.conditions[{index}] no puede estar vacío")
+                    if dimensions is None:
+                        dimensions = set(point)
+                    elif set(point) != dimensions:
+                        raise SchemaError(f"{scope_name}.conditions debe usar las mismas dimensiones en todos los puntos")
+                    for key, value in point.items():
+                        _string(key, f"{scope_name}.conditions key")
+                        if not _is_scalar(value):
+                            raise SchemaError(f"{scope_name}.conditions.{key} debe ser un valor escalar exacto")
 
         _object(parsed["hypothesis"]["conditions"], "hypothesis.conditions")
         inv = parsed["invariant"]
