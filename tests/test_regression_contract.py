@@ -170,24 +170,58 @@ class EpistemicContractRegressionTests(unittest.TestCase):
             "kind": "range", "min": 0.1, "max": 0.3,
             "min_inclusive": True, "max_inclusive": True,
         }
-        item["evidence"]["execution_conditions"]["conditions"]["alpha"] = {
-            "kind": "range", "min": 0.1, "max": 0.3,
-            "min_inclusive": True, "max_inclusive": True,
-        }
-        item["authorization"]["accepted_scope"]["conditions"]["alpha"] = {
-            "kind": "range", "min": 0.15, "max": 0.2,
-            "min_inclusive": True, "max_inclusive": True,
-        }
+        item["evidence"]["execution_conditions"]["conditions"] = [
+            {"alpha": 0.1, "fraction": 0.1, "boundary": "fixed-zero"},
+            {"alpha": 0.2, "fraction": 0.1, "boundary": "fixed-zero"},
+            {"alpha": 0.3, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        item["authorization"]["accepted_scope"]["conditions"] = [
+            {"alpha": 0.1, "fraction": 0.1, "boundary": "fixed-zero"},
+            {"alpha": 0.2, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
         _rehash(item)
         self.assertEqual(validate_record(item).status, ValidationStatus.VALID)
-        item["authorization"]["accepted_scope"]["conditions"]["alpha"] = {
-            "kind": "range", "min": 0.15, "max": 0.4,
-            "min_inclusive": True, "max_inclusive": True,
-        }
+        item["authorization"]["accepted_scope"]["conditions"].append(
+            {"alpha": 0.4, "fraction": 0.1, "boundary": "fixed-zero"}
+        )
         _rehash(item)
         report = validate_record(item)
         self.assertEqual(report.status, ValidationStatus.INVALID)
         self.assertTrue(any("autorizado" in issue for issue in report.issues))
+
+    def test_execution_range_cannot_claim_unverified_coverage(self):
+        item = valid_record()
+        item["evidence"]["execution_conditions"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+
+    def test_point_sets_do_not_invent_untested_cross_combinations(self):
+        item = valid_record()
+        item["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        item["claim"]["scope"]["conditions"]["temperature"] = {
+            "kind": "range", "min": 18, "max": 25,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        item["evidence"]["execution_conditions"]["conditions"] = [
+            {"alpha": 0.1, "temperature": 18, "fraction": 0.1, "boundary": "fixed-zero"},
+            {"alpha": 0.3, "temperature": 25, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        item["authorization"]["accepted_scope"]["conditions"] = [
+            {"alpha": 0.1, "temperature": 25, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+        item["authorization"]["accepted_scope"]["conditions"] = [
+            {"alpha": 0.1, "temperature": 18, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.VALID)
 
     def test_missing_condition_dimension_is_not_unrestricted(self):
         item = valid_record()
