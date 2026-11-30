@@ -28,34 +28,50 @@ def _range_contains_value(domain, value):
     return lower and upper
 
 def _condition_contains(outer, inner):
-    """True cuando el dominio inner está enteramente dentro de outer."""
-    outer_kind = outer.get("kind") if isinstance(outer, dict) else None
-    inner_kind = inner.get("kind") if isinstance(inner, dict) else None
-    if outer_kind == "range":
-        if inner_kind == "range":
-            return _range_contains(outer, inner)
-        if inner_kind == "set":
-            return all(_range_contains_value(outer, value) for value in inner["values"])
+    """True si el valor puntual inner está permitido por el dominio outer."""
+    kind = outer.get("kind") if isinstance(outer, dict) else None
+    if kind == "range":
         return _range_contains_value(outer, inner)
-    if outer_kind == "set":
-        allowed = outer["values"]
-        if inner_kind == "set":
-            return all(any(_scalar_equal(v, candidate) for candidate in allowed) for v in inner["values"])
-        if inner_kind == "range":
-            return False
-        return any(_scalar_equal(inner, candidate) for candidate in allowed)
-    if inner_kind in {"range", "set"}:
-        return False
+    if kind == "set":
+        return any(_scalar_equal(inner, candidate) for candidate in outer["values"])
     return _scalar_equal(outer, inner)
 
-def scope_contains(outer, inner):
-    """True si todo el alcance inner está permitido por outer."""
-    if outer["system"] != inner["system"] or outer["experiment"] != inner["experiment"]:
+def _points(conditions):
+    return [conditions] if isinstance(conditions, dict) else conditions
+
+def scope_contains(claim_scope, execution_scope):
+    """Comprueba que cada punto ejecutado está dentro del dominio del claim."""
+    if (
+        claim_scope["system"] != execution_scope["system"]
+        or claim_scope["experiment"] != execution_scope["experiment"]
+    ):
         return False
-    outer_conditions, inner_conditions = outer["conditions"], inner["conditions"]
-    if set(outer_conditions) != set(inner_conditions):
+    allowed = claim_scope["conditions"]
+    for point in _points(execution_scope["conditions"]):
+        if set(allowed) != set(point):
+            return False
+        if not all(_condition_contains(allowed[key], point[key]) for key in allowed):
+            return False
+    return True
+
+def _point_equal(left, right):
+    return set(left) == set(right) and all(
+        _scalar_equal(left[key], right[key]) for key in left
+    )
+
+def execution_contains_authorization(execution_scope, accepted_scope):
+    """La autorización solo puede aceptar puntos contenidos en la ejecución."""
+    if (
+        execution_scope["system"] != accepted_scope["system"]
+        or execution_scope["experiment"] != accepted_scope["experiment"]
+    ):
         return False
-    return all(_condition_contains(outer_conditions[key], inner_conditions[key]) for key in outer_conditions)
+    executed = _points(execution_scope["conditions"])
+    accepted = _points(accepted_scope["conditions"])
+    return all(
+        any(_point_equal(point, tested) for tested in executed)
+        for point in accepted
+    )
 
 def validate_record(raw) -> ValidationReport:
     try:
@@ -81,8 +97,11 @@ def validate_record(raw) -> ValidationReport:
 
     if not scope_contains(record.claim["scope"], record.evidence["execution_conditions"]):
         issues.append("el alcance ejecutado no está contenido en el alcance declarado por el claim")
-    if not scope_contains(record.evidence["execution_conditions"], record.authorization["accepted_scope"]):
-        issues.append("el alcance autorizado excede las condiciones realmente ejecutadas")
+    if not execution_contains_authorization(
+        record.evidence["execution_conditions"],
+        record.authorization["accepted_scope"],
+    ):
+        issues.append("el alcance autorizado incluye condiciones que no fueron ejecutadas")
 
     if record.invariant["applicable"]:
         if not record.metric["definition"].strip() or not record.metric["units"].strip():
