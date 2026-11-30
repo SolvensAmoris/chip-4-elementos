@@ -15,6 +15,7 @@ on:
       - "src/chip4_elements/epistemic_contract/**"
       - "tests/test_epistemic_contract.py"
       - "tests/test_regression_contract.py"
+      - "tests/test_synthetic_e2e_contract.py"
       - ".github/workflows/epistemic-contract.yml"
 
 permissions:
@@ -25,9 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Run epistemic contract tests
