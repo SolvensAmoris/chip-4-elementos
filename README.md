@@ -3,26 +3,24 @@
 Investigación exploratoria sobre computación física y soportes materiales de información. El repositorio separa simulaciones numéricas, protocolos experimentales y evidencia física.
 
 ## EXP-003 · Orden de operadores
-
-Compara `X = R180(D(A))` con `Y = D(R180(A))`. Véase [docs/EXP-003.md](docs/EXP-003.md).
+Compara `X = R180(D(A))` con `Y = D(R180(A))`. [Protocolo](docs/EXP-003.md).
 
 ## EXP-004 · Evolución temporal
-
-Evoluciona un campo sintético durante 50 pasos y genera una hoja de calor SVG y un CSV con métricas por paso.
-
+Evoluciona un campo sintético durante 50 pasos y genera SVG y CSV.
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
 python experiments/exp004_state_evolution.py
 ```
+Artefactos en `artifacts/exp004/`: snapshots 0, 1, 5, 10, 25, 50 y métricas de masa, pico y centroide. [Protocolo](docs/EXP-004.md).
 
-Artefactos generados en `artifacts/exp004/`:
-- `evolution.svg`: snapshots 0, 1, 5, 10, 25 y 50.
-- `metrics.csv`: masa, pico y centroide en cada paso.
-
-Detalles: [docs/EXP-004.md](docs/EXP-004.md).
+## EXP-005 · Condiciones de frontera
+Compara fronteras abierta, reflectiva/no-flujo y periódica desde el mismo estado inicial. Evalúa la masa retenida y documenta cómo la frontera afecta la evolución.
+```bash
+python experiments/exp005_boundary_conditions.py
+```
+Genera `artifacts/exp005/boundary_metrics.csv`. [Protocolo](docs/EXP-005.md).
 
 ## Estado epistemológico
+Los experimentos son simulaciones matemáticas sintéticas. No equivalen a evidencia de computación acústica ni a resultados físicos sobre grafito, ultrasonido o sinterización. Los experimentos físicos requieren calibración, controles, instrumentación y datos reproducibles.
 
-Los experimentos actuales son simulaciones matemáticas sintéticas. No equivalen a evidencia de computación acústica ni a resultados físicos sobre grafito, ultrasonido o sinterización. Los experimentos físicos requieren calibración, controles, instrumentación y datos reproducibles.
-
-**NO EVIDENCE → NO ACCEPTANCE.** Cada experimento debe declarar hipótesis, parámetros, métricas, criterios de aceptación y límites de inferencia.
+**NO EVIDENCE → NO ACCEPTANCE.** Cada experimento declara hipótesis, parámetros, métricas, criterios de aceptación y límites de inferencia.
