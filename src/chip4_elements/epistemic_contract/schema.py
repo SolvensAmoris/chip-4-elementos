@@ -1,11 +1,17 @@
-"""Estructuras estrictas del contrato; usa solo la biblioteca estándar."""
+"""Esquema estricto y huella de prerregistro del contrato epistemológico."""
 
 from dataclasses import dataclass
-from typing import Any
+from datetime import datetime
+import hashlib
+import json
 
 
 class SchemaError(ValueError):
     pass
+
+
+class IncompleteRecordError(SchemaError):
+    """El registro carece de secciones o campos obligatorios."""
 
 
 def _object(value, name):
@@ -17,13 +23,48 @@ def _object(value, name):
 def _required(obj, keys, name):
     missing = [key for key in keys if key not in obj]
     if missing:
-        raise SchemaError(f"{name}: faltan campos {', '.join(missing)}")
+        raise IncompleteRecordError(f"{name}: faltan campos {', '.join(missing)}")
 
 
 def _string(value, name):
     if not isinstance(value, str) or not value.strip():
         raise SchemaError(f"{name} debe ser texto no vacío")
     return value
+
+
+def _timestamp(value, name):
+    _string(value, name)
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise SchemaError(f"{name} debe ser una fecha ISO-8601") from exc
+    if parsed.tzinfo is None:
+        raise SchemaError(f"{name} debe incluir zona horaria")
+    return parsed
+
+
+def protocol_payload(raw):
+    """Campos congelados antes de ejecutar; excluye resultados y evidencia."""
+    return {
+        "claim": raw["claim"],
+        "hypothesis": raw["hypothesis"],
+        "invariant": raw["invariant"],
+        "metric": raw["metric"],
+        "tolerance": raw["tolerance"],
+        "protocol": {
+            "version": raw["protocol"]["version"],
+            "preregistered_at": raw["protocol"]["preregistered_at"],
+            "analysis_type": raw["protocol"]["analysis_type"],
+        },
+    }
+
+
+def compute_protocol_hash(raw):
+    canonical = json.dumps(
+        protocol_payload(raw), sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -33,6 +74,7 @@ class ContractRecord:
     invariant: dict
     metric: dict
     tolerance: dict
+    protocol: dict
     outcome: dict
     evidence: dict
     authorization: dict
@@ -46,21 +88,31 @@ class ContractRecord:
             "invariant": ("property", "applicable", "measurement_method"),
             "metric": ("name", "definition", "units"),
             "tolerance": ("value", "justification", "established_before_execution"),
+            "protocol": ("version", "preregistered_at", "protocol_hash", "analysis_type"),
             "outcome": ("value", "rationale"),
-            "evidence": ("data", "code_revision", "parameters", "hashes", "execution_record"),
+            "evidence": ("data", "code_revision", "parameters", "hashes",
+                         "execution_record", "execution_conditions", "protocol_hash",
+                         "executed_at", "deviations"),
             "authorization": ("criterion", "authorized_by", "accepted_scope"),
         }
         parsed = {}
         for section, required in sections.items():
-            value = _object(raw.get(section), section)
+            if section not in raw:
+                raise IncompleteRecordError(f"falta la sección {section}")
+            value = _object(raw[section], section)
             _required(value, required, section)
             parsed[section] = value
 
-        claim_scope = _object(parsed["claim"]["scope"], "claim.scope")
-        _required(claim_scope, ("system", "experiment", "conditions"), "claim.scope")
-        _object(claim_scope["conditions"], "claim.scope.conditions")
-        _object(parsed["hypothesis"]["conditions"], "hypothesis.conditions")
+        for scope_name, scope in (
+            ("claim.scope", parsed["claim"]["scope"]),
+            ("evidence.execution_conditions", parsed["evidence"]["execution_conditions"]),
+            ("authorization.accepted_scope", parsed["authorization"]["accepted_scope"]),
+        ):
+            _object(scope, scope_name)
+            _required(scope, ("system", "experiment", "conditions"), scope_name)
+            _object(scope["conditions"], f"{scope_name}.conditions")
 
+        _object(parsed["hypothesis"]["conditions"], "hypothesis.conditions")
         inv = parsed["invariant"]
         if not isinstance(inv["applicable"], bool):
             raise SchemaError("invariant.applicable debe ser booleano")
@@ -68,10 +120,23 @@ class ContractRecord:
         _string(inv["measurement_method"], "invariant.measurement_method")
 
         tol = parsed["tolerance"]
+        if not isinstance(tol["value"], str) or not tol["value"].strip():
+            raise SchemaError("tolerance.value debe ser texto no vacío")
         if not isinstance(tol["established_before_execution"], bool):
             raise SchemaError("tolerance.established_before_execution debe ser booleano")
-        _string(str(tol["value"]), "tolerance.value")
         _string(tol["justification"], "tolerance.justification")
+
+        protocol = parsed["protocol"]
+        _string(protocol["version"], "protocol.version")
+        _timestamp(protocol["preregistered_at"], "protocol.preregistered_at")
+        if protocol["analysis_type"] not in {"CONFIRMATORY", "EXPLORATORY"}:
+            raise SchemaError("protocol.analysis_type debe ser CONFIRMATORY o EXPLORATORY")
+        if not isinstance(protocol["protocol_hash"], str) or len(protocol["protocol_hash"]) != 64:
+            raise SchemaError("protocol.protocol_hash debe ser SHA-256 hexadecimal")
+        try:
+            int(protocol["protocol_hash"], 16)
+        except ValueError as exc:
+            raise SchemaError("protocol.protocol_hash no es hexadecimal") from exc
 
         outcome = parsed["outcome"]
         allowed = {"SUPPORTED", "FAILED", "INDETERMINATE", "NOT_EVALUATED"}
@@ -80,24 +145,24 @@ class ContractRecord:
         _string(outcome["rationale"], "outcome.rationale")
 
         evidence = parsed["evidence"]
-        if not isinstance(evidence["data"], list):
-            raise SchemaError("evidence.data debe ser una lista")
+        if not isinstance(evidence["data"], list) or not isinstance(evidence["deviations"], list):
+            raise SchemaError("evidence.data y evidence.deviations deben ser listas")
         for key in ("parameters", "hashes"):
             _object(evidence[key], f"evidence.{key}")
-        for key in ("code_revision", "execution_record"):
+        for key in ("code_revision", "execution_record", "protocol_hash"):
             _string(evidence[key], f"evidence.{key}")
+        executed = _timestamp(evidence["executed_at"], "evidence.executed_at")
+        preregistered = _timestamp(protocol["preregistered_at"], "protocol.preregistered_at")
+        if executed <= preregistered:
+            raise SchemaError("la ejecución debe ocurrir después del prerregistro")
 
         auth = parsed["authorization"]
-        _string(auth["criterion"], "authorization.criterion")
-        _string(auth["authorized_by"], "authorization.authorized_by")
-        accepted = _object(auth["accepted_scope"], "authorization.accepted_scope")
-        _required(accepted, ("system", "experiment", "conditions"), "authorization.accepted_scope")
-        _object(accepted["conditions"], "authorization.accepted_scope.conditions")
-
+        for key in ("criterion", "authorized_by"):
+            _string(auth[key], f"authorization.{key}")
         for key in ("id", "statement"):
             _string(parsed["claim"][key], f"claim.{key}")
-        _string(claim_scope["system"], "claim.scope.system")
-        _string(claim_scope["experiment"], "claim.scope.experiment")
+        _string(parsed["claim"]["scope"]["system"], "claim.scope.system")
+        _string(parsed["claim"]["scope"]["experiment"], "claim.scope.experiment")
         _string(parsed["hypothesis"]["expected_result"], "hypothesis.expected_result")
         for key in ("name", "definition", "units"):
             _string(parsed["metric"][key], f"metric.{key}")
