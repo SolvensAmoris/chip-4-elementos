@@ -146,7 +146,7 @@ class EpistemicContractTests(unittest.TestCase):
         self.assertEqual(validate_record(item).status, ValidationStatus.VALID)
 
     def test_failed_can_be_published_as_result(self):
-        self.assertTrue(may_publish_result(ValidationStatus.VALID, AuthorizationStatus.AUTHORIZED))
+        self.assertTrue(may_publish_result(ValidationStatus.VALID, ExperimentalOutcome.FAILED, AuthorizationStatus.AUTHORIZED))
 
     def test_failed_cannot_be_published_as_positive_conclusion(self):
         self.assertFalse(may_publish_conclusion(
@@ -156,6 +156,12 @@ class EpistemicContractTests(unittest.TestCase):
     def test_supported_can_be_published_as_conclusion(self):
         self.assertTrue(may_publish_conclusion(
             ValidationStatus.VALID, ExperimentalOutcome.SUPPORTED, AuthorizationStatus.AUTHORIZED
+        ))
+
+    def test_not_evaluated_cannot_be_published_as_result(self):
+        self.assertFalse(may_publish_result(
+            ValidationStatus.VALID, ExperimentalOutcome.NOT_EVALUATED,
+            AuthorizationStatus.AUTHORIZED
         ))
 
     def test_invalid_record_cannot_be_authorized(self):
