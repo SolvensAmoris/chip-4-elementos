@@ -55,19 +55,24 @@ def record():
             "accepted_scope": {
                 "system": "CHIP-4-elementos",
                 "experiment": "EXP-003",
-                "conditions": {"alpha": 0.1, "fraction": 0.1},
+                "conditions": {"alpha": 0.1, "fraction": 0.1, "boundary": "fixed-zero"},
             },
         },
     }
 
 
 class EpistemicContractTests(unittest.TestCase):
-    def test_valid_record_and_narrower_scope(self):
+    def test_valid_record_with_same_scope(self):
         self.assertEqual(validate_record(record()).status, ValidationStatus.VALID)
 
     def test_scope_expansion_is_invalid(self):
         item = record()
         item["authorization"]["accepted_scope"]["conditions"]["alpha"] = [0.0, 0.25]
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+
+    def test_omitting_tested_conditions_is_invalid(self):
+        item = record()
+        item["authorization"]["accepted_scope"]["conditions"] = {}
         self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
 
     def test_post_execution_tolerance_is_invalid(self):
