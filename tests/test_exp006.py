@@ -9,6 +9,13 @@ class Exp006Tests(unittest.TestCase):
         self.assertEqual(len(rows), 16)
         self.assertEqual(len({(r["alpha"], r["drift"]) for r in rows}), 16)
 
+    def test_generator_inputs_are_not_consumed_by_validation(self):
+        rows = run(alphas=(x for x in (0.1, 0.2)),
+                   drifts=(x for x in (0.0, 0.1)), steps=1, size=9)
+        self.assertEqual(len(rows), 4)
+        self.assertEqual({(r["alpha"], r["drift"]) for r in rows},
+                         {(0.1, 0.0), (0.1, 0.1), (0.2, 0.0), (0.2, 0.1)})
+
     def test_reflective_boundary_conserves_mass(self):
         rows = run(alphas=(0.1,), drifts=(0.1,), steps=5, size=9)
         self.assertAlmostEqual(rows[0]["mass_fraction"], 1.0, places=10)
