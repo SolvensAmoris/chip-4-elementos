@@ -23,7 +23,7 @@ python experiments/exp006_parameter_sensitivity.py
 ```
 Genera `artifacts/exp006/parameter_sensitivity.csv`. [Protocolo](docs/EXP-006.md).
 
-## Estado epistemológico
+## Contrato de alcance epistemológico\nCada condición se representa como escalar exacto, rango con límites e inclusividad explícitos o conjunto enumerado. La ejecución debe estar contenida en el claim (E ⊆ C) y la autorización debe estar contenida en la ejecución (A ⊆ E). Las dimensiones deben coincidir; una clave omitida nunca significa “cualquier valor”. Esta inclusión no demuestra generalización estadística a todo el rango. Consulta docs/EPISTEMIC_SCOPE.md.\n\n## Estado epistemológico
 Los experimentos son simulaciones matemáticas sintéticas. No equivalen a evidencia de computación acústica ni a resultados físicos sobre grafito, ultrasonido o sinterización. Los experimentos físicos requieren calibración, controles, instrumentación y datos reproducibles.
 
 **NO EVIDENCE → NO ACCEPTANCE.** Cada experimento declara hipótesis, parámetros, métricas, criterios de aceptación y límites de inferencia.
