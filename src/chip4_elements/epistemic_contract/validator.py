@@ -1,7 +1,7 @@
-"""Validación semántica, pre-registro y límites de alcance."""
+"""Validación semántica, prerregistro y límites del alcance ensayado."""
 
 from dataclasses import dataclass
-from .schema import ContractRecord, SchemaError
+from .schema import ContractRecord, SchemaError, compute_protocol_hash
 from .states import ValidationStatus
 
 
@@ -11,16 +11,13 @@ class ValidationReport:
     issues: tuple[str, ...]
 
 
-def _scope_is_subset(accepted, tested):
-    if accepted["system"] != tested["system"]:
-        return False, "el sistema aceptado excede o difiere del sistema ensayado"
-    if accepted["experiment"] != tested["experiment"]:
-        return False, "el experimento aceptado difiere del experimento ensayado"
-    # Primera versión deliberadamente conservadora: solo admite igualdad exacta
-    # de condiciones. Los rangos/subconjuntos requieren predicados tipados.
-    if accepted["conditions"] != tested["conditions"]:
-        return False, "el alcance aceptado no coincide exactamente con las condiciones ensayadas"
-    return True, ""
+def _same_scope(accepted, tested):
+    # Política inicial fail-closed: igualdad exacta; no infiere rangos.
+    return (
+        accepted["system"] == tested["system"]
+        and accepted["experiment"] == tested["experiment"]
+        and accepted["conditions"] == tested["conditions"]
+    )
 
 
 def validate_record(raw) -> ValidationReport:
@@ -28,25 +25,35 @@ def validate_record(raw) -> ValidationReport:
         record = ContractRecord.from_dict(raw)
     except SchemaError as exc:
         message = str(exc)
-        status = ValidationStatus.INCOMPLETE if "faltan campos" in message else ValidationStatus.INVALID
+        status = ValidationStatus.INCOMPLETE if "falta" in message or "faltan campos" in message else ValidationStatus.INVALID
         return ValidationReport(status, (message,))
 
     issues = []
     if record.tolerance["established_before_execution"] is not True:
         issues.append("la tolerancia no fue establecida antes de la ejecución")
-    if not record.tolerance["justification"].strip():
-        issues.append("la tolerancia carece de justificación")
+
+    try:
+        expected_hash = compute_protocol_hash(raw)
+    except (TypeError, ValueError):
+        expected_hash = None
+    if expected_hash is None or record.protocol["protocol_hash"] != expected_hash:
+        issues.append("la huella del protocolo no coincide con el contenido prerregistrado")
+    if record.evidence["protocol_hash"] != record.protocol["protocol_hash"]:
+        issues.append("la ejecución no referencia la huella del protocolo prerregistrado")
+    if record.evidence["deviations"] and record.protocol["analysis_type"] != "EXPLORATORY":
+        issues.append("una ejecución con desviaciones debe clasificarse como EXPLORATORY")
+
+    if not _same_scope(
+        record.authorization["accepted_scope"],
+        record.evidence["execution_conditions"],
+    ):
+        issues.append("el alcance aceptado no coincide con las condiciones realmente ejecutadas")
+
     if record.invariant["applicable"]:
-        if not record.invariant["measurement_method"].strip():
-            issues.append("el invariante requiere método de medición")
         if not record.metric["definition"].strip() or not record.metric["units"].strip():
             issues.append("el invariante requiere métrica definida y unidades")
-
-    contained, reason = _scope_is_subset(
-        record.authorization["accepted_scope"], record.claim["scope"]
-    )
-    if not contained:
-        issues.append(reason)
+        if not record.invariant["measurement_method"].strip():
+            issues.append("el invariante requiere método de medición")
 
     if issues:
         return ValidationReport(ValidationStatus.INVALID, tuple(issues))
