@@ -322,3 +322,156 @@ class EpistemicContractRegressionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BaseMutationPairTests(unittest.TestCase):
+    """Cada mutación parte de un registro que primero debe ser VALID."""
+
+    def assert_valid_base(self, item):
+        report = validate_record(item)
+        self.assertEqual(
+            report.status, ValidationStatus.VALID,
+            f"El fixture base no es válido: {report.issues}",
+        )
+
+    def assert_invalid_for(self, item, fragment):
+        report = validate_record(item)
+        self.assertEqual(report.status, ValidationStatus.INVALID, report.issues)
+        self.assertTrue(
+            any(fragment in issue.lower() for issue in report.issues),
+            f"Rechazo por motivo distinto de {fragment!r}: {report.issues}",
+        )
+
+    def test_synthetic_base_record_is_valid(self):
+        self.assert_valid_base(valid_record())
+
+    def test_pair_authorization_expansion_is_rejected_for_scope(self):
+        base = valid_record()
+        self.assert_valid_base(base)
+
+        mutated = deepcopy(base)
+        # Única mutación semántica: aceptar alpha=0.2, no ejecutado.
+        mutated["authorization"]["accepted_scope"]["conditions"]["alpha"] = 0.2
+
+        self.assert_invalid_for(mutated, "autorizado")
+
+    def test_pair_claim_narrowing_excludes_the_executed_point(self):
+        base = valid_record()
+        base["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        _rehash(base)
+        self.assert_valid_base(base)
+
+        mutated = deepcopy(base)
+        # Única mutación semántica: el claim pasa de rango a valor exacto.
+        mutated["claim"]["scope"]["conditions"]["alpha"] = 0.05
+        _rehash(mutated)
+
+        self.assert_invalid_for(mutated, "claim")
+
+    def test_pair_untested_cross_combination_is_rejected(self):
+        base = valid_record()
+        base["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        base["claim"]["scope"]["conditions"]["temperature"] = {
+            "kind": "range", "min": 18, "max": 25,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        base["evidence"]["execution_conditions"]["conditions"] = [
+            {"alpha": 0.1, "temperature": 18, "fraction": 0.1, "boundary": "fixed-zero"},
+            {"alpha": 0.3, "temperature": 25, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        base["authorization"]["accepted_scope"]["conditions"] = [
+            {"alpha": 0.1, "temperature": 18, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        _rehash(base)
+        self.assert_valid_base(base)
+
+        mutated = deepcopy(base)
+        # Solo cambia el punto solicitado para autorización. Esa combinación
+        # está dentro del claim, pero no aparece entre los puntos ejecutados.
+        mutated["authorization"]["accepted_scope"]["conditions"] = [
+            {"alpha": 0.1, "temperature": 25, "fraction": 0.1, "boundary": "fixed-zero"},
+        ]
+        _rehash(mutated)
+
+        self.assert_invalid_for(mutated, "autorizado")
+
+    def test_pair_malformed_analysis_type_returns_invalid_without_exception(self):
+        base = valid_record()
+        self.assert_valid_base(base)
+
+        mutated = deepcopy(base)
+        mutated["protocol"]["analysis_type"] = []
+
+        report = validate_record(mutated)
+        self.assertEqual(report.status, ValidationStatus.INVALID)
+        self.assertTrue(any("analysis_type" in issue for issue in report.issues))
+
+    def test_pair_missing_required_field_returns_incomplete(self):
+        base = valid_record()
+        self.assert_valid_base(base)
+
+        mutated = deepcopy(base)
+        del mutated["evidence"]["execution_record"]
+
+        report = validate_record(mutated)
+        self.assertEqual(report.status, ValidationStatus.INCOMPLETE)
+
+    def test_pair_protocol_hash_tampering_is_rejected_as_integrity_failure(self):
+        base = valid_record()
+        self.assert_valid_base(base)
+
+        mutated = deepcopy(base)
+        # Solo se altera el hash declarado; no se recalcula.
+        mutated["protocol"]["protocol_hash"] = "0" * 64
+
+        self.assert_invalid_for(mutated, "huella")
+
+    def test_scope_regression_test_kills_disabled_scope_guard(self):
+        base = valid_record()
+        base["claim"]["scope"]["conditions"]["alpha"] = {
+            "kind": "range", "min": 0.1, "max": 0.3,
+            "min_inclusive": True, "max_inclusive": True,
+        }
+        _rehash(base)
+        self.assert_valid_base(base)
+
+        mutated = deepcopy(base)
+        mutated["claim"]["scope"]["conditions"]["alpha"] = 0.05
+        _rehash(mutated)
+        self.assert_invalid_for(mutated, "claim")
+
+        # Mutante controlado: simula eliminar la regla E ⊆ C.
+        with patch(
+            "chip4_elements.epistemic_contract.validator.scope_contains",
+            return_value=True,
+        ):
+            mutant_report = validate_record(mutated)
+        self.assertEqual(
+            mutant_report.status, ValidationStatus.VALID,
+            "La prueba no depende de la regla de inclusión del claim.",
+        )
+
+    def test_authorization_regression_test_kills_disabled_authorization_guard(self):
+        base = valid_record()
+        self.assert_valid_base(base)
+
+        mutated = deepcopy(base)
+        mutated["authorization"]["accepted_scope"]["conditions"]["alpha"] = 0.2
+        self.assert_invalid_for(mutated, "autorizado")
+
+        # Mutante controlado: simula eliminar la regla A ⊆ E.
+        with patch(
+            "chip4_elements.epistemic_contract.validator.execution_contains_authorization",
+            return_value=True,
+        ):
+            mutant_report = validate_record(mutated)
+        self.assertEqual(
+            mutant_report.status, ValidationStatus.VALID,
+            "La prueba no depende de la regla de contención de autorización.",
+        )
