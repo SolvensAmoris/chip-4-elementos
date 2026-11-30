@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import math
 import sys
 from pathlib import Path
 
@@ -30,12 +31,34 @@ def centroid(grid):
     return cx, cy
 
 
+def _materialize_parameter_values(values, name):
+    """Materialize one-shot iterables and validate their numeric contents."""
+    try:
+        values = tuple(values)
+    except TypeError as exc:
+        raise ValueError(f"{name} debe ser un iterable de números") from exc
+
+    if not values:
+        raise ValueError(f"{name} no puede estar vacío")
+    for value in values:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"cada valor de {name} debe ser numérico")
+        if not math.isfinite(value):
+            raise ValueError(f"cada valor de {name} debe ser finito")
+    return values
+
+
 def run(alphas=ALPHAS, drifts=DRIFTS, steps=DEFAULT_STEPS, size=31):
     # Materialize before validation: generators are one-shot iterables.
-    alphas = tuple(alphas)
-    drifts = tuple(drifts)
+    alphas = _materialize_parameter_values(alphas, "alphas")
+    drifts = _materialize_parameter_values(drifts, "drifts")
+
+    if isinstance(steps, bool) or not isinstance(steps, int):
+        raise ValueError("steps debe ser un entero")
     if steps < 0:
         raise ValueError("steps debe ser >= 0")
+    if isinstance(size, bool) or not isinstance(size, int):
+        raise ValueError("size debe ser un entero")
     if size < 5:
         raise ValueError("size debe ser >= 5")
     if any(not 0 <= a <= 0.25 for a in alphas):
