@@ -1,4 +1,3 @@
-import copy
 import unittest
 
 from chip4_elements.epistemic_contract.schema import compute_protocol_hash
@@ -65,6 +64,7 @@ def record():
             "protocol_hash": "",
             "executed_at": "2026-11-29T10:05:00-08:00",
             "deviations": [],
+            "analysis_type": "CONFIRMATORY",
         },
         "authorization": {
             "criterion": "Revisión posterior del registro.",
@@ -140,9 +140,7 @@ class EpistemicContractTests(unittest.TestCase):
     def test_documented_deviation_can_be_exploratory(self):
         item = record()
         item["evidence"]["deviations"] = ["Se modificó el filtro después de ejecutar."]
-        item["protocol"]["analysis_type"] = "EXPLORATORY"
-        item["protocol"]["protocol_hash"] = compute_protocol_hash(item)
-        item["evidence"]["protocol_hash"] = item["protocol"]["protocol_hash"]
+        item["evidence"]["analysis_type"] = "EXPLORATORY"
         self.assertEqual(validate_record(item).status, ValidationStatus.VALID)
 
     def test_failed_can_be_published_as_result(self):
