@@ -1,0 +1,34 @@
+name: EXP-006 parameter sensitivity
+
+on:
+  push:
+    paths:
+      - "experiments/exp006_parameter_sensitivity.py"
+      - "tests/test_exp006.py"
+      - "experiments/exp005_boundary_conditions.py"
+      - "experiments/exp004_state_evolution.py"
+      - ".github/workflows/exp006-tests.yml"
+  pull_request:
+    paths:
+      - "experiments/exp006_parameter_sensitivity.py"
+      - "tests/test_exp006.py"
+      - "experiments/exp005_boundary_conditions.py"
+      - "experiments/exp004_state_evolution.py"
+      - ".github/workflows/exp006-tests.yml"
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Run EXP-006
+        run: python experiments/exp006_parameter_sensitivity.py
+      - name: Verify output
+        run: test "$(($(wc -l < artifacts/exp006/parameter_sensitivity.csv)))" -eq 17
