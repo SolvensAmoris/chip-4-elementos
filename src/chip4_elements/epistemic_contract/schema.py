@@ -144,6 +144,8 @@ class ContractRecord:
                 raise SchemaError(f"{scope_name} contiene campos desconocidos")
             _required(scope, ("system", "experiment", "conditions"), scope_name)
             _object(scope["conditions"], f"{scope_name}.conditions")
+            if not scope["conditions"]:
+                raise IncompleteRecordError(f"{scope_name}.conditions debe declarar al menos una dimensión")
             _string(scope["system"], f"{scope_name}.system")
             _string(scope["experiment"], f"{scope_name}.experiment")
             for key, domain in scope["conditions"].items():
