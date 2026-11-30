@@ -195,6 +195,12 @@ class EpistemicContractRegressionTests(unittest.TestCase):
         _rehash(item)
         self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
 
+    def test_empty_conditions_are_incomplete_not_unrestricted(self):
+        item = valid_record()
+        item["claim"]["scope"]["conditions"] = {}
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INCOMPLETE)
+
     def test_unknown_scope_fields_are_invalid(self):
         item = valid_record()
         item["claim"]["scope"]["unrecognized"] = "ignored?"
