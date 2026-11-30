@@ -40,7 +40,7 @@ def validate_record(raw) -> ValidationReport:
         issues.append("la huella del protocolo no coincide con el contenido prerregistrado")
     if record.evidence["protocol_hash"] != record.protocol["protocol_hash"]:
         issues.append("la ejecución no referencia la huella del protocolo prerregistrado")
-    if record.evidence["deviations"] and record.protocol["analysis_type"] != "EXPLORATORY":
+    if record.evidence["deviations"] and record.evidence["analysis_type"] != "EXPLORATORY":
         issues.append("una ejecución con desviaciones debe clasificarse como EXPLORATORY")
 
     if not _same_scope(
