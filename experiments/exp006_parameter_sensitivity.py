@@ -31,6 +31,9 @@ def centroid(grid):
 
 
 def run(alphas=ALPHAS, drifts=DRIFTS, steps=DEFAULT_STEPS, size=31):
+    # Materialize before validation: generators are one-shot iterables.
+    alphas = tuple(alphas)
+    drifts = tuple(drifts)
     if steps < 0:
         raise ValueError("steps debe ser >= 0")
     if size < 5:
