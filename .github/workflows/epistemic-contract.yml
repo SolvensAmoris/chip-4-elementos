@@ -6,6 +6,7 @@ on:
     paths:
       - "src/chip4_elements/epistemic_contract/**"
       - "tests/test_epistemic_contract.py"
+      - "tests/test_regression_contract.py"
       - ".github/workflows/epistemic-contract.yml"
   push:
     branches: [main]
@@ -30,4 +31,4 @@ jobs:
       - name: Run epistemic contract tests
         env:
           PYTHONPATH: src
-        run: python -m unittest discover -s tests -p "test_epistemic_contract.py" -v
+        run: python -m unittest discover -s tests -p "test_*contract.py" -v
