@@ -191,6 +191,12 @@ class EpistemicContractRegressionTests(unittest.TestCase):
         _rehash(item)
         self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
 
+    def test_unknown_scope_fields_are_invalid(self):
+        item = valid_record()
+        item["claim"]["scope"]["unrecognized"] = "ignored?"
+        _rehash(item)
+        self.assertEqual(validate_record(item).status, ValidationStatus.INVALID)
+
     def test_malformed_or_unknown_condition_descriptors_are_invalid(self):
         malformed = (
             {"kind": "range", "min": 0.1, "max": 0.3},
