@@ -366,7 +366,7 @@ class BaseMutationPairTests(unittest.TestCase):
 
         mutated = deepcopy(base)
         # Única mutación semántica: el claim pasa de rango a valor exacto.
-        mutated["claim"]["scope"]["conditions"]["alpha"] = 0.1
+        mutated["claim"]["scope"]["conditions"]["alpha"] = 0.05
         _rehash(mutated)
 
         self.assert_invalid_for(mutated, "claim")
@@ -442,7 +442,7 @@ class BaseMutationPairTests(unittest.TestCase):
         self.assert_valid_base(base)
 
         mutated = deepcopy(base)
-        mutated["claim"]["scope"]["conditions"]["alpha"] = 0.1
+        mutated["claim"]["scope"]["conditions"]["alpha"] = 0.05
         _rehash(mutated)
         self.assert_invalid_for(mutated, "claim")
 
