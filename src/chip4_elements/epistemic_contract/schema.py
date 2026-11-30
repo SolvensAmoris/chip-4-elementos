@@ -92,7 +92,7 @@ class ContractRecord:
             "outcome": ("value", "rationale"),
             "evidence": ("data", "code_revision", "parameters", "hashes",
                          "execution_record", "execution_conditions", "protocol_hash",
-                         "executed_at", "deviations"),
+                         "executed_at", "deviations", "analysis_type"),
             "authorization": ("criterion", "authorized_by", "accepted_scope"),
         }
         parsed = {}
@@ -147,6 +147,10 @@ class ContractRecord:
         evidence = parsed["evidence"]
         if not isinstance(evidence["data"], list) or not isinstance(evidence["deviations"], list):
             raise SchemaError("evidence.data y evidence.deviations deben ser listas")
+        if evidence["analysis_type"] not in {"CONFIRMATORY", "EXPLORATORY"}:
+            raise SchemaError("evidence.analysis_type debe ser CONFIRMATORY o EXPLORATORY")
+        if protocol["analysis_type"] == "EXPLORATORY" and evidence["analysis_type"] == "CONFIRMATORY":
+            raise SchemaError("un protocolo exploratorio no puede producir un análisis confirmatorio")
         for key in ("parameters", "hashes"):
             _object(evidence[key], f"evidence.{key}")
         for key in ("code_revision", "execution_record", "protocol_hash"):
