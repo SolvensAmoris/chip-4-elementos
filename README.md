@@ -84,7 +84,6 @@ chip-4-elementos/
 ├── experiments/           # Scripts EXP-003 a EXP-006
 ├── src/chip4_elements/    # Código fuente
 ├── tests/                 # Pruebas unitarias y regresiones
-├── artifacts/              # Salidas generadas por los experimentos
 └── index.html              # Presentación web del proyecto
 ```
 
