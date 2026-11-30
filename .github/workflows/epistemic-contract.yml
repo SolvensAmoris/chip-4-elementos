@@ -7,6 +7,7 @@ on:
       - "src/chip4_elements/epistemic_contract/**"
       - "tests/test_epistemic_contract.py"
       - "tests/test_regression_contract.py"
+      - "tests/test_synthetic_e2e_contract.py"
       - ".github/workflows/epistemic-contract.yml"
   push:
     branches: [main]
