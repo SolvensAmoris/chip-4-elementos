@@ -30,15 +30,10 @@ class StateTransitionError(ValueError):
 
 _VALIDATION_TRANSITIONS = {
     ValidationStatus.PENDING: {
-        ValidationStatus.VALID,
-        ValidationStatus.INVALID,
-        ValidationStatus.INCOMPLETE,
-        ValidationStatus.REJECTED,
+        ValidationStatus.VALID, ValidationStatus.INVALID,
+        ValidationStatus.INCOMPLETE, ValidationStatus.REJECTED,
     },
-    ValidationStatus.INCOMPLETE: {
-        ValidationStatus.PENDING,
-        ValidationStatus.INVALID,
-    },
+    ValidationStatus.INCOMPLETE: {ValidationStatus.PENDING, ValidationStatus.INVALID},
     ValidationStatus.INVALID: {ValidationStatus.PENDING},
     ValidationStatus.VALID: {ValidationStatus.PENDING, ValidationStatus.REJECTED},
     ValidationStatus.REJECTED: {ValidationStatus.PENDING},
@@ -60,7 +55,6 @@ def transition_authorization(current, target, validation, outcome):
     target = AuthorizationStatus(target)
     validation = ValidationStatus(validation)
     outcome = ExperimentalOutcome(outcome)
-
     if target == current:
         return target
     if current != AuthorizationStatus.NOT_REQUESTED:
@@ -75,9 +69,18 @@ def transition_authorization(current, target, validation, outcome):
     return target
 
 
-def may_publish(validation, authorization):
-    """Publicar una conclusión exige validación VALID y autorización explícita."""
+def may_publish_result(validation, outcome, authorization):
+    """Publica resultados evaluados y autorizados, positivos o negativos."""
     return (
         ValidationStatus(validation) == ValidationStatus.VALID
         and AuthorizationStatus(authorization) == AuthorizationStatus.AUTHORIZED
+        and ExperimentalOutcome(outcome) != ExperimentalOutcome.NOT_EVALUATED
+    )
+
+
+def may_publish_conclusion(validation, outcome, authorization):
+    """Una conclusión positiva exige resultado SUPPORTED y autorización."""
+    return (
+        may_publish_result(validation, outcome, authorization)
+        and ExperimentalOutcome(outcome) == ExperimentalOutcome.SUPPORTED
     )

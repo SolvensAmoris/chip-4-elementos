@@ -1,0 +1,33 @@
+name: Epistemic Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/chip4_elements/epistemic_contract/**"
+      - "tests/test_epistemic_contract.py"
+      - ".github/workflows/epistemic-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/chip4_elements/epistemic_contract/**"
+      - "tests/test_epistemic_contract.py"
+      - ".github/workflows/epistemic-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test-epistemic-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run epistemic contract tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_epistemic_contract.py" -v
