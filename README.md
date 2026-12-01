@@ -19,6 +19,7 @@ Este repositorio desarrolla modelos numéricos reproducibles y contratos formale
 
 | Código | Experimento | Qué evalúa |
 | :--- | :--- | :--- |
+| **EXP-002** | Triangulación dinámica | Explora relaciones entre tres movimientos: puente, perturbador, mediador, cierre y bloqueo de fase. |
 | **EXP-003** | Orden de operadores | Compara `X = R(D(A))` con `Y = D(R(A))` sobre una matriz asimétrica sintética de 5×5. Evalúa si el orden de rotación, difusión y deriva cambia el resultado. |
 | **EXP-004** | Evolución temporal | Aplica durante 50 pasos un operador de difusión y deriva a un campo sintético de dos gaussianas en una matriz 31×31. Registra masa, valor máximo y centroide. |
 | **EXP-005** | Condiciones de frontera | Compara condiciones abierta, reflectiva/no-flujo y periódica, manteniendo el mismo estado inicial y el mismo operador. |
