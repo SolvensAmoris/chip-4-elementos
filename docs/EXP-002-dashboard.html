@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMVFD · EXP-002</title>
+<style>
+:root{color-scheme:light}body{margin:0;background:#f8fafc;color:#0f172a;font:16px system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:28px}h1{font-size:2rem;margin-bottom:4px}
+.sub{color:#475569}.note{background:#fff7ed;border-left:4px solid #d97706;padding:14px;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+article,section{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin:16px 0}
+svg{width:100%;height:auto}.muted{color:#64748b;font-size:.9rem}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0}
+</style></head>
+<body><main>
+<h1>SMVFD · EXP-002</h1><p class="sub">Triangulación dinámica de tres movimientos: puente · perturbador · mediador</p>
+<p class="note"><b>Alcance:</b> simulación sintética reproducible. Los resultados describen el generador y sus parámetros; no demuestran causalidad física ni representan observaciones astronómicas.</p>
+<div class="grid">
+<article><h2>Puente</h2><p>PLV inicial: AB 0.300 · AC 0.893 · BC 0.870.</p><p>Al sustituir C por un oscilador independiente, AC cae a 0.713 y BC a 0.381.</p><p class="muted">Ablación del mediador diseñado en la simulación.</p></article>
+<article><h2>Perturbador</h2><p>AB cambia −0.001; AC cambia +0.600; BC cambia +0.120.</p><p><b>Mensis:</b> t ≈ 2900 · canal dual_edge_C.</p><p class="muted">A y B permanecen relacionados mientras las dos aristas de C se alteran.</p></article>
+<article><h2>Mediador</h2><p>C se desvía aproximadamente 1200 unidades antes que AB.</p><p><b>Mensis:</b> t ≈ 2300 · canal dual_edge_C.</p><p class="muted">La anticipación se mide retrospectivamente dentro del escenario sintético.</p></article>
+</div>
+<section><h2>Relaciones triangulares</h2>
+<table><thead><tr><th>Relación</th><th>Definición</th><th>Función</th></tr></thead>
+<tbody><tr><td>r_AB</td><td>f_B / f_A</td><td>Relación B respecto de A</td></tr>
+<tr><td>r_BC</td><td>f_C / f_B</td><td>Relación C respecto de B</td></tr>
+<tr><td>r_AC</td><td>f_C / f_A</td><td>Relación C respecto de A</td></tr>
+<tr><td>E</td><td>|r_AB · r_BC − r_AC| / |r_AC|</td><td>Error relativo de cierre</td></tr>
+<tr><td>R</td><td>Media de los tres PLV</td><td>Bloqueo de fase global por parejas</td></tr></tbody></table>
+</section>
+<section><h2>Lectura del experimento</h2>
+<p>El error de cierre E no fue suficiente para detectar todos los cambios. En el escenario perturbador, una relación por pareja pierde bloqueo de fase mientras E permanece pequeño. Por eso Mensis combina el canal de cierre con la desviación simultánea de AC y BC durante tres ventanas consecutivas.</p>
+<svg viewBox="0 0 900 250" role="img" aria-label="Cambio de las tres relaciones en el escenario mediador">
+<text x="12" y="20" font-size="14" fill="#475569">Escenario mediador · razones estimadas</text>
+<line x1="55" y1="210" x2="865" y2="210" stroke="#94a3b8"/>
+<polyline fill="none" stroke="#2563eb" stroke-width="4" points="55,55 250,55 390,55 510,95 650,145 865,145"/>
+<polyline fill="none" stroke="#d97706" stroke-width="4" points="55,190 250,190 390,190 510,170 650,160 865,160"/>
+<polyline fill="none" stroke="#059669" stroke-width="4" points="55,135 250,135 390,110 510,110 650,110 865,110"/>
+<text x="55" y="238" font-size="12" fill="#64748b">inicio</text><text x="800" y="238" font-size="12" fill="#64748b">tiempo →</text>
+</svg>
+<p class="muted">Esquema visual de la transición; la serie numérica reproducible se genera en artifacts/exp002/metrics.csv.</p>
+</section>
+<section><h2>Estado CHIP</h2><p>Registro clasificado como <b>EXPLORATORY</b>; outcome general <b>INDETERMINATE</b>. La validación del contrato controla integridad del registro y alcance ejecutado. No autoriza una conclusión científica.</p></section>
+<p class="muted">Semilla 42002 · 6000 muestras · ventana 1000 · paso 200 · persistencia 3 ventanas.</p>
+</main></body></html>
