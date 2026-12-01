@@ -1,0 +1,98 @@
+{
+  "claim": {
+    "id": "SMVFD-EXP002-C001",
+    "statement": "El análisis de tres movimientos sintéticos puede revelar patrones de puente, perturbación localizada y anticipación de transición que no aparecen en una sola relación por parejas.",
+    "scope": {
+      "system": "SMVFD",
+      "experiment": "EXP-002",
+      "conditions": {
+        "scenario": {"kind": "set", "values": ["bridge", "perturber", "mediator"]},
+        "seed": 42002,
+        "window": 1000,
+        "step": 200
+      }
+    }
+  },
+  "hypothesis": {
+    "expected_result": "Los escenarios producirán firmas relacionales distintas; el cambio de C podrá detectarse mediante sus dos aristas antes de que cambie AB en el escenario mediador.",
+    "conditions": {
+      "signals": "synthetic quadrature I/Q",
+      "analysis": "pairwise phase regression and PLV",
+      "persistence_windows": 3
+    }
+  },
+  "invariant": {
+    "property": "Las relaciones se estiman por parejas; la autorización no excede las condiciones ejecutadas.",
+    "applicable": true,
+    "measurement_method": "Regresión lineal independiente de fase sobre fase por arista; PLV de residuo de fase racional; comprobación del contrato CHIP."
+  },
+  "metric": {
+    "name": "r_AB, r_BC, r_AC, E, R_pair",
+    "definition": "Razones de frecuencia por regresión; E=abs(r_AB*r_BC-r_AC)/abs(r_AC); R_pair=media de PLV de AB, BC y AC.",
+    "units": "razón adimensional; E adimensional; PLV en [0,1]"
+  },
+  "tolerance": {
+    "value": "Umbral E = mediana de las primeras 3 ventanas + max(6*1.4826*MAD, 0.0005); desviación dual AC/BC > 0.05; persistencia = 3 ventanas.",
+    "justification": "Parámetros exploratorios fijados para la corrida final; no se presentan como umbrales universales.",
+    "established_before_execution": true
+  },
+  "protocol": {
+    "version": "0.1.0",
+    "preregistered_at": "2026-12-01T15:42:22Z",
+    "protocol_hash": "753da56294333663ffeeb9af8a5ad434b8cf268a6be9a86762417739a3d1792a",
+    "analysis_type": "EXPLORATORY"
+  },
+  "outcome": {
+    "value": "INDETERMINATE",
+    "rationale": "Los tres patrones sintéticos se reproducen bajo el generador definido. No se demuestra causalidad física, generalización ni capacidad predictiva fuera de estos escenarios."
+  },
+  "evidence": {
+    "data": [
+      "artifacts/exp002/results.json",
+      "artifacts/exp002/metrics.csv",
+      "docs/EXP-002-dashboard.html"
+    ],
+    "code_revision": "d2927421f52f5cfb99c987acd4d7f29d3eacaca6",
+    "parameters": {
+      "seed": 42002,
+      "samples": 6000,
+      "window": 1000,
+      "step": 200,
+      "persistence_windows": 3,
+      "dual_edge_threshold": 0.05
+    },
+    "hashes": {
+      "code_commit": "d2927421f52f5cfb99c987acd4d7f29d3eacaca6",
+      "protocol_sha256": "753da56294333663ffeeb9af8a5ad434b8cf268a6be9a86762417739a3d1792a"
+    },
+    "execution_record": "SMVFD-EXP002-20261201-FINAL-01",
+    "execution_conditions": {
+      "system": "SMVFD",
+      "experiment": "EXP-002",
+      "conditions": [
+        {"scenario": "bridge", "seed": 42002, "window": 1000, "step": 200},
+        {"scenario": "perturber", "seed": 42002, "window": 1000, "step": 200},
+        {"scenario": "mediator", "seed": 42002, "window": 1000, "step": 200}
+      ]
+    },
+    "protocol_hash": "753da56294333663ffeeb9af8a5ad434b8cf268a6be9a86762417739a3d1792a",
+    "executed_at": "2026-12-01T15:42:55.441957Z",
+    "deviations": [
+      "Corridas exploratorias preliminares informaron ajustes de ruido de fase y del umbral dual; el registro corresponde únicamente a la corrida final posterior al congelamiento del protocolo."
+    ],
+    "analysis_type": "EXPLORATORY"
+  },
+  "authorization": {
+    "criterion": "Validación estructural del alcance ejecutado; no se solicita autorización de conclusión científica.",
+    "authorized_by": "NO_SOLICITADA",
+    "accepted_scope": {
+      "system": "SMVFD",
+      "experiment": "EXP-002",
+      "conditions": [
+        {"scenario": "bridge", "seed": 42002, "window": 1000, "step": 200},
+        {"scenario": "perturber", "seed": 42002, "window": 1000, "step": 200},
+        {"scenario": "mediator", "seed": 42002, "window": 1000, "step": 200}
+      ]
+    }
+  }
+}
