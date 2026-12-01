@@ -1,0 +1,24 @@
+{
+  "experiment": "SMVFD-EXP-002",
+  "version": "0.1.0",
+  "preregistered_at": "2026-12-01T15:42:22Z",
+  "analysis_type": "EXPLORATORY",
+  "seed": 42002,
+  "samples": 6000,
+  "window": 1000,
+  "step": 200,
+  "persistence_windows": 3,
+  "closure_threshold": "median(initial 3 E) + max(6 * 1.4826 * MAD, 0.0005)",
+  "dual_edge_threshold": 0.05,
+  "relationships": {
+    "r_AB": "f_B/f_A",
+    "r_BC": "f_C/f_B",
+    "r_AC": "f_C/f_A"
+  },
+  "metrics": {
+    "E": "abs(r_AB*r_BC-r_AC)/abs(r_AC)",
+    "R": "mean of pairwise phase-locking values (PLV)"
+  },
+  "scenarios": ["bridge", "perturber", "mediator"],
+  "known_exploratory_history": "Earlier exploratory runs informed the final threshold and phase-wander settings. This record describes the frozen final run only; it is not confirmatory."
+}

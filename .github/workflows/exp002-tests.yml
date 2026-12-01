@@ -1,0 +1,48 @@
+name: SMVFD EXP-002 triad
+
+on:
+  push:
+    paths:
+      - "experiments/exp002_triad.py"
+      - "tests/test_exp002.py"
+      - "tests/test_exp002_contract.py"
+      - "docs/EXP-002.md"
+      - "docs/EXP-002-preregistration.json"
+      - "docs/EXP-002-contract.json"
+      - "docs/EXP-002-dashboard.html"
+      - ".github/workflows/exp002-tests.yml"
+  pull_request:
+    paths:
+      - "experiments/exp002_triad.py"
+      - "tests/test_exp002.py"
+      - "tests/test_exp002_contract.py"
+      - "docs/EXP-002.md"
+      - "docs/EXP-002-preregistration.json"
+      - "docs/EXP-002-contract.json"
+      - "docs/EXP-002-dashboard.html"
+      - ".github/workflows/exp002-tests.yml"
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate experiment and CHIP contract
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_exp002*.py" -v
+      - name: Generate EXP-002 artifacts
+        run: python experiments/exp002_triad.py
+      - name: Verify generated outputs
+        run: |
+          test -s artifacts/exp002/results.json
+          test -s artifacts/exp002/metrics.csv
+          test -s artifacts/exp002/index.html
+      - name: Preserve generated artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: smvfd-exp002-results
+          path: artifacts/exp002/

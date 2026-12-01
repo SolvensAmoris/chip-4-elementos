@@ -19,6 +19,7 @@ Este repositorio desarrolla modelos numéricos reproducibles y contratos formale
 
 | Código | Experimento | Qué evalúa |
 | :--- | :--- | :--- |
+| **EXP-002** | Triangulación dinámica | Explora relaciones entre tres movimientos: puente, perturbador, mediador, cierre y bloqueo de fase. |
 | **EXP-003** | Orden de operadores | Compara `X = R(D(A))` con `Y = D(R(A))` sobre una matriz asimétrica sintética de 5×5. Evalúa si el orden de rotación, difusión y deriva cambia el resultado. |
 | **EXP-004** | Evolución temporal | Aplica durante 50 pasos un operador de difusión y deriva a un campo sintético de dos gaussianas en una matriz 31×31. Registra masa, valor máximo y centroide. |
 | **EXP-005** | Condiciones de frontera | Compara condiciones abierta, reflectiva/no-flujo y periódica, manteniendo el mismo estado inicial y el mismo operador. |
@@ -26,7 +27,7 @@ Este repositorio desarrolla modelos numéricos reproducibles y contratos formale
 
 Cada experimento cuenta con un protocolo en `docs/`:
 
-- [EXP-003 · Orden de operadores](docs/EXP-003.md)
+- [EXP-002 · Triangulación dinámica](docs/EXP-002.md) · [Dashboard HTML](docs/EXP-002-dashboard.html) · [Contrato CHIP](docs/EXP-002-contract.json)\n- [EXP-003 · Orden de operadores](docs/EXP-003.md)
 - [EXP-004 · Evolución temporal](docs/EXP-004.md)
 - [EXP-005 · Condiciones de frontera](docs/EXP-005.md)
 - [EXP-006 · Sensibilidad de parámetros](docs/EXP-006.md)
@@ -42,7 +43,7 @@ Desde la raíz del repositorio:
 PYTHONPATH=src python -m unittest discover -s tests -v
 
 # Ejecutar experimentos individuales
-python experiments/exp003_operator_order.py
+python experiments/exp002_triad.py\npython experiments/exp003_operator_order.py
 python experiments/exp004_state_evolution.py
 python experiments/exp005_boundary_conditions.py
 python experiments/exp006_parameter_sensitivity.py
@@ -54,7 +55,7 @@ Los scripts generan sus salidas en `artifacts/`. Por ejemplo:
 - EXP-005: `artifacts/exp005/boundary_metrics.csv`.
 - EXP-006: `artifacts/exp006/parameter_sensitivity.csv`.
 
-Los artefactos se generan localmente y no se versionan automáticamente. Consulta cada protocolo para conocer sus métricas, criterios y límites.
+Los artefactos se generan localmente y no se versionan automáticamente. EXP-002 genera `artifacts/exp002/results.json`, `metrics.csv` e `index.html`; su workflow conserva esos resultados como artefacto de CI. Consulta cada protocolo para conocer sus métricas, criterios y límites.
 
 ## Contrato de alcance epistemológico
 
