@@ -99,8 +99,9 @@ class Epis001Tests(unittest.TestCase):
 
     def test_valid_is_not_automatically_authorized(self):
         result = run_scenario(37, "supported", include_verifier=False)
-        self.assertNotEqual(result["validation_status"], "VALID")
-        self.assertNotEqual(result["authorization_status"], "AUTHORIZED")
+        structural_report = validate_record(result["contract_record"])
+        self.assertEqual(structural_report.status, ValidationStatus.VALID, structural_report.issues)
+        self.assertEqual(result["authorization_status"], "NOT_REQUESTED")
 
 
 if __name__ == "__main__":
