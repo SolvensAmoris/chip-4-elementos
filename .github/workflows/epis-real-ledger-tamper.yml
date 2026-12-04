@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "scripts/verify_epis_real_ledger_tamper.py"
+      - "scripts/verify_epis_real_ledger_boundaries.py"
       - ".github/workflows/epis-real-ledger-tamper.yml"
       - "src/chip4_elements/starkcore_epis/ledger.py"
       - "evidence/epis/external-evidence-ledger.jsonl"
@@ -30,6 +31,12 @@ jobs:
           PYTHONPATH: src
         run: |
           python scripts/verify_epis_real_ledger_tamper.py evidence/epis/external-evidence-ledger.jsonl
+
+      - name: Verify epistemic boundaries on all retained events
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/verify_epis_real_ledger_boundaries.py evidence/epis/external-evidence-ledger.jsonl
 
       - name: Run EPIS receiver regression tests
         env:
