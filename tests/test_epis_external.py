@@ -4,9 +4,10 @@ import unittest
 from chip4_elements.starkcore_epis.external import (
     ExternalEnvelopeError,
     import_external_envelope,
+    verify_epistemic_authorization_policy,
     verify_external_envelope,
 )
-from chip4_elements.starkcore_epis.ledger import EventLedger
+from chip4_elements.starkcore_epis.ledger import EventLedger, event_digest
 
 
 def valid_envelope():
@@ -57,6 +58,7 @@ class ExternalEnvelopeTests(unittest.TestCase):
         self.assertEqual(event["role"], "EXTERNAL_EVIDENCE_IMPORTER")
         self.assertEqual(event["payload"]["trust_boundary"]["authorization_status"], "NOT_AUTHORIZED")
         self.assertTrue(EventLedger.verify(ledger.events))
+        self.assertTrue(verify_epistemic_authorization_policy(ledger.events))
 
     def test_rejects_unauthorized_boundary_upgrade(self):
         envelope = valid_envelope()
@@ -69,6 +71,39 @@ class ExternalEnvelopeTests(unittest.TestCase):
         envelope["epistemic_boundary"]["validation_status"] = "VALID"
         with self.assertRaisesRegex(ExternalEnvelopeError, "validation_status"):
             verify_external_envelope(envelope)
+
+    def test_rejects_directly_written_promoted_event_with_valid_chain(self):
+        ledger = EventLedger()
+        import_external_envelope(valid_envelope(), ledger)
+        event = copy.deepcopy(ledger.events[0])
+        event["payload"]["envelope"]["epistemic_boundary"]["authorization_status"] = "AUTHORIZED"
+        event["payload"]["trust_boundary"]["authorization_status"] = "AUTHORIZED"
+        body = {key: value for key, value in event.items() if key != "event_hash"}
+        event["event_hash"] = event_digest(body)
+        forged = [event]
+        self.assertTrue(EventLedger.verify(forged))
+        with self.assertRaisesRegex(ExternalEnvelopeError, "authorization_status"):
+            verify_epistemic_authorization_policy(forged)
+
+    def test_rejects_self_authorization_event_with_valid_chain(self):
+        body = {
+            "sequence": 0,
+            "actor_id": "epis-importer-01",
+            "role": "AUTHORIZER",
+            "kind": "AUTHORIZATION_GRANTED",
+            "payload": {
+                "authorization": {
+                    "actor_id": "epis-importer-01",
+                    "subject_actor_id": "epis-importer-01",
+                    "status": "AUTHORIZED",
+                }
+            },
+            "previous_hash": "0" * 64,
+        }
+        forged = [{**body, "event_hash": event_digest(body)}]
+        self.assertTrue(EventLedger.verify(forged))
+        with self.assertRaisesRegex(ExternalEnvelopeError, "authorization grants are not implemented"):
+            verify_epistemic_authorization_policy(forged)
 
     def test_rejects_invalid_source_digest(self):
         envelope = valid_envelope()

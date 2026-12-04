@@ -114,6 +114,38 @@ def verify_external_envelope(envelope: dict) -> dict:
     }
 
 
+def verify_epistemic_authorization_policy(events) -> bool:
+    """Fail closed: the current receiver supports imports, never authorization grants.
+
+    Hash-chain integrity is intentionally checked by EventLedger.verify separately.
+    This policy check does not authenticate actor_id or role strings.
+    """
+    for index, event in enumerate(events):
+        if not isinstance(event, dict) or event.get("kind") != "EXTERNAL_EVIDENCE_IMPORTED":
+            raise ExternalEnvelopeError(
+                f"event {index}: unsupported event kind; authorization grants are not implemented"
+            )
+        payload = event.get("payload")
+        if not isinstance(payload, dict):
+            raise ExternalEnvelopeError(f"event {index}: payload must be an object")
+        verify_external_envelope(payload.get("envelope"))
+        for location in ("receipt", "trust_boundary"):
+            record = payload.get(location)
+            if not isinstance(record, dict):
+                raise ExternalEnvelopeError(f"event {index}: {location} missing")
+            expected = {
+                "authentication_status": "NOT_AUTHENTICATED",
+                "validation_status": "NOT_EVALUATED",
+                "authorization_status": "NOT_AUTHORIZED",
+            }
+            for key, value in expected.items():
+                if record.get(key) != value:
+                    raise ExternalEnvelopeError(
+                        f"event {index}: {location}.{key} must remain {value}"
+                    )
+    return True
+
+
 def import_external_envelope(
     envelope: dict,
     ledger: EventLedger,

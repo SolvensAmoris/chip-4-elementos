@@ -5,8 +5,10 @@ on:
     paths:
       - "scripts/verify_epis_real_ledger_tamper.py"
       - "scripts/verify_epis_real_ledger_boundaries.py"
+      - "scripts/verify_epis_real_ledger_authorization.py"
       - ".github/workflows/epis-real-ledger-tamper.yml"
       - "src/chip4_elements/starkcore_epis/ledger.py"
+      - "src/chip4_elements/starkcore_epis/external.py"
       - "evidence/epis/external-evidence-ledger.jsonl"
   workflow_dispatch:
 
@@ -37,6 +39,12 @@ jobs:
           PYTHONPATH: src
         run: |
           python scripts/verify_epis_real_ledger_boundaries.py evidence/epis/external-evidence-ledger.jsonl
+
+      - name: Attack authorization boundary on temporary ledger copies
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/verify_epis_real_ledger_authorization.py evidence/epis/external-evidence-ledger.jsonl
 
       - name: Run EPIS receiver regression tests
         env:
