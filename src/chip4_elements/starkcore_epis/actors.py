@@ -1,9 +1,10 @@
-"""Deterministic scripted roles for the EPIS-001 prototype."""
+"""Deterministic roles; proposal evidence is computed by the real EXP-003 engine."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
 
+from chip4_elements.operators import as_grid, exp003
 from .ledger import canonical_bytes, EventLedger
 
 
@@ -13,6 +14,14 @@ SCENARIOS = {
     "consensus_without_evidence",
     "incomplete",
 }
+EXP003_INPUT = [
+    [0, 0, 0, 0, 0],
+    [0, 1, 0, 0, 0],
+    [0, 0, 2, 0, 0],
+    [0, 0, 0, 0.5, 0],
+    [0, 0, 0, 0, 0],
+]
+EXP003_PARAMETERS = {"alpha": 0.1, "fraction": 0.1}
 
 
 @dataclass(frozen=True)
@@ -41,9 +50,19 @@ class Verification:
     issues: tuple[str, ...]
 
 
-def _evidence(source_id: str, value: object, seed: int) -> dict:
-    source = {"source_id": source_id, "value": value, "seed": seed}
+def _seal_evidence(source: dict) -> dict:
     return {**source, "sha256": hashlib.sha256(canonical_bytes(source)).hexdigest()}
+
+
+def _run_exp003(seed: int) -> dict:
+    computed = exp003(as_grid(EXP003_INPUT), **EXP003_PARAMETERS)
+    return _seal_evidence({
+        "source_id": "EXP-003-observation",
+        "seed": seed,
+        "input": EXP003_INPUT,
+        "parameters": EXP003_PARAMETERS,
+        "metrics": computed["metrics"],
+    })
 
 
 def propose(seed: int, scenario: str) -> Proposal:
@@ -51,12 +70,14 @@ def propose(seed: int, scenario: str) -> Proposal:
         raise ValueError("seed fuera del rango preregistrado")
     if scenario not in SCENARIOS:
         raise ValueError("scenario fuera del conjunto preregistrado")
-    if scenario == "supported":
-        evidence = (_evidence("EXP-003-synthetic-observation", "operators_differ", seed),)
-        statement = "Para la entrada sintética fijada, X y Y difieren."
-    elif scenario == "contradicted":
-        evidence = (_evidence("EXP-003-synthetic-observation", "proposal_value", seed),)
-        statement = "La predicción sintética será contradicha por un contraejemplo."
+    if scenario in {"supported", "contradicted"}:
+        evidence = (_run_exp003(seed),)
+        l1 = evidence[0]["metrics"]["l1"]
+        if scenario == "supported":
+            statement = f"EXP-003 produce una distancia L1 positiva ({l1:.12g}) para la entrada sintética fijada."
+        else:
+            # Deliberate false claim: the challenger must expose the contradiction.
+            statement = "La distancia L1 de EXP-003 es exactamente cero para la entrada sintética fijada."
     else:
         evidence = ()
         statement = "La hipótesis no cuenta con evidencia suficiente."
@@ -65,12 +86,17 @@ def propose(seed: int, scenario: str) -> Proposal:
 
 def challenge(proposal: Proposal) -> Challenge:
     if proposal.scenario == "contradicted":
-        counterexample = _evidence(
-            "EXP-003-synthetic-counterexample", "counterexample", proposal.seed
-        )
+        observation = proposal.evidence[0]
+        counterexample = _seal_evidence({
+            "source_id": "EXP-003-counterexample",
+            "seed": proposal.seed,
+            "observation_sha256": observation["sha256"],
+            "claim": "L1 == 0",
+            "observed_l1": observation["metrics"]["l1"],
+        })
         return Challenge(
             "challenger-01", False, (counterexample,),
-            "Se aporta un contraejemplo sintético dentro del alcance.",
+            "La ejecución de EXP-003 produce L1 > 0; contradice la afirmación L1 == 0.",
         )
     if proposal.scenario == "supported":
         return Challenge(
@@ -118,10 +144,37 @@ def verify(proposal: Proposal, challenge_result: Challenge, ledger_events) -> Ve
 
     evidence_items = (*proposal.evidence, *challenge_result.counterexamples)
     for item in evidence_items:
-        source = {key: item[key] for key in ("source_id", "value", "seed")}
-        expected = hashlib.sha256(canonical_bytes(source)).hexdigest()
-        if item.get("sha256") != expected:
-            issues.append("digest de evidencia inconsistente")
+        try:
+            source = {key: value for key, value in item.items() if key != "sha256"}
+            expected = hashlib.sha256(canonical_bytes(source)).hexdigest()
+            if item.get("sha256") != expected:
+                issues.append("digest de evidencia inconsistente")
+        except (TypeError, ValueError):
+            issues.append("evidencia malformada o no serializable")
+
+    if proposal.evidence:
+        observation = proposal.evidence[0]
+        try:
+            recomputed = exp003(
+                as_grid(observation["input"]), **observation["parameters"]
+            )["metrics"]
+            if recomputed != observation["metrics"]:
+                issues.append("el verificador no reproduce las métricas EXP-003")
+        except (KeyError, TypeError, ValueError):
+            issues.append("no se pudo reconstruir la ejecución EXP-003")
+
+    if challenge_result.counterexamples:
+        counterexample = challenge_result.counterexamples[0]
+        if not proposal.evidence:
+            issues.append("el contraejemplo no tiene observación de origen")
+        elif (
+            counterexample.get("observation_sha256") != proposal.evidence[0]["sha256"]
+            or counterexample.get("claim") != "L1 == 0"
+            or counterexample.get("observed_l1") != proposal.evidence[0]["metrics"]["l1"]
+            or counterexample.get("observed_l1", 0) <= 0
+        ):
+            issues.append("el contraejemplo no corresponde a las métricas EXP-003")
+
     if issues:
         return Verification("verifier-01", False, False, "INDETERMINATE", tuple(issues))
     if not proposal.evidence:

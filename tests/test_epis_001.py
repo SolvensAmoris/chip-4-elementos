@@ -6,6 +6,7 @@ import unittest
 from chip4_elements.epistemic_contract.schema import compute_protocol_hash
 from chip4_elements.epistemic_contract.states import ValidationStatus
 from chip4_elements.epistemic_contract.validator import validate_record
+from chip4_elements.operators import as_grid, exp003
 from chip4_elements.starkcore_epis.actors import Verification
 from chip4_elements.starkcore_epis.ledger import EventLedger
 from chip4_elements.starkcore_epis.runner import (
@@ -102,6 +103,17 @@ class Epis001Tests(unittest.TestCase):
         structural_report = validate_record(result["contract_record"])
         self.assertEqual(structural_report.status, ValidationStatus.VALID, structural_report.issues)
         self.assertEqual(result["authorization_status"], "NOT_REQUESTED")
+
+    def test_proposal_evidence_is_actual_exp003_output(self):
+        result = run_scenario(41, "supported")
+        proposal = result["events"][0]["payload"]
+        evidence = proposal["evidence"][0]
+        independently_recomputed = exp003(
+            as_grid(evidence["input"]), **evidence["parameters"]
+        )["metrics"]
+        self.assertEqual(evidence["metrics"], independently_recomputed)
+        self.assertGreater(evidence["metrics"]["l1"], 0)
+        self.assertEqual(evidence["source_id"], "EXP-003-observation")
 
 
 if __name__ == "__main__":
