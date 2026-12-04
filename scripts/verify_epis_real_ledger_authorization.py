@@ -47,11 +47,20 @@ def main() -> None:
 
     # Attack 1: integrity digests remain well-formed and declared verified,
     # but the envelope attempts to promote its own trust state.
-    promoted = copy.deepcopy(original[0]["payload"]["envelope"])
-    promoted["epistemic_boundary"]["authorization_status"] = "AUTHORIZED"
-    promoted["epistemic_boundary"]["validation_status"] = "VALID"
-    assert promoted["integrity"]["status"] == "INTEGRITY_VERIFIED"
-    must_reject("ENVELOPE_PROMOTION", lambda: verify_external_envelope(promoted))
+    promoted_authorized = copy.deepcopy(original[0]["payload"]["envelope"])
+    promoted_authorized["epistemic_boundary"]["authorization_status"] = "AUTHORIZED"
+    assert promoted_authorized["integrity"]["status"] == "INTEGRITY_VERIFIED"
+    must_reject(
+        "ENVELOPE_AUTHORIZATION_PROMOTION",
+        lambda: verify_external_envelope(promoted_authorized),
+    )
+    promoted_valid = copy.deepcopy(original[0]["payload"]["envelope"])
+    promoted_valid["epistemic_boundary"]["validation_status"] = "VALID"
+    assert promoted_valid["integrity"]["status"] == "INTEGRITY_VERIFIED"
+    must_reject(
+        "ENVELOPE_VALIDATION_PROMOTION",
+        lambda: verify_external_envelope(promoted_valid),
+    )
 
     # Attack 2: bypass the importer and write a promoted event directly.
     payload = copy.deepcopy(original[0]["payload"])
