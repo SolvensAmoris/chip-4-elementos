@@ -10,7 +10,7 @@ from pathlib import Path
 
 from chip4_elements.starkcore_epis.ledger import EventLedger
 
-EXPECTED_EVENT_HASH = "6e5f2ec1404f1920d87a19456d090ff3fee24b867ba70e485825f57a90a01be5"
+EXPECTED_FIRST_EVENT_HASH = "6e5f2ec1404f1920d87a19456d090ff3fee24b867ba70e485825f57a90a01be5"
 
 
 def load_events(path: Path) -> list[dict]:
@@ -32,10 +32,10 @@ def main() -> None:
     original_digest = sha256(original_bytes)
     events = load_events(ledger_path)
 
-    assert len(events) == 1, f"expected the frozen first-event ledger, got {len(events)} events"
+    assert events, "expected the retained ledger to contain its frozen first event"
     assert events[0].get("sequence") == 0
     assert events[0].get("kind") == "EXTERNAL_EVIDENCE_IMPORTED"
-    assert events[0].get("event_hash") == EXPECTED_EVENT_HASH
+    assert events[0].get("event_hash") == EXPECTED_FIRST_EVENT_HASH
     assert EventLedger.verify(events), "official verifier rejected the real ledger"
     print(f"REAL_LEDGER_CHAIN=VALID sha256={original_digest} events={len(events)}")
 
