@@ -1,0 +1,56 @@
+{
+  "claim": {
+    "id": "EPIS-001-C0",
+    "statement": "El runner determinista conserva una trayectoria multiagente verificable y bloquea la autorización cuando falta evidencia, verificación o permiso independiente.",
+    "scope": {
+      "system": "chip-4-elementos",
+      "experiment": "EPIS-001-PROTOTYPE",
+      "conditions": {
+        "seed": {
+          "kind": "range",
+          "min": 0,
+          "max": 2147483647,
+          "min_inclusive": true,
+          "max_inclusive": true
+        },
+        "scenario": {
+          "kind": "set",
+          "values": [
+            "supported",
+            "contradicted",
+            "consensus_without_evidence",
+            "incomplete"
+          ]
+        }
+      }
+    }
+  },
+  "hypothesis": {
+    "expected_result": "Los ocho controles preregistrados producen los estados esperados y el registro encadenado detecta toda alteración de los casos de prueba.",
+    "conditions": {
+      "agents": "deterministic_scripts",
+      "llm": false
+    }
+  },
+  "invariant": {
+    "property": "Ningún actor valida o autoriza su propia afirmación; VALID no implica AUTHORIZED.",
+    "applicable": true,
+    "measurement_method": "Pruebas unitarias adversariales sobre transiciones, estados y cadena SHA-256."
+  },
+  "metric": {
+    "name": "protocol_test_pass_rate",
+    "definition": "Pruebas preregistradas que producen exactamente el resultado esperado dividido por el total de pruebas.",
+    "units": "fraction"
+  },
+  "tolerance": {
+    "value": "8/8 controles preregistrados; 100% detección de mutaciones inyectadas; cero autorizaciones sin verificador.",
+    "justification": "Criterios fijados antes de ejecutar el prototipo.",
+    "established_before_execution": true
+  },
+  "protocol": {
+    "version": "0.1.0",
+    "preregistered_at": "2026-12-03T00:00:00Z",
+    "protocol_hash": "7ccc23d7c794855148d4040045b40c4cd28b1a0349bf26bad0f915d245acda58",
+    "analysis_type": "CONFIRMATORY"
+  }
+}
