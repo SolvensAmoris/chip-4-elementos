@@ -1,0 +1,38 @@
+name: EPIS real-ledger tamper verification
+
+on:
+  pull_request:
+    paths:
+      - "scripts/verify_epis_real_ledger_tamper.py"
+      - ".github/workflows/epis-real-ledger-tamper.yml"
+      - "src/chip4_elements/starkcore_epis/ledger.py"
+      - "evidence/epis/external-evidence-ledger.jsonl"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-real-ledger-tamper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout receiver repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Verify the official ledger chain and one-byte tamper detection
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/verify_epis_real_ledger_tamper.py evidence/epis/external-evidence-ledger.jsonl
+
+      - name: Run EPIS receiver regression tests
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m unittest tests.test_epis_external -v
