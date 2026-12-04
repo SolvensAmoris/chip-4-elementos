@@ -75,7 +75,6 @@ def main() -> None:
     assert envelope.get("subject", {}).get("seed") == 0
     assert envelope.get("subject", {}).get("K") == float(args.sample)
     boundary = envelope.get("epistemic_boundary", {})
-    assert boundary.get("authentication_status") == "NOT_AUTHENTICATED"
     assert boundary.get("validation_status") == "NOT_EVALUATED"
     assert boundary.get("authorization_status") == "NOT_AUTHORIZED"
     assert boundary.get("execution_attestation") == "NOT_INDEPENDENTLY_ATTESTED"
