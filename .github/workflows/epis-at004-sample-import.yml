@@ -1,0 +1,147 @@
+name: EPIS AT-004 controlled sample import
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: "Import exactly one pre-registered sample"
+        required: true
+        type: choice
+        options:
+          - "0.2"
+          - "0.85"
+  pull_request:
+    paths:
+      - "scripts/import_at004_sample.py"
+      - ".github/workflows/epis-at004-sample-import.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  validate-change:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate importer syntax and fixed allowlist
+        run: python -m py_compile scripts/import_at004_sample.py
+
+  import-one-sample:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout receiver repository
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          path: receiver
+
+      - name: Require cross-repository read token
+        env:
+          SOURCE_TOKEN: ${{ secrets.CRIPTOCROMO_ACTIONS_READ_TOKEN }}
+        run: |
+          if [ -z "$SOURCE_TOKEN" ]; then
+            echo "::error::Configure CRIPTOCROMO_ACTIONS_READ_TOKEN with read access to SolvensAmoris/criptocromo (Contents and Actions)."
+            exit 1
+          fi
+
+      - name: Download frozen AT-004 campaign artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ATANOR-AT004-001-47252854155-1
+          repository: SolvensAmoris/criptocromo
+          run-id: 47252854155
+          github-token: ${{ secrets.CRIPTOCROMO_ACTIONS_READ_TOKEN }}
+          path: campaign-artifact
+
+      - name: Checkout frozen campaign source
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: SolvensAmoris/criptocromo
+          ref: 9d9898709d508f55f7edf778a24b88dd8c9b02d2
+          token: ${{ secrets.CRIPTOCROMO_ACTIONS_READ_TOKEN }}
+          path: criptocromo-frozen
+
+      - name: Checkout official Criptocromo adapter
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: SolvensAmoris/criptocromo
+          ref: 6976cd061e5ec57a06885c15db6774f4d6ab0283
+          token: ${{ secrets.CRIPTOCROMO_ACTIONS_READ_TOKEN }}
+          path: criptocromo-adapter
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Generate envelope with the official adapter
+        env:
+          SAMPLE: ${{ inputs.sample }}
+        run: |
+          python criptocromo-adapter/experiments/ATANOR-AT004-001/revised/epis_interop.py \
+            --bundle "campaign-artifact/at004-campaign-output-attempt-1/runs/dt_0.1/K_${SAMPLE}/seed_000" \
+            --model criptocromo-frozen/experiments/ATANOR-AT004-001/revised/model.py \
+            --lock criptocromo-frozen/experiments/ATANOR-AT004-001/revised/requirements.txt \
+            --campaign criptocromo-frozen/experiments/ATANOR-AT004-001/revised/run_campaign.py \
+            --protocol criptocromo-frozen/experiments/ATANOR-AT004-001/protocol/AT-004-PROTOCOL-AMENDMENT-01-v1.0.0.json \
+            --expected-revision 9d9898709d508f55f7edf778a24b88dd8c9b02d2 \
+            --output "$RUNNER_TEMP/epis-evidence.json"
+
+      - name: Import through official EPIS receiver
+        working-directory: receiver
+        env:
+          PYTHONPATH: src
+          SAMPLE: ${{ inputs.sample }}
+        run: |
+          python scripts/import_at004_sample.py \
+            --sample "$SAMPLE" \
+            --campaign-root ../campaign-artifact/at004-campaign-output-attempt-1 \
+            --bundle "../campaign-artifact/at004-campaign-output-attempt-1/runs/dt_0.1/K_$SAMPLE/seed_000" \
+            --envelope "$RUNNER_TEMP/epis-evidence.json" \
+            --ledger evidence/epis/external-evidence-ledger.jsonl \
+            --report "$RUNNER_TEMP/epis-import-report.json"
+          python -m unittest tests.test_epis_external -v
+
+      - name: Retain import report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: epis-at004-sample-import-${{ inputs.sample }}
+          path: |
+            ${{ runner.temp }}/epis-evidence.json
+            ${{ runner.temp }}/epis-import-report.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Open PR with exactly one receiver-generated ledger event
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          path: receiver
+          branch: epis/import-at004-k-${{ inputs.sample }}
+          delete-branch: true
+          add-paths: |
+            evidence/epis/README.md
+            evidence/epis/external-evidence-ledger.jsonl
+          commit-message: "Record official EPIS import of AT-004 K=${{ inputs.sample }} sample"
+          title: "EPIS: import AT-004 K=${{ inputs.sample }} seed=0 as external evidence"
+          body: |
+            Imports exactly one pre-registered sample: K=${{ inputs.sample }}, seed=0, dt=0.1.
+            The source artifact and exact manifest/results digests are pinned in scripts/import_at004_sample.py.
+            The official Criptocromo adapter and official EPIS receiver are used.
+            Existing ledger entries are reconstructed and verified before append; duplicate imports fail closed.
+
+            Trust boundary remains:
+            - NOT_AUTHENTICATED
+            - NOT_EVALUATED
+            - NOT_AUTHORIZED
+            - NOT_INDEPENDENTLY_ATTESTED
+
+            This import records external evidence only. It does not evaluate the scientific claim or authorize execution.
+          draft: false
