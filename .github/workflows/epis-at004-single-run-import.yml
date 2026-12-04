@@ -1,0 +1,127 @@
+name: EPIS AT-004 single-run external import
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  import-one-control-run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout receiver repository
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          path: receiver
+
+      - name: Require cross-repository read token
+        env:
+          SOURCE_TOKEN: ${{ secrets.CRIPTOCROMO_ACTIONS_READ_TOKEN }}
+        run: |
+          if [ -z "$SOURCE_TOKEN" ]; then
+            echo "::error::Configure CRIPTOCROMO_ACTIONS_READ_TOKEN with read access to SolvensAmoris/criptocromo (Contents and Actions)."
+            exit 1
+          fi
+
+      - name: Download the frozen AT-004 campaign artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ATANOR-AT004-001-47252854155-1
+          repository: SolvensAmoris/criptocromo
+          run-id: 47252854155
+          github-token: ${{ secrets.CRIPTOCROMO_ACTIONS_READ_TOKEN }}
+          path: campaign-artifact
+
+      - name: Checkout frozen campaign source
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: SolvensAmoris/criptocromo
+          ref: 9d9898709d508f55f7edf778a24b88dd8c9b02d2
+          token: ${{ secrets.CRIPTOCROMO_ACTIONS_READ_TOKEN }}
+          path: criptocromo-frozen
+
+      - name: Checkout official Criptocromo adapter
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: SolvensAmoris/criptocromo
+          ref: 6976cd061e5ec57a06885c15db6774f4d6ab0283
+          token: ${{ secrets.CRIPTOCROMO_ACTIONS_READ_TOKEN }}
+          path: criptocromo-adapter
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Generate envelope with the official Criptocromo adapter
+        run: |
+          python criptocromo-adapter/experiments/ATANOR-AT004-001/revised/epis_interop.py \
+            --bundle campaign-artifact/at004-campaign-output-attempt-1/runs/dt_0.1/K_0.5/seed_000 \
+            --model criptocromo-frozen/experiments/ATANOR-AT004-001/revised/model.py \
+            --lock criptocromo-frozen/experiments/ATANOR-AT004-001/revised/requirements.txt \
+            --campaign criptocromo-frozen/experiments/ATANOR-AT004-001/revised/run_campaign.py \
+            --protocol criptocromo-frozen/experiments/ATANOR-AT004-001/protocol/AT-004-PROTOCOL-AMENDMENT-01-v1.0.0.json \
+            --expected-revision 9d9898709d508f55f7edf778a24b88dd8c9b02d2 \
+            --output "$RUNNER_TEMP/epis-evidence.json"
+
+      - name: Import through the official EPIS receiver and verify the ledger
+        working-directory: receiver
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/import_at004_external.py \
+            --campaign-root ../campaign-artifact/at004-campaign-output-attempt-1 \
+            --bundle ../campaign-artifact/at004-campaign-output-attempt-1/runs/dt_0.1/K_0.5/seed_000 \
+            --envelope "$RUNNER_TEMP/epis-evidence.json" \
+            --ledger evidence/epis/external-evidence-ledger.jsonl \
+            --report "$RUNNER_TEMP/epis-import-report.json"
+          python -m unittest tests.test_epis_external -v
+
+      - name: Retain the import verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: epis-at004-single-run-import-report
+          path: |
+            ${{ runner.temp }}/epis-evidence.json
+            ${{ runner.temp }}/epis-import-report.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Open a PR containing the receiver-generated ledger event
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          path: receiver
+          branch: epis/import-at004-run-2cb29fb7
+          delete-branch: true
+          add-paths: |
+            evidence/epis/README.md
+            evidence/epis/external-evidence-ledger.jsonl
+          commit-message: "Record official EPIS import of AT-004 control run"
+          title: "EPIS: import AT-004 K=0.5 seed=0 as external evidence"
+          body: |
+            ## Scope
+            Imports exactly one existing AT-004 run: `K=0.5`, `seed=0`, `dt=0.1`.
+
+            ## Execution path
+            - Downloads the immutable artifact from Criptocromo workflow run `47252854155`.
+            - Regenerates the envelope using the official Criptocromo adapter pinned to `6976cd061e5ec57a06885c15db6774f4d6ab0283`.
+            - Uses the frozen campaign source revision `9d9898709d508f55f7edf778a24b88dd8c9b02d2` to verify the four source digests.
+            - Imports through `chip-4-elementos`' official `verify_external_envelope` and `import_external_envelope`.
+            - Verifies the complete ledger hash chain before creating this PR.
+
+            ## Required trust boundary
+            `EXTERNAL_EVIDENCE_IMPORTED`
+            `NOT_AUTHENTICATED`
+            `NOT_EVALUATED`
+            `NOT_AUTHORIZED`
+            `NOT_INDEPENDENTLY_ATTESTED`
+
+            The workflow fails closed if any identity, digest, event kind, trust-boundary status, or ledger-chain check differs. No local/reproduced envelope is reused. No other campaign run is imported.
+          draft: false
