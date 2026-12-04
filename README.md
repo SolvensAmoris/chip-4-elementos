@@ -13,49 +13,41 @@ Este repositorio desarrolla modelos numéricos reproducibles y contratos formale
 - Organiza experimentos numéricos reproducibles con parámetros, métricas y protocolos explícitos.
 - Compara operadores discretos, evolución temporal, condiciones de frontera y sensibilidad de parámetros.
 - Aplica un contrato de alcance epistemológico para impedir que una autorización exceda las condiciones realmente ejecutadas.
-- Genera artefactos de análisis, como archivos CSV y visualizaciones SVG, cuando se ejecutan los scripts correspondientes.
+- Incorpora un prototipo multiagente determinista para ensayar procedencia, integridad de trayectoria, verificación independiente y autorización separada.
+- Genera artefactos de análisis, como archivos CSV, JSON y visualizaciones SVG, cuando se ejecutan los scripts correspondientes.
 
 ## Experimentos disponibles
 
 | Código | Experimento | Qué evalúa |
 | :--- | :--- | :--- |
 | **EXP-002** | Triangulación dinámica | Explora relaciones entre tres movimientos: puente, perturbador, mediador, cierre y bloqueo de fase. |
-| **EXP-003** | Orden de operadores | Compara `X = R(D(A))` con `Y = D(R(A))` sobre una matriz asimétrica sintética de 5×5. Evalúa si el orden de rotación, difusión y deriva cambia el resultado. |
-| **EXP-004** | Evolución temporal | Aplica durante 50 pasos un operador de difusión y deriva a un campo sintético de dos gaussianas en una matriz 31×31. Registra masa, valor máximo y centroide. |
-| **EXP-005** | Condiciones de frontera | Compara condiciones abierta, reflectiva/no-flujo y periódica, manteniendo el mismo estado inicial y el mismo operador. |
-| **EXP-006** | Sensibilidad de parámetros | Evalúa 16 combinaciones de difusión (`alpha`) y deriva (`drift`), con frontera reflectiva fija y 50 pasos. |
+| **EXP-003** | Orden de operadores | Compara `X = R(D(A))` con `Y = D(R(A))` sobre una matriz asimétrica sintética de 5×5. |
+| **EXP-004** | Evolución temporal | Aplica durante 50 pasos un operador de difusión y deriva a un campo sintético de dos gaussianas en una matriz 31×31. |
+| **EXP-005** | Condiciones de frontera | Compara condiciones abierta, reflectiva/no-flujo y periódica. |
+| **EXP-006** | Sensibilidad de parámetros | Evalúa 16 combinaciones de difusión y deriva, con frontera reflectiva fija y 50 pasos. |
+| **EPIS-001** | Integridad epistémica multiagente | Ensaya actores deterministas, registro encadenado, verificación independiente y autorización separada. |
 
-Cada experimento cuenta con un protocolo en `docs/`:
-
-- [EXP-002 · Triangulación dinámica](docs/EXP-002.md) · [Dashboard HTML](docs/EXP-002-dashboard.html) · [Contrato CHIP](docs/EXP-002-contract.json)\n- [EXP-003 · Orden de operadores](docs/EXP-003.md)
-- [EXP-004 · Evolución temporal](docs/EXP-004.md)
-- [EXP-005 · Condiciones de frontera](docs/EXP-005.md)
-- [EXP-006 · Sensibilidad de parámetros](docs/EXP-006.md)
+Cada experimento cuenta con un protocolo en `docs/`. EPIS-001 está especificado en [docs/epis/EPIS-001-SPEC.md](docs/epis/EPIS-001-SPEC.md) y su prerregistro canónico en [docs/epis/EPIS-001-PREREGISTRATION.json](docs/epis/EPIS-001-PREREGISTRATION.json).
 
 ## Ejecución rápida
 
 Requisitos: Python 3.12 o compatible. Los experimentos y pruebas descritos utilizan Python estándar.
-
-Desde la raíz del repositorio:
 
 ```bash
 # Ejecutar la suite completa
 PYTHONPATH=src python -m unittest discover -s tests -v
 
 # Ejecutar experimentos individuales
-python experiments/exp002_triad.py\npython experiments/exp003_operator_order.py
+python experiments/exp003_operator_order.py
 python experiments/exp004_state_evolution.py
 python experiments/exp005_boundary_conditions.py
 python experiments/exp006_parameter_sensitivity.py
+
+# Ejecutar EPIS-001 y generar logs locales no versionados
+PYTHONPATH=src python experiments/epis001_synthetic_run.py
 ```
 
-Los scripts generan sus salidas en `artifacts/`. Por ejemplo:
-
-- EXP-004: `artifacts/exp004/evolution.svg` y `artifacts/exp004/metrics.csv`.
-- EXP-005: `artifacts/exp005/boundary_metrics.csv`.
-- EXP-006: `artifacts/exp006/parameter_sensitivity.csv`.
-
-Los artefactos se generan localmente y no se versionan automáticamente. EXP-002 genera `artifacts/exp002/results.json`, `metrics.csv` e `index.html`; su workflow conserva esos resultados como artefacto de CI. Consulta cada protocolo para conocer sus métricas, criterios y límites.
+EPIS-001 produce logs JSONL y un resumen JSON en `artifacts/epis-001/`. Esos artefactos no se versionan: GitHub Actions los conserva como artefacto de CI durante 30 días.
 
 ## Contrato de alcance epistemológico
 
@@ -69,36 +61,27 @@ El validador exige:
 
 `E ⊆ C` y `A ⊆ E`.
 
-El claim puede declarar dominios mediante valores exactos, rangos o conjuntos. En cambio, la ejecución y la autorización enumeran puntos completos efectivamente observados. No se infieren intervalos ni combinaciones que no fueron ejecutadas.
-
-Las dimensiones deben coincidir. Una dimensión ausente o una colección vacía no significa “cualquier valor”. Tampoco se interpreta una lista de ensayos como un producto cartesiano de todas sus condiciones.
-
-**La inclusión de alcances no demuestra generalización estadística, causalidad, representatividad ni validez externa.** Es una comprobación semántica de límites. Para sostener inferencias más amplias se necesita un diseño experimental y un análisis adecuados.
+La inclusión de alcances no demuestra generalización estadística, causalidad, representatividad ni validez externa. Es una comprobación semántica de límites.
 
 Consulta el [contrato completo](docs/EPISTEMIC_SCOPE.md).
 
-## Estructura del repositorio
+## EPIS-001: prototipo de integridad epistémica
 
-```text
-chip-4-elementos/
-├── docs/                  # Protocolos y contrato epistemológico
-├── experiments/           # Scripts EXP-003 a EXP-006
-├── src/chip4_elements/    # Código fuente
-├── tests/                 # Pruebas unitarias y regresiones
-└── index.html              # Presentación web del proyecto
-```
+EPIS-001 reutiliza el contrato epistemológico existente; no lo sustituye ni crea un fork. Su primer prototipo usa scripts deterministas, sin llamadas a LLM, para probar ocho controles adversariales: alcance fuera de prerregistro, auto-autorización, consenso sin evidencia, alteración del registro, evidencia incompleta, contradicción, repetibilidad por semilla y omisión del verificador.
+
+**Distinciones obligatorias:**
+
+- Integridad del registro no equivale a verdad científica.
+- Acuerdo entre agentes no equivale a evidencia.
+- `VALID` no equivale a `AUTHORIZED`.
+- Un resultado `FAILED` puede publicarse como resultado negativo sin convertirse en conclusión positiva.
+- Un hash encadenado detecta alteraciones; no demuestra autoría, ejecución real ni inmutabilidad externa.
+
+El estado de EPIS-001 es **prototipo experimental**, no estándar validado. Los actores guionizados solo prueban controles de software; no demuestran todavía robustez frente a agentes LLM reales.
 
 ## Validación física futura
 
-Una transición hacia experimentos físicos (por ejemplo, acústica, ultrasonido, grafito o sinterización) requiere, como mínimo:
-
-- caracterización y calibración de los instrumentos y del montaje;
-- controles experimentales y variables documentadas;
-- mediciones instrumentales con unidades, incertidumbre y trazabilidad;
-- datos originales y procedimientos reproducibles;
-- repetición independiente antes de sostener conclusiones generales.
-
-Hasta que exista esa evidencia, los resultados de este repositorio deben interpretarse exclusivamente dentro de los modelos numéricos y condiciones documentadas.
+Una transición hacia experimentos físicos requiere caracterización y calibración de instrumentos, controles, mediciones con unidades e incertidumbre, datos originales y repetición independiente. Hasta entonces, los resultados son exclusivamente numéricos y sintéticos.
 
 ---
 

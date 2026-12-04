@@ -1,0 +1,46 @@
+name: StarkCore EPIS-001
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/chip4_elements/starkcore_epis/**"
+      - "docs/epis/**"
+      - "tests/test_epis_001.py"
+      - "experiments/epis001_synthetic_run.py"
+      - ".github/workflows/epis-001.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/chip4_elements/starkcore_epis/**"
+      - "docs/epis/**"
+      - "tests/test_epis_001.py"
+      - "experiments/epis001_synthetic_run.py"
+      - ".github/workflows/epis-001.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preregistered-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run complete test suite
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Run synthetic end-to-end scenarios
+        env:
+          PYTHONPATH: src
+        run: python experiments/epis001_synthetic_run.py
+      - name: Retain run artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: starkcore-epis-001-synthetic-runs
+          path: artifacts/epis-001/
+          if-no-files-found: error
+          retention-days: 30
