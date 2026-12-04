@@ -121,6 +121,12 @@ def main() -> None:
     assert event_receipt["validation_status"] == "NOT_EVALUATED"
     assert event_receipt["authorization_status"] == "NOT_AUTHORIZED"
     assert event_receipt["execution_attestation"] == "NOT_INDEPENDENTLY_ATTESTED"
+    trust = event["payload"]["trust_boundary"]
+    assert trust == {
+        "authentication_status": "NOT_AUTHENTICATED",
+        "validation_status": "NOT_EVALUATED",
+        "authorization_status": "NOT_AUTHORIZED",
+    }
     if not EventLedger.verify(ledger.events):
         raise AssertionError("ledger hash-chain verification failed")
 
