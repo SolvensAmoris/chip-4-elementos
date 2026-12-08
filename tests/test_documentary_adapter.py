@@ -336,7 +336,8 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         }]
         r=import_documentary_case(p)
         self.assertEqual(r.execution_status,"VALID",r.errors)
-\n    # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
+
+    # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
     def test_20_microsoft_fixture_imports_without_claim_or_authority_events(self):
         import json
         from pathlib import Path
