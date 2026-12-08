@@ -309,7 +309,8 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
                 connection.commit()
             with self.assertRaisesRegex(ValueError,"LEDGER_HASH_CHAIN_INVALID"):
                 SQLiteDocumentaryEventLedger(path)
-\n    # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
+
+    # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
     def test_20_microsoft_fixture_imports_without_claim_or_authority_events(self):
         import json
         from pathlib import Path
