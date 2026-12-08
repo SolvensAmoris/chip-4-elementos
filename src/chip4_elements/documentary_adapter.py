@@ -237,6 +237,11 @@ def _validate_package(package: dict) -> tuple[dict, str]:
     for p in publications:
         _require(p, ("publication_id", "platform", "captured_at", "content_text",
                      "content_hash", "capture_status"), "publication")
+        if p.get("canonical_url") and any(
+            "permalink pendiente" in str(s.get("notes", "")).casefold()
+            for s in sources if s.get("source_id") in case["source_refs"]
+        ):
+            raise AdapterInputError("INVENTED_PERMALINK", "la procedencia declara permalink pendiente pero la publicación trae URL")
         if p["capture_status"] not in CAPTURE_STATES:
             raise AdapterInputError("CAPTURE_STATUS_INVALID", "capture_status inválido")
         if p["capture_status"] == "UNAVAILABLE" and p["content_text"]:
@@ -280,6 +285,14 @@ def _validate_package(package: dict) -> tuple[dict, str]:
                 raise AdapterInputError("SELF_CORROBORATION", "la fuente interesada no es corroboración independiente")
     for claim in claims:
         related = [r for r in relations if r["claim_id"] == claim["claim_id"]]
+        independent = [
+            next(s for s in sources if s["source_id"] == r["source_id"])
+            for r in related if r["relation_type"] == "INDEPENDENT_CORROBORATION"
+        ]
+        if independent:
+            issuers = [str(s.get("issuer", "")).strip().casefold() for s in independent]
+            if len(independent) < 2 or len(set(issuers)) != len(issuers):
+                raise AdapterInputError("DEPENDENT_SOURCES_AS_INDEPENDENT", "la corroboración independiente exige al menos dos emisores distintos")
         if claim["doc_status"] == "CORROBORADO":
             supporting = [r for r in related if r["relation_type"] in {"SUPPORTS", "DIRECT_ATTRIBUTION", "INDEPENDENT_CORROBORATION"}]
             accessible = [
