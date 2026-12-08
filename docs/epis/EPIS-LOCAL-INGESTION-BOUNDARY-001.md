@@ -71,17 +71,20 @@ El directorio debe estar fijado en configuración local protegida. Perfil de ref
 - propietario: `root`;
 - grupo: `epis-ingest`;
 - modo: `0750`;
-- no escribible por grupo ni otros;
+- no escribible por grupo ni otros; únicamente el propietario privilegiado instala, reemplaza o elimina entradas;
+- el grupo `epis-ingest` dispone de lectura y travesía, no de escritura;
 - no sustituible ni renombrable por el usuario del receptor;
 - ubicado en un sistema de archivos local administrado por el host.
 
 El receptor abre el directorio una sola vez al iniciar, conserva su descriptor y realiza aperturas relativas a ese descriptor. No debe resolver rutas suministradas por el mensaje.
 
+El perfil `root:epis-ingest 0750` es intencional: `root` controla la instalación de archivos y el servicio solo puede recorrer y leer. No se concede escritura al grupo del servicio. Un directorio `0700` propiedad de `epis-ingest` no es equivalente, porque permitiría al propio receptor crear, sustituir o eliminar entradas. La entrega humana o automatizada debe pasar por un mecanismo privilegiado separado, que instala el archivo aprobado. No se habilita escritura directa al directorio para usuarios interactivos ni se usa un grupo compartido con permiso de escritura.
+
 Si el directorio, su propietario o sus permisos no coinciden con el perfil configurado, el receptor no inicia la ingestión.
 
 ### 3.4 Archivo aprobado
 
-El archivo debe ser instalado por un operador o mecanismo privilegiado de despliegue en el directorio protegido. Perfil de referencia:
+El archivo debe ser instalado por un mecanismo privilegiado de entrega, separado del proceso receptor, en el directorio protegido. La identidad del operador humano solo se atribuye si ese mecanismo registra de forma verificable la cuenta que solicitó y autorizó la entrega. El UID propietario del archivo, por sí solo, identifica al custodio/instalador del artefacto según el sistema de archivos, no necesariamente a la persona que lo creó ni a quien aprobó su contenido. Perfil de referencia:
 
 - tipo: archivo regular;
 - propietario: `root`;
@@ -207,6 +210,10 @@ El rechazo operativo puede registrarse en el registro de seguridad separado, con
 | LIB-T18 | Error al verificar propietario/permisos | Fallo cerrado; cero append |
 | LIB-T19 | Archivo cambiado durante la transferencia temporal | El artefacto no se publica como aprobado |
 | LIB-T20 | Archivo aprobado por operador, pero contenido semánticamente inválido | Rechazo por EPIS-EVENT-EXCHANGE; cero append |
+| LIB-T21 | Ataque TOCTOU: sustituir la entrada por symlink durante la apertura | La apertura relativa con `O_NOFOLLOW` y validación `fstat(fd)` rechaza el symlink; nunca se abre el destino |
+| LIB-T22 | Archivo con `st_nlink > 1` | Rechazo antes de parsear; cero append |
+| LIB-T23 | Archivo cuyo UID/GID no pertenece al perfil de instalación permitido | Rechazo; `operator_id` no se infiere del propietario y queda `UNKNOWN` si no existe auditoría autenticada de la entrega |
+| LIB-T24 | Directorio de ingreso con propietario, grupo o bits de permiso distintos de `root:epis-ingest 0750` | Receptor no inicia; no se corrigen permisos automáticamente |
 
 Cada prueba debe registrar plataforma, UID/GID efectivo, permisos observados, syscall o mecanismo usado y resultado. Las pruebas unitarias simuladas no sustituyen pruebas de integración bajo cuentas y permisos reales.
 
@@ -221,7 +228,9 @@ Cada prueba debe registrar plataforma, UID/GID efectivo, permisos observados, sy
 - [ ] Archivo instalado mediante handoff privilegiado y publicación atómica.
 - [ ] Actor y rol derivados del contexto local, nunca del payload.
 - [ ] Procedencia del productor permanece declarativa.
-- [ ] Pruebas LIB-T01–T20 ejecutadas en un host representativo.
+- [ ] Pruebas LIB-T01–T24 ejecutadas en un host representativo.
+- [ ] UID/GID del archivo se trata como identidad de custodio/instalador, no como prueba automática de identidad humana del operador.
+- [ ] El directorio de ingreso no es escribible por `epis-ingest`, usuarios interactivos ni grupos compartidos.
 - [ ] Auditoría de configuración de servicio y permisos del sistema operativo.
 - [ ] Revisión adversarial independiente.
 
@@ -231,4 +240,4 @@ Este documento es una especificación de frontera local, no una implementación.
 
 La versión 0.1 está deliberadamente limitada a POSIX/Linux. Otros sistemas operativos requieren un perfil equivalente con controles nativos demostrables, no una traducción nominal de los bits POSIX.
 
-**Estado final:** diseño propuesto v0.1; implementación, pruebas de host y verificación de despliegue pendientes.
+**Estado final:** diseño propuesto v0.1.1; implementación, pruebas de host y verificación de despliegue pendientes. Esta revisión aclara la separación entre entrega privilegiada e ingestión y amplía la matriz con LIB-T21–T24; no afirma que las pruebas se hayan ejecutado.
