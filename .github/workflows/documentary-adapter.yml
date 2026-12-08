@@ -5,6 +5,8 @@ on:
     paths:
       - "src/chip4_elements/documentary_adapter.py"
       - "tests/test_documentary_adapter.py"
+      - "scripts/import_documentary_case.py"
+      - "examples/documentary_cases/**"
       - ".github/workflows/documentary-adapter.yml"
   pull_request:
     paths:
@@ -28,7 +30,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest -v tests.test_documentary_adapter
-      - name: Run existing EPIS and epistemic contract regression tests
+      - name: Import Microsoft fixture through CLI (in-memory ledger)\n        env:\n          PYTHONPATH: src\n        run: python scripts/import_documentary_case.py --input examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json --report /tmp/microsoft-import-report.json\n      - name: Run existing EPIS and epistemic contract regression tests
         env:
           PYTHONPATH: src
         run: python -m unittest -v tests.test_epis_001 tests.test_epistemic_contract
