@@ -1,0 +1,304 @@
+{
+  "adapter_schema": "DOCUMENTARY-CASE-IMPORT-ADAPTER-001",
+  "adapter_version": "0.1.0",
+  "target_contract": "DOCUMENTARY-CASE-IMPORT-001",
+  "target_contract_version": "0.1.1",
+  "doc_case": {
+    "case_id": "MICROSOFT-AI-SAFETY-2026-12",
+    "case_type": "PUBLICATION_AUDIT",
+    "title": "Auditoría documental de la propuesta de seguridad de Microsoft",
+    "version": "v1.1",
+    "status": "BORRADOR_AUDITADO",
+    "scope_in": [
+      "Separar PDF, artículo web y captura de X",
+      "Evaluar la procedencia de afirmaciones seleccionadas",
+      "Examinar convergencia conceptual sin atribuir adopción"
+    ],
+    "scope_out": [
+      "Verificar eficacia material de las propuestas",
+      "Autenticar cuenta de X sin permalink",
+      "Afirmar validación institucional de StarkCore"
+    ],
+    "publication_id": "P-X-01",
+    "source_refs": [
+      "F-PDF-01",
+      "F-BLOG-01",
+      "F-X-01"
+    ],
+    "created_at": "2026-12-08T00:00:00Z",
+    "cutoff_at": "2026-12-08T00:00:00Z",
+    "epis_version": "0.1.0"
+  },
+  "doc_sources": [
+    {
+      "source_id": "F-PDF-01",
+      "source_type": "PRIMARIA_OFICIAL",
+      "locator": "https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/msc/documents/presentations/CSR/AI-Safety-Cant-Wait.pdf",
+      "issuer": "Microsoft",
+      "published_at": "2026-12",
+      "access_status": "LEIDO_COMPLETO",
+      "notes": "White paper institucional, 59 páginas según la inspección documental previa. El hash/archivo exacto debe preservarse en una captura de fuente independiente."
+    },
+    {
+      "source_id": "F-BLOG-01",
+      "source_type": "PRIMARIA_OFICIAL",
+      "locator": "https://blogs.microsoft.com/blog/2026/12/08/ai-safety-cant-wait/",
+      "issuer": "Microsoft; artículo firmado por Brad Smith",
+      "published_at": "2026-12-08",
+      "access_status": "LEIDO_COMPLETO",
+      "notes": "Artículo oficial del blog. No se presume que sea un resumen exhaustivo ni idéntico al PDF."
+    },
+    {
+      "source_id": "F-X-01",
+      "source_type": "OTRA",
+      "locator": "Captura de pantalla suministrada; permalink pendiente",
+      "issuer": "Cuenta visualmente atribuida a @satyanadella; identidad no autenticada independientemente",
+      "access_status": "PARCIAL",
+      "notes": "La captura muestra cuatro puntos completos y el comienzo del quinto. La insignia visible no autentica por sí sola la identidad. No se dispone de permalink ni metadatos originales."
+    }
+  ],
+  "publications": [
+    {
+      "publication_id": "P-X-01",
+      "platform": "X",
+      "author_attributed": "@satyanadella (atribución visual en captura)",
+      "captured_at": "2026-12-08T00:00:00Z",
+      "content_text": "La seguridad de la IA no puede esperar. Por eso hoy hacemos un llamamiento a la acción en cinco frentes para ayudar a abordarla:\n• Establecer límites legales al desarrollo y uso de las capacidades de IA más peligrosas\n• Adoptar una regulación de seguridad, incluidas evaluaciones gubernamentales, para los modelos avanzados de vanguardia\n• Movilizar al ecosistema tecnológico en su conjunto para prevenir el uso indebido de la IA, entre otras medidas, exigiendo que los proveedores de servicios en la nube conozcan a los clientes que acceden a los modelos de IA\n• Fomentar la resiliencia social y desarrollar capacidades eficaces de respuesta ante incidentes de IA\n• Fortalecer la colaboración internacional",
+      "content_hash": "6b6b7e3296e0b401dc3475c98e423e07a9c56bc042d0b5c0a568a6cbf927681e",
+      "capture_status": "PARTIAL",
+      "capture_note": "Transcripción literal del texto visible en la captura suministrada. El quinto punto queda cortado por la interfaz; no se reconstruye el texto restante. El hash corresponde a esta transcripción, no a los bytes de la imagen original."
+    }
+  ],
+  "doc_claims": [
+    {
+      "claim_id": "A1",
+      "case_id": "MICROSOFT-AI-SAFETY-2026-12",
+      "text": "Microsoft propone separar la inteligencia del agente de la autoridad sobre datos, herramientas, credenciales y acciones consecuenciales.",
+      "claim_kind": "FACTUAL",
+      "attribution": "Microsoft",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A1-PDF"
+      ],
+      "limitation_ids": [
+        "L-A1-ADOPTION"
+      ],
+      "status_note": "Corroborado como contenido/propuesta del PDF; no acredita adopción ni validación de StarkCore."
+    },
+    {
+      "claim_id": "A2",
+      "case_id": "MICROSOFT-AI-SAFETY-2026-12",
+      "text": "“The AI sector will not save itself” aparece como encabezado del artículo web oficial.",
+      "claim_kind": "QUOTATION",
+      "attribution": "Brad Smith, artículo oficial de Microsoft",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A2-BLOG",
+        "R-A2-PDF"
+      ],
+      "limitation_ids": [
+        "L-A2-SCOPE"
+      ],
+      "status_note": "Cita corroborada en el artículo web. La búsqueda literal no la localizó en el PDF consultado; ese resultado es específico del PDF."
+    },
+    {
+      "claim_id": "A2b",
+      "case_id": "MICROSOFT-AI-SAFETY-2026-12",
+      "text": "“Self-regulation, while vital, seldom sustains public trust” aparece en el artículo web oficial.",
+      "claim_kind": "QUOTATION",
+      "attribution": "Brad Smith, artículo oficial de Microsoft",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A2B-BLOG",
+        "R-A2B-PDF"
+      ],
+      "limitation_ids": [
+        "L-A2B-SCOPE"
+      ],
+      "status_note": "Cita corroborada en el artículo web. No atribuir al PDF sin cotejo literal positivo."
+    },
+    {
+      "claim_id": "A3",
+      "case_id": "MICROSOFT-AI-SAFETY-2026-12",
+      "text": "La captura muestra una publicación atribuida visualmente a @satyanadella que anuncia cinco frentes de acción.",
+      "claim_kind": "FACTUAL",
+      "attribution": "Cuenta visualmente atribuida a @satyanadella",
+      "doc_status": "INSCRITO",
+      "relation_ids": [
+        "R-A3-X"
+      ],
+      "limitation_ids": [
+        "L-A3-CAPTURE",
+        "L-A3-AUTH"
+      ],
+      "status_note": "Inscrito como contenido visible de captura parcial; la cuenta y el post original no se autentican de forma independiente."
+    }
+  ],
+  "source_claim_checks": [
+    {
+      "check_id": "SC-A1-PDF",
+      "claim_id": "A1",
+      "source_id": "F-PDF-01",
+      "check_type": "PASSAGE_REVIEW",
+      "result": "FOUND",
+      "search_scope": "PDF institucional completo consultado",
+      "method": "Inspección de pasaje sobre separación entre inteligencia del modelo y autoridad",
+      "checked_at": "2026-12-08T00:00:00Z",
+      "evidence_locator": "p. 33"
+    },
+    {
+      "check_id": "SC-A2-BLOG",
+      "claim_id": "A2",
+      "source_id": "F-BLOG-01",
+      "check_type": "EXACT_TEXT_SEARCH",
+      "result": "FOUND",
+      "search_scope": "Artículo web oficial completo consultado",
+      "method": "Búsqueda literal",
+      "checked_at": "2026-12-08T00:00:00Z",
+      "evidence_locator": "Encabezado: The AI sector will not save itself"
+    },
+    {
+      "check_id": "SC-A2-PDF",
+      "claim_id": "A2",
+      "source_id": "F-PDF-01",
+      "check_type": "EXACT_TEXT_SEARCH",
+      "result": "NOT_FOUND",
+      "search_scope": "Texto extraído del PDF de 59 páginas consultado",
+      "method": "Búsqueda literal de la frase exacta",
+      "checked_at": "2026-12-08T00:00:00Z",
+      "notes": "No localizada en el texto extraído consultado; no equivale a falsedad ni a ausencia en cualquier representación."
+    },
+    {
+      "check_id": "SC-A2B-BLOG",
+      "claim_id": "A2b",
+      "source_id": "F-BLOG-01",
+      "check_type": "EXACT_TEXT_SEARCH",
+      "result": "FOUND",
+      "search_scope": "Artículo web oficial completo consultado",
+      "method": "Búsqueda literal",
+      "checked_at": "2026-12-08T00:00:00Z",
+      "evidence_locator": "Párrafo sobre autorregulación y confianza pública"
+    },
+    {
+      "check_id": "SC-A2B-PDF",
+      "claim_id": "A2b",
+      "source_id": "F-PDF-01",
+      "check_type": "EXACT_TEXT_SEARCH",
+      "result": "NOT_FOUND",
+      "search_scope": "Texto extraído del PDF de 59 páginas consultado",
+      "method": "Búsqueda literal de la frase exacta",
+      "checked_at": "2026-12-08T00:00:00Z",
+      "notes": "No localizada en el texto extraído consultado."
+    },
+    {
+      "check_id": "SC-A3-X",
+      "claim_id": "A3",
+      "source_id": "F-X-01",
+      "check_type": "VISUAL_TRANSCRIPTION",
+      "result": "FOUND",
+      "search_scope": "Texto visible en la captura suministrada",
+      "method": "Transcripción visual manual sin reconstruir zonas obstruidas",
+      "checked_at": "2026-12-08T00:00:00Z",
+      "evidence_locator": "Texto principal y comienzo del quinto punto"
+    }
+  ],
+  "doc_relations": [
+    {
+      "relation_id": "R-A1-PDF",
+      "claim_id": "A1",
+      "source_id": "F-PDF-01",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "El PDF contiene la propuesta descrita; el claim se limita a lo que Microsoft propone."
+    },
+    {
+      "relation_id": "R-A2-BLOG",
+      "claim_id": "A2",
+      "source_id": "F-BLOG-01",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "La frase aparece literalmente como encabezado del artículo web."
+    },
+    {
+      "relation_id": "R-A2-PDF",
+      "claim_id": "A2",
+      "source_id": "F-PDF-01",
+      "relation_type": "DOES_NOT_ESTABLISH",
+      "strength": "PARTIAL",
+      "rationale": "La búsqueda literal de la frase no la localizó en el texto extraído del PDF; no se infiere contradicción."
+    },
+    {
+      "relation_id": "R-A2B-BLOG",
+      "claim_id": "A2b",
+      "source_id": "F-BLOG-01",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "La frase aparece literalmente en el artículo web."
+    },
+    {
+      "relation_id": "R-A2B-PDF",
+      "claim_id": "A2b",
+      "source_id": "F-PDF-01",
+      "relation_type": "DOES_NOT_ESTABLISH",
+      "strength": "PARTIAL",
+      "rationale": "La búsqueda literal de la frase no la localizó en el texto extraído del PDF."
+    },
+    {
+      "relation_id": "R-A3-X",
+      "claim_id": "A3",
+      "source_id": "F-X-01",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "PARTIAL",
+      "rationale": "La captura contiene el texto visible atribuido a la cuenta; la identidad y el permalink siguen sin verificarse."
+    }
+  ],
+  "doc_discrepancies": [],
+  "doc_limitations": [
+    {
+      "limitation_id": "L-A1-ADOPTION",
+      "claim_ids": [
+        "A1"
+      ],
+      "description": "La coincidencia conceptual no demuestra adopción ni validación de StarkCore.",
+      "maximum_status": "LIMITADO",
+      "rationale": "El documento no declara adoptar ni validar StarkCore."
+    },
+    {
+      "limitation_id": "L-A2-SCOPE",
+      "claim_ids": [
+        "A2"
+      ],
+      "description": "El hallazgo literal está localizado en el blog; la búsqueda literal en el PDF no lo encontró.",
+      "maximum_status": "LIMITADO",
+      "rationale": "No propagar una cita entre objetos documentales distintos."
+    },
+    {
+      "limitation_id": "L-A2B-SCOPE",
+      "claim_ids": [
+        "A2b"
+      ],
+      "description": "El hallazgo literal está localizado en el blog; la búsqueda literal en el PDF no lo encontró.",
+      "maximum_status": "LIMITADO",
+      "rationale": "No propagar una cita entre objetos documentales distintos."
+    },
+    {
+      "limitation_id": "L-A3-CAPTURE",
+      "claim_ids": [
+        "A3"
+      ],
+      "description": "La captura es parcial; el quinto punto está obstruido.",
+      "maximum_status": "INSCRITO",
+      "rationale": "La captura solo establece el texto que aparece visible."
+    },
+    {
+      "limitation_id": "L-A3-AUTH",
+      "claim_ids": [
+        "A3"
+      ],
+      "description": "No hay permalink ni metadatos originales que autentiquen la cuenta y la publicación.",
+      "maximum_status": "INSCRITO",
+      "rationale": "La insignia visual no autentica por sí sola la identidad."
+    }
+  ],
+  "doc_changes": []
+}
