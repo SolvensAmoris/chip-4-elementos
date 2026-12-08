@@ -4,7 +4,7 @@
 **Versión:** 0.1.0  
 **Contrato destino:** DOCUMENTARY-CASE-IMPORT-001 v0.1.1  
 **Motor destino:** EPIS-001  
-**Estado:** ESPECIFICACIÓN / NO IMPLEMENTADO / NO EJECUTADO  
+**Estado:** IMPLEMENTACIÓN INICIAL PUBLICADA / 20 PRUEBAS INTEGRADAS PASS / COBERTURA COMPLETA DAI PENDIENTE  
 **Repositorio:** `SolvensAmoris/chip-4-elementos`  
 **Autor:** Luis Alberto Burciaga Miker
 
@@ -315,9 +315,26 @@ Si no se escribe el evento, el informe debe indicar la razón exacta. No simular
 | Mapeo de objetos y enums | ESPECIFICADO |
 | Checks por fuente | ESPECIFICADOS |
 | Fixture Microsoft | PARCIAL; permalink X pendiente y quinto punto incompleto en captura |
-| Implementación | NO INICIADA / NO VERIFICADA |
-| Pruebas ADP-T01–T16 | ESPECIFICADAS / NO EJECUTADAS |
-| Evento EPIS real | NO EMITIDO |
+| Implementación | IMPLEMENTACIÓN INICIAL EN `src/chip4_elements/documentary_adapter.py` Y CLI EN `scripts/import_documentary_case.py` |
+| Suite integrada de 20 casos | PASS en GitHub Actions; incluye los 16 ataques ADP y 4 controles DAI seleccionados, con correspondencia indicada en el informe de ejecución |
+| Evento de prueba | Un `DOCUMENTARY_CASE_IMPORTED` emitido en EventLedger en memoria durante la importación del fixture; no persistido en ledger externo |
+
+### 10.1 Implementación y ejecución inicial (2026-12-08)
+
+La implementación inicial está publicada. La suite integrada de 20 casos y el fixture Microsoft se ejecutaron en GitHub Actions sobre Python 3.12. También pasaron 31 pruebas de regresión de EPIS-001 y del contrato epistemológico.
+
+Ejecución reproducible:
+- Commit probado: `2cc22659e2f245d53747699e4de667c7e90b0162`.
+- Workflow: `Documentary adapter`.
+- Run: https://github.com/SolvensAmoris/chip-4-elementos/actions/runs/48140250360
+- 20/20 pruebas integradas: PASS.
+- Importación CLI del fixture Microsoft: PASS.
+- Regresión EPIS-001 + epistemic contract: 31/31 PASS.
+- Hash canónico del paquete Microsoft: `3c8854480705212f27089c8fdb0d4e47d7aee4d0be31917a547aec5708cf2a2d`.
+
+La suite integrada cubre los dieciséis casos ADP mediante pruebas específicas y cuatro controles DAI seleccionados. No equivale a ejecutar la suite completa DAI-T01–T14: DAI-T06, DAI-T12, DAI-T13 y DAI-T14 permanecen fuera de esta primera corrida integrada; algunos otros controles DAI se cubren parcialmente o se solapan con casos ADP. Consultar `DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md` para la matriz de correspondencia.
+
+El evento se emitió contra la clase real `EventLedger` de EPIS-001, en memoria durante la prueba/CLI. No se escribió en un ledger persistente ni se ejecutó el receptor externo de Criptocromo. La suite valida controles de software, no autenticidad de fuentes ni verdad material de claims.
 
 No marcar IMPLEMENTADO, VALIDADO ni CONGELADO hasta:
 1. implementar el adaptador;
