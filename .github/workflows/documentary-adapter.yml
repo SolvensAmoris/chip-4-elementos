@@ -1,0 +1,34 @@
+name: Documentary adapter
+
+on:
+  push:
+    paths:
+      - "src/chip4_elements/documentary_adapter.py"
+      - "tests/test_documentary_adapter.py"
+      - ".github/workflows/documentary-adapter.yml"
+  pull_request:
+    paths:
+      - "src/chip4_elements/documentary_adapter.py"
+      - "tests/test_documentary_adapter.py"
+      - ".github/workflows/documentary-adapter.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentary-adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run 20 integrated adversarial tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest -v tests.test_documentary_adapter
+      - name: Run existing EPIS and epistemic contract regression tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest -v tests.test_epis_001 tests.test_epistemic_contract
