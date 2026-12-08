@@ -3,36 +3,37 @@
 **Versión del adaptador:** 0.1.0  
 **Contrato:** DOCUMENTARY-CASE-IMPORT-001 v0.1.1  
 **Fecha de ejecución:** 2026-12-08  
-**Estado:** 26/26 INTEGRADAS PASS / LEDGER SQLITE VERIFICADO / LÍMITES EXPLÍCITOS  
+**Estado:** 28/28 INTEGRADAS PASS / SQLITE LOCAL PROBADO / LÍMITES DE INTEGRACIÓN ABIERTOS  
 **Autor:** Luis Alberto Burciaga Miker
 
 ## 1. Resultado ejecutivo
 
-La segunda fase cerró las cuatro brechas de prueba identificadas en el informe inicial y añadió persistencia transaccional local.
+La segunda fase cerró las cuatro brechas de prueba identificadas en el informe inicial, añadió persistencia transaccional local y restringió los ledgers documentales al único tipo de evento permitido.
 
 | Control | Resultado |
 |---|---:|
-| Suite adversarial integrada | **26/26 PASS** |
+| Suite adversarial integrada | **28/28 PASS** |
 | Controles DAI-T01–T14 | **14/14 cubiertos** en nivel de control/prueba indicado abajo |
 | Regresión EPIS-001 + epistemic contract | **31/31 PASS** |
 | Fixture Microsoft por CLI | **PASS** |
 | Almacenamiento SQLite | **PASS** |
 | Reapertura y verificación de cadena | **PASS** |
 | Detección de alteración persistida | **PASS** |
+| Rechazo de eventos distintos a DOCUMENTARY_CASE_IMPORTED | **PASS** |
 | Eventos CLAIM_VALIDATED / AUTHORIZATION_GRANTED | **0 / 0** |
 
-**Run reproducible:** https://github.com/SolvensAmoris/chip-4-elementos/actions/runs/48142094878  
-**Commit probado:** `9c75b17578d2b5d45ce1e15ac352b6b4f418f05c`
+**Run reproducible:** https://github.com/SolvensAmoris/chip-4-elementos/actions/runs/48142686007  
+**Commit probado:** `0ea91d172a5c9194524a8a656ec4b5f6235f469f`
 
 El runner de GitHub Actions reportó `VALID` para el preflight del fixture Microsoft y `SQLITE_DURABLE` para el modo de almacenamiento seleccionado. VALID significa que los controles estructurales implementados pasaron; no significa que las afirmaciones sean verdaderas.
 
 ## 2. Cambios implementados
 
-- `src/chip4_elements/documentary_adapter.py`: el emisor interesado no puede usar una relación `SUPPORTS` para corroborar el hecho material que él mismo declara. Se conserva la distinción entre acreditar una declaración y probar el hecho declarado. Las correcciones requieren `previous_text` y un `DocChange` cuyos valores anterior/nuevo coincidan exactamente.
+- `src/chip4_elements/documentary_adapter.py`: una fuente interesada no puede usar una relación `SUPPORTS` para corroborar el hecho material que ella misma declara. Se conserva la distinción entre acreditar una declaración y probar el hecho declarado. Las correcciones requieren `previous_text` y un `DocChange` cuyos valores anterior/nuevo coincidan exactamente. El ledger en memoria rechaza cualquier evento distinto de `DOCUMENTARY_CASE_IMPORTED`.
 - `src/chip4_elements/documentary_outputs.py`: validadores de frontera para historial append-only, interpretación de AuditRun y referencias de afirmaciones en borradores de respuesta.
-- `src/chip4_elements/persistent_ledger.py`: ledger SQLite transaccional. Cada escritura obtiene bloqueo de escritura, verifica la cadena existente y agrega el siguiente evento encadenado.
+- `src/chip4_elements/persistent_ledger.py`: ledger SQLite transaccional. Cada escritura obtiene bloqueo de escritura, verifica la cadena existente y agrega el siguiente evento encadenado. Solo admite `DOCUMENTARY_CASE_IMPORTED`.
 - `scripts/import_documentary_case.py`: opción `--ledger <ruta.sqlite3>` para almacenamiento durable local; sin ella sigue usando memoria.
-- `tests/test_documentary_adapter.py`: 26 pruebas integradas.
+- `tests/test_documentary_adapter.py`: 28 pruebas integradas.
 - `.github/workflows/documentary-adapter.yml`: ejecuta suite, fixture en SQLite y regresiones.
 
 ## 3. Matriz de cobertura
@@ -46,6 +47,8 @@ El runner de GitHub Actions reportó `VALID` para el preflight del fixture Micro
 | 24 | DAI-T13: cada afirmación estructurada del ResponseDraft debe referir claims existentes |
 | 25 | Persistencia SQLite: importación, cierre/reapertura y verificación de la misma cadena/hash |
 | 26 | Integridad SQLite: modificación de un evento almacenado detectada al reabrir |
+| 27 | Allowlist: los ledgers en memoria y SQLite rechazan CLAIM_VALIDATED y otros tipos no documentales |
+| 28 | Corrección válida: DocChange coincide exactamente con previous_text y el texto nuevo |
 
 Cobertura DAI-T01–T14:
 - T01: referencia inexistente, prueba 11.
@@ -84,9 +87,10 @@ El ledger SQLite:
 2. ejecuta cada append dentro de una transacción `BEGIN IMMEDIATE`;
 3. verifica toda la cadena previa antes de agregar;
 4. calcula el hash del evento y conserva el enlace con el anterior;
-5. detecta JSON almacenado alterado o cadena inválida al reabrir.
+5. detecta JSON almacenado alterado o cadena inválida al reabrir;
+6. rechaza tipos de evento distintos de `DOCUMENTARY_CASE_IMPORTED`.
 
-Las pruebas 25 y 26 verifican persistencia entre instancias y detección de alteración.
+Las pruebas 25–27 verifican persistencia entre instancias, integridad y allowlist de eventos.
 
 El workflow guardó el archivo SQLite bajo `/tmp` del runner. Por tanto, la prueba demuestra persistencia local transaccional y reapertura durante la prueba, **no persistencia operativa fuera del runner**, backup, replicación, control de acceso multiusuario ni resistencia a un administrador con acceso directo a la base de datos.
 
@@ -101,10 +105,11 @@ El workflow guardó el archivo SQLite bajo `/tmp` del runner. Por tanto, la prue
 ## 7. Dictamen
 
 **Adaptador de importación: IMPLEMENTADO Y EJECUTADO EN CI.**  
-**Suite integrada: 26/26 PASS.**  
+**Suite integrada: 28/28 PASS.**  
 **Controles DAI T01–T14: cubiertos, con T06/T12/T13 en validadores de frontera independientes.**  
 **Regresiones EPIS/epistemic contract: 31/31 PASS.**  
 **Ledger SQLite local: persistencia, reapertura y detección de alteración demostradas.**  
+**Allowlist de eventos en ledger documental: probada.**  
 **Integración operativa persistente con Criptocromo: NO DEMOSTRADA.**
 
 `DOCUMENTARY_CASE_IMPORTED ≠ CLAIM_VALIDATED ≠ AUTHORIZATION_GRANTED`
