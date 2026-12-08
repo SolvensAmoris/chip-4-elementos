@@ -89,6 +89,8 @@ El ejemplo es ilustrativo, no un fixture válido para importar: los valores plac
 
 Los campos adicionales se rechazan en v0.1. Los campos opcionales futuros requieren nueva versión del contrato, no extensiones silenciosas.
 
+Los conjuntos de claves son cerrados también en los objetos anidados: `source` admite únicamente `system`, `instance`, `repository` y `revision`; `event` admite únicamente los campos enumerados en §3.2. No se aceptan propiedades extra dentro de esos objetos.
+
 ### 3.2 Evento permitido
 
 `event.kind` debe ser exactamente `DOCUMENTARY_CASE_IMPORTED`.
@@ -104,6 +106,8 @@ Campos obligatorios del evento:
 - `payload_hash`: SHA-256 hexadecimal minúsculo del paquete documental canónico.
 
 El receptor recalcula los hashes. No confía en los valores declarados por el productor.
+
+Las únicas claves admitidas en `doc_status_summary` son `INSCRITO`, `CORROBORADO`, `LIMITADO`, `NO_ESTABLECIDO`, `NO_VERIFICADO` y `CORREGIDA`. Las seis deben estar presentes, incluso con valor cero. La suma de sus conteos debe ser igual a `claim_count`.
 
 ## 4. Canonicalización y hashes
 
