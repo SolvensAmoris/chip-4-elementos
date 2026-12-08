@@ -33,7 +33,8 @@ jobs:
       - name: Import Microsoft fixture through CLI (in-memory ledger)
         env:
           PYTHONPATH: src
-        run: python scripts/import_documentary_case.py --input examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json --report /tmp/microsoft-import-report.json\n      - name: Run existing EPIS and epistemic contract regression tests
+        run: python scripts/import_documentary_case.py --input examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json --report /tmp/microsoft-import-report.json
+      - name: Run existing EPIS and epistemic contract regression tests
         env:
           PYTHONPATH: src
         run: python -m unittest -v tests.test_epis_001 tests.test_epistemic_contract
