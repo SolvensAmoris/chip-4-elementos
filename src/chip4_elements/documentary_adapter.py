@@ -386,7 +386,12 @@ def _validate_package(package: dict) -> tuple[dict, str]:
 
 
 class DocumentaryEventLedger(EventLedger):
-    """Adapter view over the repository's actual EPIS-001 EventLedger."""
+    """EPIS-001 ledger constrained to documentary import events."""
+
+    def append(self, *, actor_id: str, role: str, kind: str, payload: dict) -> dict:
+        if kind != IMPORT_EVENT:
+            raise ValueError("el ledger documental solo admite DOCUMENTARY_CASE_IMPORTED")
+        return super().append(actor_id=actor_id, role=role, kind=kind, payload=payload)
 
     def append_import(self, payload: dict) -> dict:
         if payload.get("event_kind") != IMPORT_EVENT:
