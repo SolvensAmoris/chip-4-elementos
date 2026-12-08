@@ -31,7 +31,9 @@ Este repositorio desarrolla modelos numéricos reproducibles y contratos formale
 
 Cada experimento cuenta con un protocolo en `docs/`. EPIS-001 está especificado en [docs/epis/EPIS-001-SPEC.md](docs/epis/EPIS-001-SPEC.md) y su prerregistro canónico en [docs/epis/EPIS-001-PREREGISTRATION.json](docs/epis/EPIS-001-PREREGISTRATION.json).
 
-El contrato documental está especificado en [docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md](docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md). Su estado es **DISEÑO / PENDIENTE DE PRUEBA ADVERSARIAL**: no hay implementación ni pruebas declaradas como ejecutadas. El caso METR-Anthropic v0.4 se utiliza como fixture documental de referencia; no como evidencia de que el adaptador ya funciona.
+El contrato documental está especificado en [docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md](docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md).
+
+La transformación del JSON de intercambio hacia ese contrato está especificada por [DOCUMENTARY-CASE-IMPORT-ADAPTER-001 v0.1.0](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-SPEC.md). Define mapeos, checks por afirmación y fuente, preflight, reglas anti-propagación de estados y pruebas adversariales ADP-T01–T16. Su estado es **ESPECIFICACIÓN / NO IMPLEMENTADO / NO EJECUTADO**. Su estado es **DISEÑO / PENDIENTE DE PRUEBA ADVERSARIAL**: no hay implementación ni pruebas declaradas como ejecutadas. El caso METR-Anthropic v0.4 se utiliza como fixture documental de referencia; no como evidencia de que el adaptador ya funciona.
 
 ## Ejecución rápida
 
