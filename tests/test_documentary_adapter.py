@@ -215,7 +215,7 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         p=fixture(); del p["doc_changes"]
         ledger=DocumentaryEventLedger(); r=import_documentary_case(p,ledger)
         self.assertEqual(r.execution_status,"INCOMPLETE")
-        self.assertEqual(ledger.events,[])
+        self.assertEqual(tuple(ledger.events),())
 
     # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
     def test_20_microsoft_fixture_imports_without_claim_or_authority_events(self):
