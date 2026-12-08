@@ -268,8 +268,11 @@ def _validate_package(package: dict) -> tuple[dict, str]:
             raise AdapterInputError("CLAIM_ENUM_INVALID", f"enum inválido en {c['claim_id']}")
         _strings(c["relation_ids"], f"{c['claim_id']}.relation_ids")
         _strings(c["limitation_ids"], f"{c['claim_id']}.limitation_ids")
-        if c["doc_status"] == "CORREGIDA" and not c.get("previous_claim_id"):
-            raise AdapterInputError("CORRECTION_HISTORY_MISSING", "CORREGIDA exige previous_claim_id")
+        if c["doc_status"] == "CORREGIDA":
+            if not c.get("previous_claim_id") or not c.get("previous_text"):
+                raise AdapterInputError("CORRECTION_HISTORY_MISSING", "CORREGIDA exige previous_claim_id y previous_text")
+            if c["previous_text"] == c["text"]:
+                raise AdapterInputError("CORRECTION_TEXT_UNCHANGED", "la formulación corregida debe diferir del texto previo")
 
     relations = deepcopy(package["doc_relations"])
     for rel in relations:
@@ -283,6 +286,14 @@ def _validate_package(package: dict) -> tuple[dict, str]:
             source = next(x for x in sources if x["source_id"] == rel["source_id"])
             if source.get("issuer", "").strip().casefold() == claim.get("attribution", "").strip().casefold():
                 raise AdapterInputError("SELF_CORROBORATION", "la fuente interesada no es corroboración independiente")
+        if rel["relation_type"] == "SUPPORTS":
+            claim = next(x for x in claims if x["claim_id"] == rel["claim_id"])
+            source = next(x for x in sources if x["source_id"] == rel["source_id"])
+            if source.get("issuer", "").strip().casefold() == claim.get("attribution", "").strip().casefold():
+                raise AdapterInputError(
+                    "INTERESTED_SOURCE_SUPPORTS_MATERIAL_CLAIM",
+                    "una fuente interesada puede acreditar su propia declaración, no corroborar independientemente el hecho material declarado",
+                )
     for claim in claims:
         related = [r for r in relations if r["claim_id"] == claim["claim_id"]]
         independent = [
@@ -333,8 +344,14 @@ def _validate_package(package: dict) -> tuple[dict, str]:
                           "new_value", "reason", "changed_at"), "change")
     for c in claims:
         if c["doc_status"] == "CORREGIDA":
-            if not any(ch["target_id"] == c["claim_id"] for ch in changes):
+            matching = [ch for ch in changes if ch["target_id"] == c["claim_id"]]
+            if not matching:
                 raise AdapterInputError("CORRECTION_CHANGE_MISSING", f"DocChange ausente para {c['claim_id']}")
+            if not any(
+                ch["previous_value"] == c["previous_text"] and ch["new_value"] == c["text"]
+                for ch in matching
+            ):
+                raise AdapterInputError("CORRECTION_HISTORY_MISMATCH", f"DocChange no conserva previous_text/new_text de {c['claim_id']}")
 
     checks = [_check_source_claim(ch, claim_ids, source_ids) for ch in package["source_claim_checks"]]
     # Source-scoped findings are never copied to another source or converted to contradictions.
