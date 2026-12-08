@@ -332,7 +332,7 @@ Ejecución reproducible:
 - Regresión EPIS-001 + epistemic contract: 31/31 PASS.
 - Hash canónico del paquete Microsoft: `3c8854480705212f27089c8fdb0d4e47d7aee4d0be31917a547aec5708cf2a2d`.
 
-La suite integrada cubre los dieciséis casos ADP mediante pruebas específicas y cuatro controles DAI seleccionados. No equivale a ejecutar la suite completa DAI-T01–T14: DAI-T06, DAI-T12, DAI-T13 y DAI-T14 permanecen fuera de esta primera corrida integrada; algunos otros controles DAI se cubren parcialmente o se solapan con casos ADP. Consultar `DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md` para la matriz de correspondencia.
+La suite integrada cubre los dieciséis casos ADP mediante pruebas específicas y diez controles DAI seleccionados. No equivale a ejecutar la suite completa DAI-T01–T14: DAI-T03, DAI-T06, DAI-T12 y DAI-T13 permanecen fuera de esta primera corrida integrada. Consultar [el informe de implementación y ejecución](DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md) para la matriz de correspondencia.
 
 El evento se emitió contra la clase real `EventLedger` de EPIS-001, en memoria durante la prueba/CLI. No se escribió en un ledger persistente ni se ejecutó el receptor externo de Criptocromo. La suite valida controles de software, no autenticidad de fuentes ni verdad material de claims.
 
