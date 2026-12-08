@@ -23,7 +23,8 @@ El receptor debe mantener separadas estas identidades:
 
 | Identidad | Fuente | Qué demuestra | Qué no demuestra |
 |---|---|---|---|
-| Operador de importación | UID/GID del proceso invocador, obtenido del SO | Qué principal local inició la operación, sujeto a la confianza del host | Quién creó originalmente el contenido |
+| Operador aprobador | Registro de autenticación/auditoría del mecanismo privilegiado de entrega | Qué cuenta local autorizó la instalación del artefacto, si el host conserva esa atribución | Quién creó originalmente el contenido |
+| Principal de ingestión | UID/GID efectivo del proceso receptor, obtenido del SO | Bajo qué principal local se ejecuta la operación que escribe EPIS | Qué persona inició la solicitud, salvo que exista un registro externo verificable |
 | Proceso receptor | Cuenta de servicio, ejecutable y configuración de despliegue | Bajo qué contexto local se ejecuta la ingestión | Que el binario no fue comprometido |
 | Productor declarado | Campos `source.*` del JSON | Qué productor afirma representar el mensaje | Autenticidad del productor |
 | Custodio del archivo | UID/GID, permisos y directorio verificados por el SO | Qué principal instaló o controla el artefacto en el límite local | Autoría criptográfica del contenido |
@@ -137,17 +138,17 @@ La aprobación del operador es una decisión local explícita. No debe inferirse
 
 ## 5. Asignación de actor y rol
 
-El receptor obtiene la identidad del operador mediante el contexto del proceso y una política local de autorización.
+En este perfil, el proceso receptor se ejecuta como la cuenta dedicada `epis-ingest`. Por tanto, el principal que firma la operación EPIS es el principal de servicio, no una persona inferida a partir del nombre del archivo o de `source.*`.
 
-- `actor_id` se deriva de una identidad local configurada y verificable.
-- `role` se asigna mediante una tabla local de permisos.
+- `actor_id` se asigna al principal local `epis-ingest` mediante configuración protegida.
+- `role` se asigna mediante una tabla local de permisos mínimos; no se concede `Auditor`.
 - Los campos de actor, rol, permisos y autorización en el JSON se rechazan.
 - `source.*` se conserva únicamente como procedencia declarada.
-- No se asigna automáticamente el rol `Auditor` al operador, al productor ni al proceso receptor.
+- La cuenta que aprobó e instaló el archivo puede registrarse como `operator_id` en un registro operativo separado, únicamente si el mecanismo privilegiado de entrega conserva una atribución autenticada. No se copia ese dato a `actor_id` por inferencia.
 
-Si la identidad local no puede determinarse o no tiene permiso explícito para importar, el resultado es `REJECTED` y no hay append en EventLedger.
+Si el UID/GID efectivo del receptor no coincide con la cuenta de servicio configurada, o el principal de servicio no tiene permiso explícito para importar, el resultado es `REJECTED` y no hay append en EventLedger.
 
-El UID del proceso identifica una cuenta local, no necesariamente a una persona física. La atribución personal requiere controles adicionales del sistema de autenticación del host.
+El UID del proceso identifica una cuenta local, no necesariamente a una persona física. La atribución personal del operador requiere controles adicionales del sistema de autenticación y auditoría del host.
 
 ## 6. Límites de confianza y amenazas no cubiertas
 
