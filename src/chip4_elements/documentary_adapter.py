@@ -450,3 +450,5 @@ def import_documentary_case(package: dict | str, ledger: DocumentaryEventLedger 
         ],
         errors=[], event=event,
     )
+
+# CI trigger: adapter implementation review 2026-12-08.
