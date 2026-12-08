@@ -1,5 +1,6 @@
 """20-case integrated adversarial suite for DAI + ADP contracts."""
 from copy import deepcopy
+import hashlib
 import unittest
 
 from chip4_elements.documentary_adapter import (
@@ -52,7 +53,7 @@ def add_publication(pkg, status="PARTIAL", note="Captura parcial: quinto punto o
         "author_attributed": "@satyanadella",
         "captured_at": "2026-12-08T00:00:00Z",
         "content_text": "Cuatro puntos completos y comienzo del quinto.",
-        "content_hash": "a" * 64, "capture_status": status, "capture_note": note,
+        "content_hash": hashlib.sha256("Cuatro puntos completos y comienzo del quinto.".encode("utf-8")).hexdigest(), "capture_status": status, "capture_note": note,
     }]
     pkg["doc_case"]["case_type"] = "PUBLICATION_AUDIT"
     pkg["doc_case"]["publication_id"] = "P-X"
@@ -151,7 +152,7 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         p=fixture(); p["doc_case"]["source_refs"]=["NO-SUCH-SOURCE"]
         ledger=DocumentaryEventLedger(); r=import_documentary_case(p,ledger)
         self.assertEqual(r.execution_status,"INVALID")
-        self.assertEqual(ledger.events,[])
+        self.assertEqual(tuple(ledger.events),())
 
     # ADP-T12 / DAI-T02: inaccessible source cannot be sole support.
     def test_12_inaccessible_only_support_cannot_be_corroborated(self):
