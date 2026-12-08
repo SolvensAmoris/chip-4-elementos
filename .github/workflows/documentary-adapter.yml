@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run 26 integrated adversarial tests
+      - name: Run 28 integrated adversarial tests
         env:
           PYTHONPATH: src
         run: python -m unittest -v tests.test_documentary_adapter
