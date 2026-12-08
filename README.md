@@ -14,6 +14,7 @@ Este repositorio desarrolla modelos numéricos reproducibles y contratos formale
 - Compara operadores discretos, evolución temporal, condiciones de frontera y sensibilidad de parámetros.
 - Aplica un contrato de alcance epistemológico para impedir que una autorización exceda las condiciones realmente ejecutadas.
 - Incorpora un prototipo multiagente determinista para ensayar procedencia, integridad de trayectoria, verificación independiente y autorización separada.
+- Define una capa documental independiente para auditar publicaciones: captura, descomposición de afirmaciones, procedencia, discrepancias, límites, ejecución de controles y preparación de respuestas trazables.
 - Genera artefactos de análisis, como archivos CSV, JSON y visualizaciones SVG, cuando se ejecutan los scripts correspondientes.
 
 ## Experimentos disponibles
@@ -26,8 +27,11 @@ Este repositorio desarrolla modelos numéricos reproducibles y contratos formale
 | **EXP-005** | Condiciones de frontera | Compara condiciones abierta, reflectiva/no-flujo y periódica. |
 | **EXP-006** | Sensibilidad de parámetros | Evalúa 16 combinaciones de difusión y deriva, con frontera reflectiva fija y 50 pasos. |
 | **EPIS-001** | Integridad epistémica multiagente | Ensaya actores deterministas, registro encadenado, verificación independiente y autorización separada. |
+| **DOCUMENTARY-CASE-IMPORT-001** | Auditoría documental de publicaciones | Define el contrato para recorrer publicaciones por el motor sin confundir integridad, evidencia, verdad ni autorización. |
 
 Cada experimento cuenta con un protocolo en `docs/`. EPIS-001 está especificado en [docs/epis/EPIS-001-SPEC.md](docs/epis/EPIS-001-SPEC.md) y su prerregistro canónico en [docs/epis/EPIS-001-PREREGISTRATION.json](docs/epis/EPIS-001-PREREGISTRATION.json).
+
+El contrato documental está especificado en [docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md](docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md). Su estado es **DISEÑO / PENDIENTE DE PRUEBA ADVERSARIAL**: no hay implementación ni pruebas declaradas como ejecutadas. El caso METR-Anthropic v0.4 se utiliza como fixture documental de referencia; no como evidencia de que el adaptador ya funciona.
 
 ## Ejecución rápida
 
@@ -78,6 +82,14 @@ EPIS-001 reutiliza el contrato epistemológico existente; no lo sustituye ni cre
 - Un hash encadenado detecta alteraciones; no demuestra autoría, ejecución real ni inmutabilidad externa.
 
 El estado de EPIS-001 es **prototipo experimental**, no estándar validado. Los actores guionizados solo prueban controles de software; no demuestran todavía robustez frente a agentes LLM reales.
+
+## Auditoría de publicaciones
+
+El flujo documental se define como:
+
+**PUBLICATION → CLAIMS → SOURCES / RELATIONS → AUDIT RUN → REPORT → RESPONSE DRAFT**
+
+El adaptador registra el expediente y ejecuta controles. No decide la verdad por hash ni transforma automáticamente un estado documental en EPIS `VALID`. La respuesta pública se prepara después de revisar los resultados y no se publica automáticamente.
 
 ## Validación física futura
 
