@@ -316,7 +316,7 @@ Si no se escribe el evento, el informe debe indicar la razón exacta. No simular
 | Checks por fuente | ESPECIFICADOS |
 | Fixture Microsoft | PARCIAL; permalink X pendiente y quinto punto incompleto en captura |
 | Implementación | IMPLEMENTACIÓN INICIAL EN `src/chip4_elements/documentary_adapter.py` Y CLI EN `scripts/import_documentary_case.py` |
-| Suite integrada de 20 casos | PASS en GitHub Actions; incluye los 16 ataques ADP y 4 controles DAI seleccionados, con correspondencia indicada en el informe de ejecución |
+| Suite integrada de 20 casos | PASS en GitHub Actions; incluye los 16 ataques ADP y 10 controles DAI seleccionados, con correspondencia indicada en el informe de ejecución |
 | Evento de prueba | Un `DOCUMENTARY_CASE_IMPORTED` emitido en EventLedger en memoria durante la importación del fixture; no persistido en ledger externo |
 
 ### 10.1 Implementación y ejecución inicial (2026-12-08)
