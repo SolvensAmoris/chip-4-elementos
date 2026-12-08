@@ -4,7 +4,7 @@
 **Versión:** 0.1.0  
 **Contrato destino:** DOCUMENTARY-CASE-IMPORT-001 v0.1.1  
 **Motor destino:** EPIS-001  
-**Estado:** IMPLEMENTACIÓN INICIAL PUBLICADA / 26 PRUEBAS INTEGRADAS PASS / SQLITE LOCAL PROBADO / LÍMITES DE INTEGRACIÓN ABIERTOS  
+**Estado:** IMPLEMENTACIÓN INICIAL PUBLICADA / 28 PRUEBAS INTEGRADAS PASS / SQLITE LOCAL PROBADO / LÍMITES DE INTEGRACIÓN ABIERTOS  
 **Repositorio:** `SolvensAmoris/chip-4-elementos`  
 **Autor:** Luis Alberto Burciaga Miker
 
@@ -316,7 +316,7 @@ Si no se escribe el evento, el informe debe indicar la razón exacta. No simular
 | Checks por fuente | ESPECIFICADOS |
 | Fixture Microsoft | PARCIAL; permalink X pendiente y quinto punto incompleto en captura |
 | Implementación | IMPLEMENTACIÓN INICIAL EN `src/chip4_elements/documentary_adapter.py` Y CLI EN `scripts/import_documentary_case.py` |
-| Suite integrada de 26 casos | PASS en GitHub Actions; cubre ADP y controles DAI T01–T14, con T06/T12/T13 en validadores de frontera independientes |
+| Suite integrada de 28 casos | PASS en GitHub Actions; cubre ADP y controles DAI T01–T14, con T06/T12/T13 en validadores de frontera independientes |
 | Evento de prueba | `DOCUMENTARY_CASE_IMPORTED` emitido mediante EventLedger y persistido en SQLite local; no integrado con el receptor externo de Criptocromo |
 
 ### 10.1 Implementación y ejecución (2026-12-08)
@@ -324,16 +324,16 @@ Si no se escribe el evento, el informe debe indicar la razón exacta. No simular
 La implementación inicial está publicada y ejecutada en GitHub Actions con Python 3.12.
 
 Ejecución reproducible:
-- Commit probado: `9c75b17578d2b5d45ce1e15ac352b6b4f418f05c`.
+- Commit probado: `0ea91d172a5c9194524a8a656ec4b5f6235f469f`.
 - Workflow: `Documentary adapter`.
-- Run: https://github.com/SolvensAmoris/chip-4-elementos/actions/runs/48142094878
-- Suite integrada: 26/26 PASS.
+- Run: https://github.com/SolvensAmoris/chip-4-elementos/actions/runs/48142686007
+- Suite integrada: 28/28 PASS.
 - Regresión EPIS-001 + epistemic contract: 31/31 PASS.
 - Importación CLI del fixture Microsoft: PASS.
 - Almacenamiento reportado por CLI: `SQLITE_DURABLE`.
 - Hash canónico del paquete Microsoft: `3c8854480705212f27089c8fdb0d4e47d7aee4d0be31917a547aec5708cf2a2d`.
 
-La matriz de correspondencia DAI-T01–T14 está en el [informe de implementación y ejecución](DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md). T06, T12 y T13 se prueban mediante validadores de frontera independientes; todavía no existe un flujo completo de AuditRun/ResponseDraft integrado en el sobre de importación.
+La matriz de correspondencia DAI-T01–T14 y los dos controles adicionales de persistencia/allowlist están en el [informe de implementación y ejecución](DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md). T06, T12 y T13 se prueban mediante validadores de frontera independientes; todavía no existe un flujo completo de AuditRun/ResponseDraft integrado en el sobre de importación.
 
 ### 10.2 Persistencia SQLite
 
