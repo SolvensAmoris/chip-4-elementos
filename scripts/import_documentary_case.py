@@ -14,20 +14,23 @@ from chip4_elements.documentary_adapter import (  # noqa: E402
     DocumentaryEventLedger,
     import_documentary_case,
 )
+from chip4_elements.persistent_ledger import SQLiteDocumentaryEventLedger  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, help="JSON package path")
     parser.add_argument("--report", help="Optional report output path")
+    parser.add_argument("--ledger", help="Optional SQLite path for durable EventLedger storage")
     args = parser.parse_args()
 
-    ledger = DocumentaryEventLedger()
+    ledger = SQLiteDocumentaryEventLedger(args.ledger) if args.ledger else DocumentaryEventLedger()
     raw = Path(args.input).read_text(encoding="utf-8")
     report = import_documentary_case(raw, ledger)
     output = {
         "report": report.as_dict(),
         "ledger_events": list(ledger.events),
+        "ledger_storage": "SQLITE_DURABLE" if args.ledger else "IN_MEMORY",
         "warning": "VALID means package preflight passed; it does not validate claims or authorize actions.",
     }
     rendered = json.dumps(output, ensure_ascii=False, sort_keys=True, indent=2)
