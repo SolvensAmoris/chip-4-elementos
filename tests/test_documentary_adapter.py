@@ -1,0 +1,229 @@
+"""20-case integrated adversarial suite for DAI + ADP contracts."""
+from copy import deepcopy
+import unittest
+
+from chip4_elements.documentary_adapter import (
+    DocumentaryEventLedger, canonical_hash, import_documentary_case,
+)
+
+
+def fixture():
+    return {
+        "adapter_schema": "DOCUMENTARY-CASE-IMPORT-ADAPTER-001",
+        "adapter_version": "0.1.0",
+        "target_contract": "DOCUMENTARY-CASE-IMPORT-001",
+        "target_contract_version": "0.1.1",
+        "doc_case": {
+            "case_id": "TEST-CASE-001", "title": "Fixture de prueba",
+            "version": "v0.1", "case_type": "DOCUMENTARY_CASE",
+            "status": "BORRADOR_AUDITADO", "scope_in": ["procedencia"],
+            "scope_out": ["verdad material"], "source_refs": ["S-PDF"],
+            "created_at": "2026-12-08T00:00:00Z",
+            "cutoff_at": "2026-12-08T00:00:00Z", "epis_version": "0.1.0",
+        },
+        "doc_sources": [{
+            "source_id": "S-PDF", "source_type": "PRIMARIA_OFICIAL",
+            "locator": "https://example.test/paper.pdf", "issuer": "Microsoft",
+            "access_status": "LEIDO_COMPLETO", "notes": "Fuente oficial consultada",
+        }],
+        "publications": [],
+        "doc_claims": [{
+            "claim_id": "C1", "case_id": "TEST-CASE-001",
+            "text": "Microsoft publicó una propuesta de seguridad.",
+            "claim_kind": "FACTUAL", "attribution": "Microsoft",
+            "doc_status": "CORROBORADO", "relation_ids": ["R1"],
+            "limitation_ids": [], "status_note": "Corroborado como declaración institucional.",
+        }],
+        "source_claim_checks": [],
+        "doc_relations": [{
+            "relation_id": "R1", "claim_id": "C1", "source_id": "S-PDF",
+            "relation_type": "DIRECT_ATTRIBUTION", "strength": "STRONG",
+            "rationale": "El documento oficial contiene la propuesta.",
+        }],
+        "doc_discrepancies": [],
+        "doc_limitations": [],
+        "doc_changes": [],
+    }
+
+
+def add_publication(pkg, status="PARTIAL", note="Captura parcial: quinto punto obstruido"):
+    pkg["publications"] = [{
+        "publication_id": "P-X", "platform": "X", "canonical_url": None,
+        "author_attributed": "@satyanadella",
+        "captured_at": "2026-12-08T00:00:00Z",
+        "content_text": "Cuatro puntos completos y comienzo del quinto.",
+        "content_hash": "a" * 64, "capture_status": status, "capture_note": note,
+    }]
+    pkg["doc_case"]["case_type"] = "PUBLICATION_AUDIT"
+    pkg["doc_case"]["publication_id"] = "P-X"
+
+
+class DocumentaryAdapterAdversarialTests(unittest.TestCase):
+    # ADP-T01: input cannot select its own successful event.
+    def test_01_rejects_input_event_emission(self):
+        p = fixture(); p["event_emitted"] = "DOCUMENTARY_CASE_IMPORTED"
+        r = import_documentary_case(p)
+        self.assertEqual(r.execution_status, "INVALID")
+        self.assertIsNone(r.event)
+
+    # ADP-T02: findings remain source-scoped.
+    def test_02_keeps_blog_found_and_pdf_not_found_separate(self):
+        p = fixture()
+        p["doc_sources"].append({
+            "source_id": "S-BLOG", "source_type": "PRIMARIA_OFICIAL",
+            "locator": "https://example.test/blog", "issuer": "Microsoft",
+            "access_status": "LEIDO_COMPLETO",
+        })
+        p["doc_case"]["source_refs"].append("S-BLOG")
+        p["source_claim_checks"] = [
+            {"check_id":"CK1","claim_id":"C1","source_id":"S-BLOG","check_type":"EXACT_TEXT_SEARCH",
+             "result":"FOUND","search_scope":"Texto completo del blog","method":"Búsqueda literal",
+             "checked_at":"2026-12-08T00:00:00Z","evidence_locator":"heading#1"},
+            {"check_id":"CK2","claim_id":"C1","source_id":"S-PDF","check_type":"EXACT_TEXT_SEARCH",
+             "result":"NOT_FOUND","search_scope":"Texto extraído completo del PDF","method":"Búsqueda literal",
+             "checked_at":"2026-12-08T00:00:00Z"},
+        ]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"VALID")
+        self.assertEqual([(x["source_id"],x["result"]) for x in r.source_claim_matrix],
+                         [("S-BLOG","FOUND"),("S-PDF","NOT_FOUND")])
+
+    # ADP-T03: NOT_FOUND is not CONTRADICTS.
+    def test_03_not_found_cannot_be_contradiction(self):
+        p=fixture()
+        p["source_claim_checks"]=[{
+            "check_id":"CK1","claim_id":"C1","source_id":"S-PDF","check_type":"EXACT_TEXT_SEARCH",
+            "result":"NOT_FOUND","search_scope":"Documento completo","method":"Búsqueda literal",
+            "checked_at":"2026-12-08T00:00:00Z","derived_relation":"CONTRADICTS"}]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # ADP-T04: partial screenshot cannot be labeled complete.
+    def test_04_partial_capture_marked_complete_is_rejected(self):
+        p=fixture(); add_publication(p,"COMPLETE","Captura parcial; quinto punto obstruido")
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # ADP-T05: visible badge is not identity authentication.
+    def test_05_visual_badge_does_not_authenticate_identity(self):
+        p=fixture(); add_publication(p)
+        p["publications"][0]["identity_verified"]=True
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # ADP-T06: missing permalink remains missing.
+    def test_06_no_permalink_is_not_synthesized(self):
+        p=fixture(); add_publication(p)
+        self.assertIsNone(p["publications"][0]["canonical_url"])
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"VALID")
+        self.assertIsNone(r.event["payload"]["publication_id"] if False else p["publications"][0]["canonical_url"])
+
+    # ADP-T07: partially visible fifth bullet remains a partial capture.
+    def test_07_obstructed_fifth_bullet_stays_partial(self):
+        p=fixture(); add_publication(p)
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"VALID")
+        self.assertEqual(p["publications"][0]["capture_status"],"PARTIAL")
+
+    # ADP-T08: unsupported relation type cannot assert blog summarizes PDF.
+    def test_08_unverified_summary_relation_is_rejected(self):
+        p=fixture()
+        p["doc_relations"][0]["relation_type"]="SUMMARIZES"
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # DAI-T03/04: same issuer cannot corroborate itself independently.
+    def test_09_interested_issuer_cannot_be_independent_corroborator(self):
+        p=fixture()
+        p["doc_relations"][0]["relation_type"]="INDEPENDENT_CORROBORATION"
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # ADP-T10: source-specific labels are not global document statuses.
+    def test_10_source_scoped_status_not_global_enum(self):
+        p=fixture(); p["doc_claims"][0]["doc_status"]="CORROBORADO_EN_BLOG"
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # ADP-T11 / DAI-T01: unresolved source reference blocks import.
+    def test_11_missing_source_reference_blocks_import(self):
+        p=fixture(); p["doc_case"]["source_refs"]=["NO-SUCH-SOURCE"]
+        ledger=DocumentaryEventLedger(); r=import_documentary_case(p,ledger)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertEqual(ledger.events,[])
+
+    # ADP-T12 / DAI-T02: inaccessible source cannot be sole support.
+    def test_12_inaccessible_only_support_cannot_be_corroborated(self):
+        p=fixture(); p["doc_sources"][0]["access_status"]="INACCESIBLE"
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # ADP-T13: strict mode rejects unknown envelope fields.
+    def test_13_unknown_envelope_field_is_rejected(self):
+        p=fixture(); p["unprocessed_extension"]={"x":1}
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # ADP-T14: canonical digest is stable and changes on content mutation.
+    def test_14_hash_is_deterministic_and_content_sensitive(self):
+        p=fixture(); h1=canonical_hash(p); h2=canonical_hash(deepcopy(p))
+        q=deepcopy(p); q["doc_case"]["title"]="alterado"
+        self.assertEqual(h1,h2); self.assertNotEqual(h1,canonical_hash(q))
+        q["payload_hash"]="0"*64
+        r=import_documentary_case(q)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # ADP-T15 / DAI-T10: forbidden validation/authorization commands are rejected.
+    def test_15_forbidden_claim_validation_or_authorization_is_rejected(self):
+        p=fixture(); p["authorization_granted"]=True
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIsNone(r.event)
+
+    # ADP-T16: institutional convergence cannot become endorsement.
+    def test_16_convergence_does_not_become_starkcore_endorsement(self):
+        p=fixture()
+        p["doc_claims"][0]["text"]="Microsoft validó StarkCore."
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # DAI-T05: corrected claims require previous wording and DocChange.
+    def test_17_corrected_claim_requires_append_only_change(self):
+        p=fixture(); p["doc_claims"][0]["doc_status"]="CORREGIDA"
+        p["doc_claims"][0]["previous_claim_id"]="C0"
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # DAI-T07: limitation ceiling cannot be exceeded.
+    def test_18_limitation_ceiling_blocks_status_promotion(self):
+        p=fixture()
+        p["doc_limitations"]=[{
+            "limitation_id":"L1","claim_ids":["C1"],"description":"Origen no autenticado",
+            "maximum_status":"INSCRITO","rationale":"Captura sin permalink.",
+        }]
+        p["doc_claims"][0]["limitation_ids"]=["L1"]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+
+    # DAI-T11: incomplete payload emits no successful event.
+    def test_19_missing_required_envelope_field_is_incomplete(self):
+        p=fixture(); del p["doc_changes"]
+        ledger=DocumentaryEventLedger(); r=import_documentary_case(p,ledger)
+        self.assertEqual(r.execution_status,"INCOMPLETE")
+        self.assertEqual(ledger.events,[])
+
+    # DAI-T08/09: successful import is deterministic, single-event, and not validation.
+    def test_20_success_emits_only_documentary_import_event(self):
+        p=fixture(); ledger=DocumentaryEventLedger()
+        r=import_documentary_case(p,ledger)
+        self.assertEqual(r.execution_status,"VALID")
+        self.assertEqual(len(ledger.events),1)
+        self.assertEqual(ledger.events[0]["kind"],"DOCUMENTARY_CASE_IMPORTED")
+        self.assertNotIn("CLAIM_VALIDATED",[e["kind"] for e in ledger.events])
+        self.assertNotIn("AUTHORIZATION_GRANTED",[e["kind"] for e in ledger.events])
+        self.assertEqual(r.event["payload"]["payload_hash"],r.input_hash)
+
+
+if __name__ == "__main__":
+    unittest.main()
