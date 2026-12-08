@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "src/chip4_elements/documentary_adapter.py"
+      - "src/chip4_elements/documentary_outputs.py"
+      - "src/chip4_elements/persistent_ledger.py"
       - "tests/test_documentary_adapter.py"
       - "scripts/import_documentary_case.py"
       - "examples/documentary_cases/**"
@@ -26,14 +28,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run 20 integrated adversarial tests
+      - name: Run 26 integrated adversarial tests
         env:
           PYTHONPATH: src
         run: python -m unittest -v tests.test_documentary_adapter
       - name: Import Microsoft fixture through CLI (in-memory ledger)
         env:
           PYTHONPATH: src
-        run: python scripts/import_documentary_case.py --input examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json --report /tmp/microsoft-import-report.json
+        run: python scripts/import_documentary_case.py --input examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json --ledger /tmp/microsoft-epis.sqlite3 --report /tmp/microsoft-import-report.json
       - name: Run existing EPIS and epistemic contract regression tests
         env:
           PYTHONPATH: src
