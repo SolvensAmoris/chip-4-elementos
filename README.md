@@ -33,7 +33,7 @@ Cada experimento cuenta con un protocolo en `docs/`. EPIS-001 está especificado
 
 El contrato documental está especificado en [docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md](docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md). Su estado es **DISEÑO / PENDIENTE DE PRUEBA ADVERSARIAL**; no hay implementación ni pruebas declaradas como ejecutadas. El caso METR-Anthropic v0.4 se utiliza como fixture documental de referencia, no como evidencia de que el adaptador ya funciona.
 
-La transformación del JSON de intercambio hacia ese contrato está especificada por [DOCUMENTARY-CASE-IMPORT-ADAPTER-001 v0.1.0](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-SPEC.md). Define mapeos, checks por afirmación y fuente, preflight, reglas anti-propagación de estados y pruebas adversariales ADP-T01–T16. Su estado es **ESPECIFICACIÓN / NO IMPLEMENTADO / NO EJECUTADO**.
+La transformación del JSON de intercambio hacia ese contrato está implementada inicialmente en `src/chip4_elements/documentary_adapter.py`, con CLI en `scripts/import_documentary_case.py` y especificación [DOCUMENTARY-CASE-IMPORT-ADAPTER-001 v0.1.0](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-SPEC.md). La suite integrada ejecutó **20/20 pruebas PASS**, la importación CLI del fixture Microsoft pasó y 31 pruebas de regresión EPIS/epistemic contract también pasaron. La cobertura DAI completa sigue pendiente; el resultado no demuestra persistencia en el ledger operativo ni integración con el receptor externo. Véase el [informe de implementación y ejecución](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md).
 
 ## Ejecución rápida
 
