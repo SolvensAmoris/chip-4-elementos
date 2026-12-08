@@ -1,6 +1,7 @@
 """Durable SQLite-backed EPIS EventLedger for documentary imports."""
 from __future__ import annotations
 
+from contextlib import closing
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -22,7 +23,7 @@ class SQLiteDocumentaryEventLedger(DocumentaryEventLedger):
         self.database_path = str(database_path)
         if self.database_path != ":memory:":
             Path(self.database_path).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute(
                 "CREATE TABLE IF NOT EXISTS events ("
                 "sequence INTEGER PRIMARY KEY, event_json TEXT NOT NULL)"
@@ -53,6 +54,8 @@ class SQLiteDocumentaryEventLedger(DocumentaryEventLedger):
         return tuple(deepcopy(self._read_verified_events()))
 
     def append(self, *, actor_id: str, role: str, kind: str, payload: dict) -> dict:
+        if kind != "DOCUMENTARY_CASE_IMPORTED":
+            raise ValueError("el ledger documental solo admite DOCUMENTARY_CASE_IMPORTED")
         if not all(isinstance(value, str) and value.strip() for value in (actor_id, role, kind)):
             raise ValueError("actor_id, role y kind deben ser textos no vacíos")
         if not isinstance(payload, dict):
