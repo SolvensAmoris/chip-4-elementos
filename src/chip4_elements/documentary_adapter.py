@@ -239,6 +239,15 @@ def _validate_package(package: dict) -> tuple[dict, str]:
             raise AdapterInputError("CAPTURE_STATUS_INVALID", "capture_status inválido")
         if p["capture_status"] == "UNAVAILABLE" and p["content_text"]:
             raise AdapterInputError("UNAVAILABLE_HAS_TEXT", "captura UNAVAILABLE no puede contener texto")
+        note = str(p.get("capture_note", "")).lower()
+        if p["capture_status"] == "COMPLETE" and any(
+            token in note for token in ("partial", "parcial", "obstruid", "recortad", "ocult")
+        ):
+            raise AdapterInputError("PARTIAL_CAPTURE_MISLABELED", "la nota describe una captura parcial marcada COMPLETE")
+        if p.get("identity_verified") is True and (
+            not p.get("canonical_url") or p["capture_status"] != "COMPLETE"
+        ):
+            raise AdapterInputError("IDENTITY_OVERCLAIM", "insignia/captura no autentica identidad sin origen recuperado e íntegro")
     for s in sources:
         _require(s, ("source_id", "source_type", "locator", "issuer", "access_status"), "doc_source")
     for c in claims:
@@ -260,6 +269,27 @@ def _validate_package(package: dict) -> tuple[dict, str]:
             raise AdapterInputError("RELATION_REF_MISSING", "relación referencia claim/source inexistente")
         if rel["relation_type"] not in RELATION_TYPES:
             raise AdapterInputError("RELATION_TYPE_INVALID", "relation_type inválido")
+        if rel["relation_type"] == "INDEPENDENT_CORROBORATION":
+            claim = next(x for x in claims if x["claim_id"] == rel["claim_id"])
+            source = next(x for x in sources if x["source_id"] == rel["source_id"])
+            if source.get("issuer", "").strip().casefold() == claim.get("attribution", "").strip().casefold():
+                raise AdapterInputError("SELF_CORROBORATION", "la fuente interesada no es corroboración independiente")
+    for claim in claims:
+        related = [r for r in relations if r["claim_id"] == claim["claim_id"]]
+        if claim["doc_status"] == "CORROBORADO":
+            supporting = [r for r in related if r["relation_type"] in {"SUPPORTS", "DIRECT_ATTRIBUTION", "INDEPENDENT_CORROBORATION"}]
+            accessible = [
+                next(s for s in sources if s["source_id"] == r["source_id"])
+                for r in supporting
+            ]
+            if not any(s["access_status"] in {"READ_COMPLETE", "CONSULTED"} for s in accessible):
+                raise AdapterInputError("CORROBORATION_WITHOUT_ACCESS", f"{claim['claim_id']} no tiene fuente de apoyo accesible")
+        text = claim["text"].casefold()
+        if ("validó starkcore" in text or "adoptó starkcore" in text) and not any(
+            "starkcore" in str(s.get("notes", "")).casefold()
+            for s in sources
+        ):
+            raise AdapterInputError("UNSUPPORTED_INSTITUTIONAL_ENDORSEMENT", "no se puede inferir adopción/validación de StarkCore")
     for c in claims:
         if not set(c["relation_ids"]).issubset(relation_ids):
             raise AdapterInputError("CLAIM_RELATION_REF_MISSING", f"relaciones faltantes en {c['claim_id']}")
