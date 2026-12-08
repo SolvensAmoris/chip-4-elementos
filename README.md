@@ -31,9 +31,21 @@ Este repositorio desarrolla modelos numéricos reproducibles y contratos formale
 
 Cada experimento cuenta con un protocolo en `docs/`. EPIS-001 está especificado en [docs/epis/EPIS-001-SPEC.md](docs/epis/EPIS-001-SPEC.md) y su prerregistro canónico en [docs/epis/EPIS-001-PREREGISTRATION.json](docs/epis/EPIS-001-PREREGISTRATION.json).
 
-El contrato documental está especificado en [docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md](docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md). Su estado es **DISEÑO / PENDIENTE DE PRUEBA ADVERSARIAL**; no hay implementación ni pruebas declaradas como ejecutadas. El caso METR-Anthropic v0.4 se utiliza como fixture documental de referencia, no como evidencia de que el adaptador ya funciona.
+El contrato documental está especificado en [docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md](docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md). El contrato documental define la capa de importación, no la verdad de las afirmaciones. Su implementación inicial se prueba mediante el adaptador descrito abajo. El caso METR-Anthropic v0.4 se mantiene como fixture de contrato, no como validación retroactiva de sus afirmaciones.
 
-La transformación del JSON de intercambio hacia ese contrato está implementada inicialmente en `src/chip4_elements/documentary_adapter.py`, con CLI en `scripts/import_documentary_case.py` y especificación [DOCUMENTARY-CASE-IMPORT-ADAPTER-001 v0.1.0](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-SPEC.md). La suite integrada ejecutó **20/20 pruebas PASS**, la importación CLI del fixture Microsoft pasó y 31 pruebas de regresión EPIS/epistemic contract también pasaron. La cobertura DAI completa sigue pendiente; el resultado no demuestra persistencia en el ledger operativo ni integración con el receptor externo. Véase el [informe de implementación y ejecución](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md).
+La transformación del JSON de intercambio hacia ese contrato está implementada inicialmente en `src/chip4_elements/documentary_adapter.py`, con CLI en `scripts/import_documentary_case.py` y especificación [DOCUMENTARY-CASE-IMPORT-ADAPTER-001 v0.1.0](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-SPEC.md). La suite integrada ejecutó **26/26 pruebas PASS**, los controles DAI-T01–T14 cuentan con cobertura de prueba, la importación CLI del fixture Microsoft pasó y 31 pruebas de regresión EPIS/epistemic contract también pasaron. Se probó persistencia local SQLite, reapertura y detección de alteraciones. T06/T12/T13 son validadores de frontera independientes, no un flujo AuditRun/ResponseDraft integrado. No se ha demostrado persistencia operativa fuera de CI ni integración con el receptor externo de Criptocromo. Véase el [informe de implementación y ejecución](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md).
+
+### Importación documental
+
+```bash
+# Preflight y ledger SQLite local
+PYTHONPATH=src python scripts/import_documentary_case.py \
+  --input examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json \
+  --ledger artifacts/documentary/epis.sqlite3 \
+  --report artifacts/documentary/import-report.json
+```
+
+La ruta SQLite es local al entorno donde se ejecuta el comando. No conecta por sí sola con el receptor externo de Criptocromo.
 
 ## Ejecución rápida
 
