@@ -12,6 +12,8 @@ import hashlib
 import json
 from typing import Any
 
+from .starkcore_epis.ledger import EventLedger
+
 SCHEMA = "DOCUMENTARY-CASE-IMPORT-ADAPTER-001"
 VERSION = "0.1.0"
 CONTRACT = "DOCUMENTARY-CASE-IMPORT-001"
@@ -351,29 +353,20 @@ def _validate_package(package: dict) -> tuple[dict, str]:
     return normalized, digest
 
 
-@dataclass
-class DocumentaryEventLedger:
-    """Isolated adapter-facing ledger; append is called only after full preflight."""
-    events: list[dict] = field(default_factory=list)
+class DocumentaryEventLedger(EventLedger):
+    """Adapter view over the repository's actual EPIS-001 EventLedger."""
 
     def append_import(self, payload: dict) -> dict:
         if payload.get("event_kind") != IMPORT_EVENT:
             raise ValueError("solo se permite DOCUMENTARY_CASE_IMPORTED")
         if any(e.get("kind") in {"CLAIM_VALIDATED", "AUTHORIZATION_GRANTED"} for e in self.events):
             raise ValueError("ledger contiene evento prohibido")
-        previous = self.events[-1]["event_hash"] if self.events else "0" * 64
-        body = {
-            "sequence": len(self.events),
-            "actor_id": "documentary-import-adapter-001",
-            "role": "DOCUMENTARY_IMPORT_ADAPTER",
-            "kind": IMPORT_EVENT,
-            "payload": deepcopy(payload),
-            "previous_hash": previous,
-        }
-        event = {**body, "event_hash": hashlib.sha256(canonical_bytes(body)).hexdigest()}
-        self.events.append(event)
-        return deepcopy(event)
-
+        return self.append(
+            actor_id="documentary-import-adapter-001",
+            role="DOCUMENTARY_IMPORT_ADAPTER",
+            kind=IMPORT_EVENT,
+            payload=payload,
+        )
 
 @dataclass
 class ImportReport:
