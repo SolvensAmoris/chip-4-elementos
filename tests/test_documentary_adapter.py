@@ -173,6 +173,9 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         q["payload_hash"]="0"*64
         r=import_documentary_case(q)
         self.assertEqual(r.execution_status,"INVALID")
+        captured=fixture(); add_publication(captured)
+        captured["publications"][0]["content_hash"]="0"*64
+        self.assertEqual(import_documentary_case(captured).execution_status,"INVALID")
 
     # ADP-T15 / DAI-T10: forbidden validation/authorization commands are rejected.
     def test_15_forbidden_claim_validation_or_authorization_is_rejected(self):
