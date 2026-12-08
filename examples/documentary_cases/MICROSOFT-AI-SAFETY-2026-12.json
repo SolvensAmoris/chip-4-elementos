@@ -80,9 +80,7 @@
       "relation_ids": [
         "R-A1-PDF"
       ],
-      "limitation_ids": [
-        "L-A1-ADOPTION"
-      ],
+      "limitation_ids": [],
       "status_note": "Corroborado como contenido/propuesta del PDF; no acredita adopción ni validación de StarkCore."
     },
     {
@@ -96,9 +94,7 @@
         "R-A2-BLOG",
         "R-A2-PDF"
       ],
-      "limitation_ids": [
-        "L-A2-SCOPE"
-      ],
+      "limitation_ids": [],
       "status_note": "Cita corroborada en el artículo web. La búsqueda literal no la localizó en el PDF consultado; ese resultado es específico del PDF."
     },
     {
@@ -112,9 +108,7 @@
         "R-A2B-BLOG",
         "R-A2B-PDF"
       ],
-      "limitation_ids": [
-        "L-A2B-SCOPE"
-      ],
+      "limitation_ids": [],
       "status_note": "Cita corroborada en el artículo web. No atribuir al PDF sin cotejo literal positivo."
     },
     {
@@ -254,33 +248,6 @@
   ],
   "doc_discrepancies": [],
   "doc_limitations": [
-    {
-      "limitation_id": "L-A1-ADOPTION",
-      "claim_ids": [
-        "A1"
-      ],
-      "description": "La coincidencia conceptual no demuestra adopción ni validación de StarkCore.",
-      "maximum_status": "LIMITADO",
-      "rationale": "El documento no declara adoptar ni validar StarkCore."
-    },
-    {
-      "limitation_id": "L-A2-SCOPE",
-      "claim_ids": [
-        "A2"
-      ],
-      "description": "El hallazgo literal está localizado en el blog; la búsqueda literal en el PDF no lo encontró.",
-      "maximum_status": "LIMITADO",
-      "rationale": "No propagar una cita entre objetos documentales distintos."
-    },
-    {
-      "limitation_id": "L-A2B-SCOPE",
-      "claim_ids": [
-        "A2b"
-      ],
-      "description": "El hallazgo literal está localizado en el blog; la búsqueda literal en el PDF no lo encontró.",
-      "maximum_status": "LIMITADO",
-      "rationale": "No propagar una cita entre objetos documentales distintos."
-    },
     {
       "limitation_id": "L-A3-CAPTURE",
       "claim_ids": [
