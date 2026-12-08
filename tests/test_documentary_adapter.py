@@ -312,13 +312,16 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
 
 
     # The documentary SQLite ledger cannot be used to append authority/validation events.
-    def test_27_sqlite_ledger_rejects_non_documentary_event_kinds(self):
+    def test_27_documentary_ledgers_reject_non_documentary_event_kinds(self):
         from chip4_elements.persistent_ledger import SQLiteDocumentaryEventLedger
+        memory=DocumentaryEventLedger()
+        with self.assertRaisesRegex(ValueError,"solo admite DOCUMENTARY_CASE_IMPORTED"):
+            memory.append(actor_id="x",role="x",kind="CLAIM_VALIDATED",payload={})
         with tempfile.TemporaryDirectory() as directory:
-            ledger=SQLiteDocumentaryEventLedger(Path(directory)/"epis.sqlite3")
+            durable=SQLiteDocumentaryEventLedger(Path(directory)/"epis.sqlite3")
             with self.assertRaisesRegex(ValueError,"solo admite DOCUMENTARY_CASE_IMPORTED"):
-                ledger.append(actor_id="x",role="x",kind="CLAIM_VALIDATED",payload={})
-            self.assertEqual(len(ledger.events),0)
+                durable.append(actor_id="x",role="x",kind="CLAIM_VALIDATED",payload={})
+            self.assertEqual(len(durable.events),0)
 
     # A valid correction preserves exact prior and replacement text in DocChange.
     def test_28_corrected_claim_requires_matching_append_only_change_record(self):
