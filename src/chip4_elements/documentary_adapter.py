@@ -241,6 +241,8 @@ def _validate_package(package: dict) -> tuple[dict, str]:
             raise AdapterInputError("CAPTURE_STATUS_INVALID", "capture_status inválido")
         if p["capture_status"] == "UNAVAILABLE" and p["content_text"]:
             raise AdapterInputError("UNAVAILABLE_HAS_TEXT", "captura UNAVAILABLE no puede contener texto")
+        if p["content_hash"] != hashlib.sha256(p["content_text"].encode("utf-8")).hexdigest():
+            raise AdapterInputError("PUBLICATION_CONTENT_HASH_MISMATCH", "content_hash no coincide con el texto UTF-8 preservado")
         note = str(p.get("capture_note", "")).lower()
         if p["capture_status"] == "COMPLETE" and any(
             token in note for token in ("partial", "parcial", "obstruid", "recortad", "ocult")
