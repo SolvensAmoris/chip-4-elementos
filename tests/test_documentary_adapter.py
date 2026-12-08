@@ -211,6 +211,7 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
     def test_17_corrected_claim_requires_append_only_change(self):
         p=fixture(); p["doc_claims"][0]["doc_status"]="CORREGIDA"
         p["doc_claims"][0]["previous_claim_id"]="C0"
+        p["doc_claims"][0]["previous_text"]="Formulación anterior."
         r=import_documentary_case(p)
         self.assertEqual(r.execution_status,"INVALID")
 
