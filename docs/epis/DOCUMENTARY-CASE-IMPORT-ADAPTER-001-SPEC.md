@@ -4,7 +4,7 @@
 **Versión:** 0.1.0  
 **Contrato destino:** DOCUMENTARY-CASE-IMPORT-001 v0.1.1  
 **Motor destino:** EPIS-001  
-**Estado:** IMPLEMENTACIÓN INICIAL PUBLICADA / 20 PRUEBAS INTEGRADAS PASS / COBERTURA COMPLETA DAI PENDIENTE  
+**Estado:** IMPLEMENTACIÓN INICIAL PUBLICADA / 26 PRUEBAS INTEGRADAS PASS / SQLITE LOCAL PROBADO / LÍMITES DE INTEGRACIÓN ABIERTOS  
 **Repositorio:** `SolvensAmoris/chip-4-elementos`  
 **Autor:** Luis Alberto Burciaga Miker
 
@@ -316,33 +316,49 @@ Si no se escribe el evento, el informe debe indicar la razón exacta. No simular
 | Checks por fuente | ESPECIFICADOS |
 | Fixture Microsoft | PARCIAL; permalink X pendiente y quinto punto incompleto en captura |
 | Implementación | IMPLEMENTACIÓN INICIAL EN `src/chip4_elements/documentary_adapter.py` Y CLI EN `scripts/import_documentary_case.py` |
-| Suite integrada de 20 casos | PASS en GitHub Actions; incluye los 16 ataques ADP y 10 controles DAI seleccionados, con correspondencia indicada en el informe de ejecución |
-| Evento de prueba | Un `DOCUMENTARY_CASE_IMPORTED` emitido en EventLedger en memoria durante la importación del fixture; no persistido en ledger externo |
+| Suite integrada de 26 casos | PASS en GitHub Actions; cubre ADP y controles DAI T01–T14, con T06/T12/T13 en validadores de frontera independientes |
+| Evento de prueba | `DOCUMENTARY_CASE_IMPORTED` emitido mediante EventLedger y persistido en SQLite local; no integrado con el receptor externo de Criptocromo |
 
-### 10.1 Implementación y ejecución inicial (2026-12-08)
+### 10.1 Implementación y ejecución (2026-12-08)
 
-La implementación inicial está publicada. La suite integrada de 20 casos y el fixture Microsoft se ejecutaron en GitHub Actions sobre Python 3.12. También pasaron 31 pruebas de regresión de EPIS-001 y del contrato epistemológico.
+La implementación inicial está publicada y ejecutada en GitHub Actions con Python 3.12.
 
 Ejecución reproducible:
-- Commit probado: `2cc22659e2f245d53747699e4de667c7e90b0162`.
+- Commit probado: `9c75b17578d2b5d45ce1e15ac352b6b4f418f05c`.
 - Workflow: `Documentary adapter`.
-- Run: https://github.com/SolvensAmoris/chip-4-elementos/actions/runs/48140250360
-- 20/20 pruebas integradas: PASS.
-- Importación CLI del fixture Microsoft: PASS.
+- Run: https://github.com/SolvensAmoris/chip-4-elementos/actions/runs/48142094878
+- Suite integrada: 26/26 PASS.
 - Regresión EPIS-001 + epistemic contract: 31/31 PASS.
+- Importación CLI del fixture Microsoft: PASS.
+- Almacenamiento reportado por CLI: `SQLITE_DURABLE`.
 - Hash canónico del paquete Microsoft: `3c8854480705212f27089c8fdb0d4e47d7aee4d0be31917a547aec5708cf2a2d`.
 
-La suite integrada cubre los dieciséis casos ADP mediante pruebas específicas y diez controles DAI seleccionados. No equivale a ejecutar la suite completa DAI-T01–T14: DAI-T03, DAI-T06, DAI-T12 y DAI-T13 permanecen fuera de esta primera corrida integrada. Consultar [el informe de implementación y ejecución](DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md) para la matriz de correspondencia.
+La matriz de correspondencia DAI-T01–T14 está en el [informe de implementación y ejecución](DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md). T06, T12 y T13 se prueban mediante validadores de frontera independientes; todavía no existe un flujo completo de AuditRun/ResponseDraft integrado en el sobre de importación.
 
-El evento se emitió contra la clase real `EventLedger` de EPIS-001, en memoria durante la prueba/CLI. No se escribió en un ledger persistente ni se ejecutó el receptor externo de Criptocromo. La suite valida controles de software, no autenticidad de fuentes ni verdad material de claims.
+### 10.2 Persistencia SQLite
 
-No marcar IMPLEMENTADO, VALIDADO ni CONGELADO hasta:
-1. implementar el adaptador;
-2. ejecutar ADP-T01–T16;
-3. ejecutar DAI-T01–T14 del contrato destino;
-4. revisar hashes, trazas y ausencia de eventos prohibidos;
-5. inspeccionar el fixture importado y compararlo con el paquete fuente;
-6. registrar resultados, incluidos fallos, en un commit reproducible.
+`src/chip4_elements/persistent_ledger.py` implementa `SQLiteDocumentaryEventLedger`. Cada escritura obtiene un bloqueo transaccional, verifica la cadena almacenada y añade el evento siguiente. La suite prueba reapertura con el mismo hash y detección de una alteración directa de los bytes almacenados.
+
+La importación CLI admite almacenamiento durable local:
+
+```bash
+PYTHONPATH=src python scripts/import_documentary_case.py \
+  --input examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json \
+  --ledger artifacts/documentary/epis.sqlite3 \
+  --report artifacts/documentary/import-report.json
+```
+
+La persistencia probada es local a SQLite. El archivo de CI se creó bajo `/tmp` y desaparece con el runner. No se ha demostrado persistencia operativa fuera de CI, backup, replicación, permisos multiusuario ni integración con el receptor externo de Criptocromo.
+
+### 10.3 Cobertura y límites
+
+- DAI-T01–T14 cuentan con controles de prueba; T06, T12 y T13 están implementados como validadores de frontera independientes, no como flujo documental integrado.
+- 26/26 pruebas integradas y 31/31 regresiones existentes pasaron en el run citado.
+- El fixture Microsoft emitió un solo `DOCUMENTARY_CASE_IMPORTED`; no emitió `CLAIM_VALIDATED` ni `AUTHORIZATION_GRANTED`.
+- No se ejecutó Criptocromo ni se persistió en un ledger operativo remoto.
+- El hash encadenado detecta alteraciones de la secuencia conservada; no es firma digital, sello de tiempo confiable ni prueba de autoría.
+
+No declarar validación de verdad material, autenticidad externa ni autorización a partir de estos resultados. La implementación queda **DEMOSTRADA EN CI BAJO EL ALCANCE INDICADO**, no congelada como sistema completo.
 
 ## Principio final
 
