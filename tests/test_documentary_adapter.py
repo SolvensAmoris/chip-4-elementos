@@ -113,12 +113,12 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         self.assertEqual(r.execution_status,"INVALID")
 
     # ADP-T06: missing permalink remains missing.
-    def test_06_no_permalink_is_not_synthesized(self):
+    def test_06_permalink_pending_cannot_be_replaced_by_invented_url(self):
         p=fixture(); add_publication(p)
-        self.assertIsNone(p["publications"][0]["canonical_url"])
+        p["doc_sources"][0]["notes"]="X permalink pendiente; captura suministrada"
+        p["publications"][0]["canonical_url"]="https://x.com/example/status/123"
         r=import_documentary_case(p)
-        self.assertEqual(r.execution_status,"VALID")
-        self.assertIsNone(r.event["payload"]["publication_id"] if False else p["publications"][0]["canonical_url"])
+        self.assertEqual(r.execution_status,"INVALID")
 
     # ADP-T07: partially visible fifth bullet remains a partial capture.
     def test_07_obstructed_fifth_bullet_stays_partial(self):
@@ -135,9 +135,22 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         self.assertEqual(r.execution_status,"INVALID")
 
     # DAI-T03/04: same issuer cannot corroborate itself independently.
-    def test_09_interested_issuer_cannot_be_independent_corroborator(self):
+    def test_09_two_urls_from_same_issuer_are_not_independent_sources(self):
         p=fixture()
+        p["doc_case"]["source_refs"].append("S-REPOST")
+        p["doc_sources"].append({
+            "source_id":"S-REPOST","source_type":"SECUNDARIA_AGENCIA",
+            "locator":"https://example.test/repost","issuer":"Microsoft",
+            "access_status":"LEIDO_COMPLETO",
+        })
+        p["doc_claims"][0]["attribution"]="Analista externo"
         p["doc_relations"][0]["relation_type"]="INDEPENDENT_CORROBORATION"
+        p["doc_relations"].append({
+            "relation_id":"R2","claim_id":"C1","source_id":"S-REPOST",
+            "relation_type":"INDEPENDENT_CORROBORATION","strength":"STRONG",
+            "rationale":"Otra URL del mismo emisor.",
+        })
+        p["doc_claims"][0]["relation_ids"].append("R2")
         r=import_documentary_case(p)
         self.assertEqual(r.execution_status,"INVALID")
 
