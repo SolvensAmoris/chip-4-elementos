@@ -213,16 +213,26 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         self.assertEqual(r.execution_status,"INCOMPLETE")
         self.assertEqual(ledger.events,[])
 
-    # DAI-T08/09: successful import is deterministic, single-event, and not validation.
-    def test_20_success_emits_only_documentary_import_event(self):
-        p=fixture(); ledger=DocumentaryEventLedger()
+    # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
+    def test_20_microsoft_fixture_imports_without_claim_or_authority_events(self):
+        import json
+        from pathlib import Path
+        path = Path("examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json")
+        p = json.loads(path.read_text(encoding="utf-8"))
+        ledger=DocumentaryEventLedger()
         r=import_documentary_case(p,ledger)
-        self.assertEqual(r.execution_status,"VALID")
+        self.assertEqual(r.execution_status,"VALID",r.errors)
+        self.assertEqual(r.objects["sources"],3)
+        self.assertEqual(r.objects["claims"],4)
         self.assertEqual(len(ledger.events),1)
         self.assertEqual(ledger.events[0]["kind"],"DOCUMENTARY_CASE_IMPORTED")
         self.assertNotIn("CLAIM_VALIDATED",[e["kind"] for e in ledger.events])
         self.assertNotIn("AUTHORIZATION_GRANTED",[e["kind"] for e in ledger.events])
         self.assertEqual(r.event["payload"]["payload_hash"],r.input_hash)
+        matrix = {(x["claim_id"],x["source_id"]):x["result"] for x in r.source_claim_matrix}
+        self.assertEqual(matrix[("A2","F-BLOG-01")],"FOUND")
+        self.assertEqual(matrix[("A2","F-PDF-01")],"NOT_FOUND")
+        self.assertEqual(matrix[("A3","F-X-01")],"FOUND")
 
 
 if __name__ == "__main__":
