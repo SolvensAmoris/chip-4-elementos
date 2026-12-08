@@ -310,7 +310,33 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"LEDGER_HASH_CHAIN_INVALID"):
                 SQLiteDocumentaryEventLedger(path)
 
-    # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
+
+    # The documentary SQLite ledger cannot be used to append authority/validation events.
+    def test_27_sqlite_ledger_rejects_non_documentary_event_kinds(self):
+        from chip4_elements.persistent_ledger import SQLiteDocumentaryEventLedger
+        with tempfile.TemporaryDirectory() as directory:
+            ledger=SQLiteDocumentaryEventLedger(Path(directory)/"epis.sqlite3")
+            with self.assertRaisesRegex(ValueError,"solo admite DOCUMENTARY_CASE_IMPORTED"):
+                ledger.append(actor_id="x",role="x",kind="CLAIM_VALIDATED",payload={})
+            self.assertEqual(len(ledger.events),0)
+
+    # A valid correction preserves exact prior and replacement text in DocChange.
+    def test_28_corrected_claim_requires_matching_append_only_change_record(self):
+        p=fixture()
+        claim=p["doc_claims"][0]
+        claim["doc_status"]="CORREGIDA"
+        claim["previous_claim_id"]="C0"
+        claim["previous_text"]="Formulación anterior."
+        p["doc_changes"]=[{
+            "change_id":"CH-1","target_id":"C1","change_type":"TEXT_CORRECTION",
+            "previous_value":"Formulación anterior.",
+            "new_value":claim["text"],
+            "reason":"Corrección trazable de la formulación.",
+            "changed_at":"2026-12-08T00:00:00Z",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"VALID",r.errors)
+\n    # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
     def test_20_microsoft_fixture_imports_without_claim_or_authority_events(self):
         import json
         from pathlib import Path
