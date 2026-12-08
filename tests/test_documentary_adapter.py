@@ -1,6 +1,8 @@
 """20-case integrated adversarial suite for DAI + ADP contracts."""
 from copy import deepcopy
 import hashlib
+import tempfile
+from pathlib import Path
 import unittest
 
 from chip4_elements.documentary_adapter import (
@@ -230,7 +232,83 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         self.assertEqual(r.execution_status,"INCOMPLETE")
         self.assertEqual(tuple(ledger.events),())
 
-    # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
+
+    # DAI-T03: interested source may establish its own statement, not its material truth.
+    def test_21_interested_issuer_cannot_support_its_own_material_claim(self):
+        p=fixture()
+        p["doc_relations"][0]["relation_type"]="SUPPORTS"
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("INTERESTED_SOURCE_SUPPORTS_MATERIAL_CLAIM",r.errors[0])
+
+    # DAI-T06: a proposed revision must preserve the exact prior history prefix.
+    def test_22_change_history_is_append_only(self):
+        from chip4_elements.documentary_outputs import validate_append_only_changes
+        old=[{"change_id":"CH-1","target_id":"C1","previous_value":"v0","new_value":"v1"}]
+        self.assertTrue(validate_append_only_changes(old,old+[{
+            "change_id":"CH-2","target_id":"C1","previous_value":"v1","new_value":"v2"
+        }]))
+        with self.assertRaisesRegex(ValueError,"NOT_APPEND_ONLY"):
+            validate_append_only_changes(old,[{
+                "change_id":"CH-1","target_id":"C1","previous_value":"v0","new_value":"tampered"
+            }])
+
+    # DAI-T12: AuditRun VALID is execution status, never claim truth.
+    def test_23_audit_run_valid_does_not_establish_claim_truth(self):
+        from chip4_elements.documentary_outputs import interpret_audit_run
+        result=interpret_audit_run({"audit_run_id":"AR-1","execution_status":"VALID"})
+        self.assertEqual(result["execution_status"],"VALID")
+        self.assertEqual(result["claims_truth"],"NOT_ASSESSED")
+        self.assertEqual(result["authorization"],"NOT_GRANTED")
+        with self.assertRaisesRegex(ValueError,"CANNOT_ASSERT_CLAIM_TRUTH"):
+            interpret_audit_run({"execution_status":"VALID","claims_truth":"TRUE"})
+
+    # DAI-T13: every assertion in a response draft must cite known claims.
+    def test_24_response_draft_rejects_assertion_without_claim_refs(self):
+        from chip4_elements.documentary_outputs import validate_response_draft
+        draft={
+            "response_id":"RD-1","case_id":"TEST-CASE-001","audit_run_id":"AR-1",
+            "target_publication_id":"P-X","text":"Respuesta sustentada.",
+            "claim_refs":["C1"],"caveats":["No autentica identidad."],
+            "assertions":[{"assertion_id":"AS-1","text":"Microsoft publicó una propuesta."}],
+        }
+        with self.assertRaisesRegex(ValueError,"RESPONSE_ASSERTION_UNSUPPORTED"):
+            validate_response_draft(draft,fixture()["doc_claims"])
+        draft["assertions"][0]["claim_refs"]=["C1"]
+        result=validate_response_draft(draft,fixture()["doc_claims"])
+        self.assertFalse(result["published"])
+        self.assertEqual(result["approval_status"],"DRAFT")
+
+    # Durable ledger: import survives process/instance recreation and verifies chain.
+    def test_25_sqlite_ledger_persists_and_verifies_import(self):
+        from chip4_elements.persistent_ledger import SQLiteDocumentaryEventLedger
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"epis.sqlite3"
+            first=SQLiteDocumentaryEventLedger(path)
+            report=import_documentary_case(fixture(),first)
+            self.assertEqual(report.execution_status,"VALID")
+            self.assertEqual(len(first.events),1)
+            reopened=SQLiteDocumentaryEventLedger(path)
+            self.assertTrue(reopened.verify(reopened.events))
+            self.assertEqual(reopened.events[0]["kind"],"DOCUMENTARY_CASE_IMPORTED")
+            self.assertEqual(reopened.events[0]["event_hash"],first.events[0]["event_hash"])
+
+    # Durable ledger: tampering with stored event bytes is detected on reopen.
+    def test_26_sqlite_ledger_detects_persisted_tampering(self):
+        import sqlite3
+        from chip4_elements.persistent_ledger import SQLiteDocumentaryEventLedger
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/"epis.sqlite3"
+            ledger=SQLiteDocumentaryEventLedger(path)
+            import_documentary_case(fixture(),ledger)
+            with sqlite3.connect(path) as connection:
+                row=connection.execute("SELECT event_json FROM events WHERE sequence=0").fetchone()
+                altered=row[0].replace("DOCUMENTARY_CASE_IMPORTED","CLAIM_VALIDATED")
+                connection.execute("UPDATE events SET event_json=? WHERE sequence=0",(altered,))
+                connection.commit()
+            with self.assertRaisesRegex(ValueError,"LEDGER_HASH_CHAIN_INVALID"):
+                SQLiteDocumentaryEventLedger(path)
+\n    # DAI-T08/09: the real Microsoft package imports once and only as documentary data.
     def test_20_microsoft_fixture_imports_without_claim_or_authority_events(self):
         import json
         from pathlib import Path
