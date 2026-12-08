@@ -1,7 +1,7 @@
 # EPIS-EVENT-EXCHANGE-001 — Contrato neutral de intercambio de eventos
 
 **Namespace:** `starkcore-epis-exchange`  
-**Versión:** 0.1.0  
+**Versión:** 0.1.1  
 **Estado:** DRAFT / SPECIFICATION ONLY / NOT IMPLEMENTED  
 **Repositorio anfitrión:** `SolvensAmoris/chip-4-elementos`  
 **Sistemas previstos:** Criptocromo (TypeScript) ↔ EPIS EventLedger (Python/SQLite)  
@@ -43,7 +43,7 @@ Esquema lógico:
 ```json
 {
   "exchange_schema": "EPIS-EVENT-EXCHANGE-001",
-  "exchange_version": "0.1.0",
+  "exchange_version": "0.1.1",
   "message_id": "urn:uuid:00000000-0000-4000-8000-000000000001",
   "idempotency_key": "criptocromo:instance-01:00000000-0000-4000-8000-000000000001",
   "source": {
@@ -75,7 +75,7 @@ El ejemplo es ilustrativo, no un fixture válido para importar: los valores plac
 | Campo | Regla |
 |---|---|
 | exchange_schema | Literal exacto `EPIS-EVENT-EXCHANGE-001`. |
-| exchange_version | Literal exacto `0.1.0`; no se permite negociación implícita. |
+| exchange_version | Literal exacto `0.1.1`; no se permite negociación implícita. |
 | message_id | Identificador global del mensaje, estable en todos los reintentos. |
 | idempotency_key | Clave estable para deduplicación; no cambia en un reintento. |
 | source.system | Identificador declarado del productor. |
@@ -126,7 +126,7 @@ Para v0.1, la canonicalización es equivalente a:
 
 El salto de línea delimitador de JSONL no forma parte del hash. El hash no autentica al emisor, no prueba cuándo se creó el mensaje ni demuestra la verdad del evento.
 
-**Restricción de interoperabilidad:** los productores TypeScript deben evitar números fuera del rango entero seguro de JavaScript y no deben depender de normalizaciones Unicode implícitas. Los campos de conteo son enteros seguros. Los identificadores y hashes son strings.
+**Restricción de interoperabilidad:** el esquema v0.1.1 no contiene floats. Todos los enteros deben estar dentro del rango seguro de JavaScript. La conformidad se determina mediante fixtures cruzados, no por semejanza aparente entre serializadores.
 
 ## 5. Idempotencia y conflicto
 
@@ -141,21 +141,26 @@ La deduplicación es obligatoria y persistente.
 | Mismo `message_id` y mismo contenido, distinta clave | `CONFLICT_BLOCKED`; no permitir alias para el mismo mensaje. |
 | Evento o versión no permitidos | `REJECTED`; no mutar ledger. |
 
-La tabla de recibos debe imponer restricciones UNIQUE sobre `idempotency_key` y `message_id`. La comparación y el append deben ocurrir dentro de una única transacción SQLite, protegida contra concurrencia. Un proceso que muere antes del commit no debe dejar un recibo sin evento ni un evento sin recibo.
+La tabla de recibos debe imponer restricciones UNIQUE sobre `idempotency_key` y `message_id`. La comparación, el append del evento y la inserción del recibo deben ocurrir dentro de una única transacción SQLite. El receptor inicia la escritura con `BEGIN IMMEDIATE` (o mecanismo equivalente que obtenga el bloqueo de escritura antes de la lectura de deduplicación) y confirma todo con un único `COMMIT`. `WAL` puede mejorar concurrencia lector/escritor, pero no sustituye la transacción ni garantiza por sí solo atomicidad. Un preflight fuera de la transacción deja una ventana TOCTOU y no es suficiente. Una caída antes del commit debe revertir tanto el evento como el recibo.
 
 La retención de recibos debe ser al menos tan larga como la retención de eventos. No se permite borrar recibos para forzar una reimportación.
 
 ## 6. Identidad, confianza y asignación de roles
 
-Los campos `source.*`, `message_id`, `emitted_at` y cualquier identidad declarada son datos proporcionados por el productor. En v0.1 no constituyen autenticación criptográfica.
+Los campos `source.*`, `message_id`, `emitted_at` y cualquier identidad declarada son datos del productor; no autentican por sí mismos al emisor.
+
+**Restricción operativa v0.1.1:** la importación solo puede ejecutarse como ingestión local controlada por un operador. No se expone un receptor de red ni se acepta una conexión remota basándose únicamente en campos JSON. La identidad del operador/proceso se obtiene fuera del payload y determina el actor de ingestión.
+
+Antes de habilitar transporte remoto debe existir autenticación del canal y vinculación verificable entre el principal autenticado y el productor configurado, por ejemplo mTLS con identidad de cliente validada o firma digital verificada. Esta capacidad no está implementada ni se presume.
 
 El receptor:
-1. valida el origen declarado contra una configuración local de productores permitidos;
-2. asigna localmente `actor_id` y `role` mediante una tabla de confianza/configuración del receptor;
-3. no acepta `actor_id`, `role`, permisos o decisiones de autorización enviados por el productor;
-4. registra la procedencia declarada dentro del payload de auditoría, sin elevarla a identidad verificada.
+1. obtiene la identidad del operador o principal autenticado fuera del JSON;
+2. comprueba que ese principal está autorizado localmente para importar desde el productor declarado;
+3. asigna `actor_id` y `role` mediante configuración local, nunca desde el payload;
+4. rechaza cualquier intento de suministrar actor, rol, permisos o decisiones de autorización desde el productor;
+5. registra por separado la procedencia declarada y el principal autenticado.
 
-Si no existe una asociación local explícita para el productor, el resultado es `REJECTED`. La revisión Git declarada no demuestra por sí sola que el productor ejecutó ese código.
+Si no existe identidad local/autenticada válida y asociación explícita, el resultado es `REJECTED`. La revisión Git declarada no demuestra que ese código se ejecutó. Un productor no puede autoasignarse el rol `Auditor`.
 
 ## 7. Mapeo al EventLedger
 
@@ -214,7 +219,7 @@ Este contrato no permite importar ni generar:
 - cambios de estado científico o editorial;
 - ejecución de workflows, publicación, despliegue o acciones externas.
 
-La allowlist es cerrada. Un evento desconocido se rechaza, aunque su estructura sea válida.
+La allowlist es cerrada. Un evento desconocido se rechaza, aunque su estructura sea válida. El rechazo no se descarta silenciosamente: el receptor responde explícitamente y registra un recibo en un registro de ingreso/cuarentena separado del EventLedger EPIS. Ese registro no es un evento científico, no entra en la cadena EPIS y nunca se promueve automáticamente. Conserva como mínimo motivo, hora local de recepción, hash de bytes (si están disponibles), identificadores parseables y principal de ingestión. El cuerpo bruto es opcional, con límites de tamaño, acceso restringido y retención definida. Mensajes malformados o excesivos pueden rechazarse sin guardar su cuerpo, pero el intento debe registrarse cuando el entorno lo permita.
 
 ## 11. Pruebas de conformidad obligatorias
 
@@ -235,9 +240,17 @@ La allowlist es cerrada. Un evento desconocido se rechaza, aunque su estructura 
 | EEX-T13 | Interrupción antes del commit | Sin recibo huérfano ni evento parcial. |
 | EEX-T14 | Reinicio y reintento | Deduplicación preservada tras reabrir SQLite. |
 | EEX-T15 | Alteración manual de la cadena | Verificación del ledger falla cerrado. |
-| EEX-T16 | Número fuera de rango seguro / NaN / Infinity | Rechazo antes del append. |
+| EEX-T16 | Número fuera de rango seguro / float / NaN / Infinity | Rechazo antes del append. |
 | EEX-T17 | JSONL con línea truncada o vacía | Rechazo de esa línea; sin reparación silenciosa. |
-| EEX-T18 | Versión desconocida o campo extra | Rechazo; no negociación implícita. |
+| EEX-T18 | Versión desconocida o campo extra | Rechazo; no negociación implícita; recibo de rechazo separado. |
+| EEX-T19 | Fixtures JCS idénticos en Python y TypeScript | Bytes canónicos y SHA-256 idénticos. |
+| EEX-T20 | Float 0.1 + 0.2 | Rechazo por perfil sin floats; cero append. |
+| EEX-T21 | Dos procesos compiten por la misma clave | Serialización transaccional; un append máximo. |
+| EEX-T22 | Caída entre append y recibo antes del commit | Rollback de ambos; reintento seguro. |
+| EEX-T23 | Productor falsifica source.system o revision | Identidad externa no coincide; rechazo. |
+| EEX-T24 | Mensaje remoto sin canal autenticado | No existe endpoint remoto habilitado en v0.1. |
+| EEX-T25 | Evento desconocido bien formado | Rechazo explícito y recibo separado; cero append EPIS. |
+| EEX-T26 | Cuerpo rechazado excede límite | Rechazo sin almacenar cuerpo bruto; metadatos mínimos si disponibles. |
 
 ## 12. Dependencias de implementación
 
@@ -248,23 +261,28 @@ La implementación deberá ampliar el backend SQLite con una operación transacc
 4. inserción del recibo;
 5. commit único.
 
+La transacción debe comenzar con `BEGIN IMMEDIATE` o una estrategia equivalente que serialice escritores antes de consultar deduplicación. `PRAGMA journal_mode=WAL` es opcional y no constituye por sí mismo una garantía de atomicidad. El preflight externo a la transacción nunca es la barrera de consistencia.
+
 No es suficiente llamar secuencialmente al método `append()` actual y después insertar un recibo en otra transacción: eso permite estados parciales.
 
 La implementación debe mantener el ledger documental restringido a `DOCUMENTARY_CASE_IMPORTED`. El receptor de Criptocromo será un productor de mensajes, nunca una autoridad de EPIS.
 
 ## 13. Criterios de aceptación de la especificación
 
-- [ ] Sobre JSONL y canonicalización definidos sin ambigüedad.
+- [ ] Sobre JSONL y canonicalización JCS (RFC 8785) definidos sin ambigüedad.
+- [ ] Fixtures canónicos compartidos Python/TypeScript con hashes idénticos.
 - [ ] Idempotencia persistente y conflicto definidos.
-- [ ] Asignación de actor/rol reservada al receptor.
+- [ ] Asignación de actor/rol reservada al receptor y ligada a identidad externa al payload.
+- [ ] Ingestión limitada a operador local; transporte remoto bloqueado hasta autenticación.
 - [ ] Append y recibo requieren atomicidad SQLite.
 - [ ] Allowlist cerrada a `DOCUMENTARY_CASE_IMPORTED`.
 - [ ] Eventos de validación y autorización expresamente prohibidos.
+- [ ] Rechazos trazables fuera del EventLedger, sin mutación EPIS.
 - [ ] Pruebas EEX-T01–T18 definidas.
 - [ ] Revisión adversarial y fixtures interoperables Python/TypeScript pendientes.
 
 ## 14. Limitaciones conocidas
 
-Esta especificación no demuestra interoperabilidad ejecutable. No hay todavía productor TypeScript, receptor implementado, fixtures compartidos, pruebas de concurrencia ni pruebas de recuperación. No hay autenticación criptográfica del productor, firma digital, trusted timestamp, replicación remota ni control de acceso multiusuario demostrado.
+Esta especificación no demuestra interoperabilidad ejecutable. No hay todavía productor TypeScript, receptor implementado, fixtures JCS compartidos, pruebas de concurrencia ni pruebas de recuperación. La autenticación remota no está implementada; por eso la ingestión queda limitada a operador local y no debe exponerse por red. No hay firma digital, trusted timestamp, replicación remota ni control de acceso multiusuario demostrado.
 
-**Estado final:** contrato propuesto v0.1.0; implementación y conformidad pendientes.
+**Estado final:** contrato propuesto v0.1.1; implementación y conformidad pendientes.
