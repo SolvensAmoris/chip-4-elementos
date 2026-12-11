@@ -38,7 +38,7 @@ S1 y S2 son dos representaciones del mismo informe, no dos corroboraciones indep
 | C07 | METR utilizó Claude para clasificar las notas de entrevistas respecto de si respaldaban una aceleración mayor a 2x atribuible a IA; reportó 2 Yes, 3 Leans yes, 4 Borderline/unclear, 0 Leans no y 2 No. | S1, pp. 36–39; S2, “Interviews broadly support AI doubling the rate of growth”. | INSCRITO |
 | C08 | La estimación central de aceleración AECI fue 1.9x [IC 95%: 1.5–2.8x], pero variar la función de enlace produjo estimaciones entre 1.1x y 2.9x con ajustes fuera de muestra cercanos. | S1, pp. 21–24; tabla de funciones de enlace en p. 24. Complementary log-log: 1.1x, R² 87.1%; log-log: 2.9x, R² 86.9%. | LIMITADO |
 | C09 | La cifra cambia también al variar qué modelos se incluyen y qué fechas se usan: la matriz reporta 1.39x al combinar modelos Anthropic y otros modelos públicos con fechas internas y públicas; 1.09x al usar todos los modelos públicos y fechas públicas. | S1, pp. 28–30, especialmente matriz de p. 30. | LIMITADO |
-| C10 | El PDF consultado registra una actualización del 6 de noviembre que corrigió AEF-1, ítem 1.1, de Yes a No. No se localizó en el PDF una entrada del 25 de noviembre; esa fecha no debe atribuirse a esta versión sin identificar otra versión verificable. | S1, p. 50; contraste con S2, versión web consultada el 11-dic-2026. | NO_ESTABLECIDO respecto del 25-nov |
+| C10 | El informe registra una actualización del 25 de noviembre de 2026 que añadió benchmarks de Epoch AI a la comparación de consumo de tokens; en benchmarks intensivos en tokens, como MirrorCode, algunos modelos superan 1 millón de tokens de salida por tarea. | S1, p. 50; S2, update log del 25-nov-2026. | INSCRITO |
 
 ## 4. Hallazgos
 
@@ -78,7 +78,7 @@ La sensibilidad no termina ahí. La matriz de p. 30 muestra 1.39x cuando se incl
 
 **Sustentado:** el periodo y alcance del encargo; su distinción frente al programa anunciado el 15 de octubre; la cancelación del componente de verificación de cómputo; las facultades de redacción; las respuestas AEF-1 citadas; la participación de Claude; las categorías de clasificación de entrevistas; y la sensibilidad cuantitativa de la cifra AECI.
 
-**No establecido:** que la cancelación de la verificación de cómputo encubriera una mala asignación; que la participación de Claude introdujera sesgo sistemático; que 1.9x describa sin incertidumbre el progreso real de capacidades; o que exista una actualización del 25 de noviembre en el PDF de 51 páginas consultado.
+**No establecido:** que la cancelación de la verificación de cómputo encubriera una mala asignación; que la participación de Claude introdujera sesgo sistemático; o que 1.9x describa sin incertidumbre el progreso real de capacidades.
 
 **Clasificación global:** PARCIALMENTE SUSTENTADO. El informe permite describir hallazgos y limitaciones de forma trazable; no permite reproducir públicamente todo el análisis ni verificar de forma independiente los datos internos redactados.
 
@@ -96,7 +96,7 @@ El repositorio y los informes de pruebas del adaptador no autorizan a afirmar qu
 
 ## 7. Nota de versión y actualización
 
-El PDF de 51 páginas consultado contiene en p. 50 una entrada de **6 de noviembre de 2026**: elimina notas residuales de plantilla y corrige AEF-1, ítem 1.1, de “Yes” a “No”. La versión web consultada conserva el mismo ajuste en el contenido disponible. No se encontró una entrada del **25 de noviembre de 2026** en el PDF ni una nota verificable que permita atribuir esa fecha a una actualización de este informe. Si aparece una versión distinta, deberá archivarse por separado con URL, fecha de consulta y diferencias de contenido.
+El registro de actualizaciones incluye una entrada de **25 de noviembre de 2026**: se añadieron benchmarks de Epoch AI a la comparación de consumo de tokens. La nota señala que, en algunos benchmarks intensivos en tokens, como MirrorCode, los modelos utilizan más de 1 millón de tokens de salida por tarea. Es una ampliación de la comparación de benchmarks; por sí sola no modifica los hallazgos titulares del informe. El PDF también registra una entrada de **6 de noviembre de 2026**, que elimina notas residuales de plantilla y corrige AEF-1, ítem 1.1, de “Yes” a “No”.
 
 ## 8. Límites y uso público
 
