@@ -1,0 +1,33 @@
+name: EVOCOMP-001 distribution prototype checks
+
+on:
+  push:
+    paths:
+      - "src/evocomp_distribution.py"
+      - "tests/test_evocomp_distribution.py"
+      - "src/evocomp_oracle.py"
+      - ".github/workflows/evocomp-distribution.yml"
+  pull_request:
+    paths:
+      - "src/evocomp_distribution.py"
+      - "tests/test_evocomp_distribution.py"
+      - "src/evocomp_oracle.py"
+      - ".github/workflows/evocomp-distribution.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  distribution-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip numpy scipy pytest
+      - name: Run EVOCOMP distribution tests
+        run: python -m pytest -q tests/test_evocomp_distribution.py
