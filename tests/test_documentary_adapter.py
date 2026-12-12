@@ -13,9 +13,9 @@ from chip4_elements.documentary_adapter import (
 def fixture():
     return {
         "adapter_schema": "DOCUMENTARY-CASE-IMPORT-ADAPTER-001",
-        "adapter_version": "0.1.0",
+        "adapter_version": "0.1.1",
         "target_contract": "DOCUMENTARY-CASE-IMPORT-001",
-        "target_contract_version": "0.1.1",
+        "target_contract_version": "0.1.2",
         "doc_case": {
             "case_id": "TEST-CASE-001", "title": "Fixture de prueba",
             "version": "v0.1", "case_type": "DOCUMENTARY_CASE",
@@ -361,6 +361,142 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         self.assertEqual(matrix[("A2","F-PDF-01")],"NOT_FOUND")
         self.assertEqual(matrix[("A3","F-X-01")],"FOUND")
 
+
+    # ADP-T29: a fully referenced discrepancy is accepted as a first-class object.
+    def test_29_valid_discrepancy_is_preserved_as_structured_object(self):
+        p=fixture()
+        p["doc_sources"].append({
+            "source_id":"S-BLOG","source_type":"PRIMARIA_OFICIAL",
+            "locator":"https://example.test/blog","issuer":"Microsoft",
+            "access_status":"LEIDO_COMPLETO",
+        })
+        p["doc_case"]["source_refs"].append("S-BLOG")
+        p["doc_relations"].append({
+            "relation_id":"R2","claim_id":"C1","source_id":"S-BLOG",
+            "relation_type":"CONTRADICTS","strength":"PARTIAL",
+            "rationale":"El artículo presenta una formulación distinta.",
+        })
+        p["doc_claims"][0]["relation_ids"].append("R2")
+        p["doc_claims"][0]["doc_status"]="LIMITADO"
+        p["doc_claims"][0]["status_note"]="Existe una relación de contradicción que limita el alcance de la afirmación."
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"INCONSISTENCY",
+            "description":"La formulación del PDF y la del artículo no coinciden en el alcance.",
+            "claim_ids":["C1"],"source_ids":["S-PDF","S-BLOG"],
+            "relation_ids":["R1","R2"],"status":"OPEN",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"VALID",r.errors)
+        self.assertEqual(r.objects["discrepancies"],1)
+
+    # ADP-T30: discrepancy references must resolve to existing claims, sources and relations.
+    def test_30_discrepancy_rejects_unknown_relation_reference(self):
+        p=fixture()
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"OTHER",
+            "description":"Divergencia documentada.","claim_ids":["C1"],
+            "source_ids":["S-PDF"],"relation_ids":["R-MISSING"],"status":"OPEN",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("DISCREPANCY_RELATION_REF_INVALID",r.errors[0])
+
+    # ADP-T31: relations cannot be attached to a discrepancy outside its declared scope.
+    def test_31_discrepancy_rejects_relation_outside_claim_source_scope(self):
+        p=fixture()
+        p["doc_sources"].append({
+            "source_id":"S-BLOG","source_type":"PRIMARIA_OFICIAL",
+            "locator":"https://example.test/blog","issuer":"Microsoft",
+            "access_status":"LEIDO_COMPLETO",
+        })
+        p["doc_case"]["source_refs"].append("S-BLOG")
+        p["doc_relations"].append({
+            "relation_id":"R2","claim_id":"C1","source_id":"S-BLOG",
+            "relation_type":"CONTEXTUALIZES","strength":"PARTIAL","rationale":"Contexto.",
+        })
+        p["doc_claims"][0]["relation_ids"].append("R2")
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"OTHER",
+            "description":"Divergencia documentada.","claim_ids":["C1"],
+            "source_ids":["S-PDF"],"relation_ids":["R2"],"status":"OPEN",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("DISCREPANCY_RELATION_SCOPE_MISMATCH",r.errors[0])
+
+    # ADP-T32: resolved discrepancies require a documented decision and timestamp.
+    def test_32_resolved_discrepancy_requires_resolution_record(self):
+        p=fixture()
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"OTHER",
+            "description":"Divergencia documentada.","claim_ids":["C1"],
+            "source_ids":["S-PDF"],"relation_ids":["R1"],"status":"RESOLVED",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("DISCREPANCY_RESOLUTION_NOTE_REQUIRED",r.errors[0])
+
+    # ADP-T33: preserved tension requires an explicit rationale and valid date.
+    def test_33_preserved_tension_requires_rationale_and_iso_timestamp(self):
+        p=fixture()
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"OTHER",
+            "description":"Dos fuentes mantienen formulaciones divergentes.",
+            "claim_ids":["C1"],"source_ids":["S-PDF"],"relation_ids":["R1"],
+            "status":"PRESERVED_TENSION","resolution_note":"La evidencia disponible no permite armonizarlas.",
+            "resolved_at":"fecha desconocida",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("DISCREPANCY_RESOLVED_AT_INVALID",r.errors[0])
+
+    # ADP-T34: OPEN discrepancies cannot carry resolution metadata.
+    def test_34_open_discrepancy_rejects_resolution_metadata(self):
+        p=fixture()
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"OTHER",
+            "description":"Divergencia pendiente.","claim_ids":["C1"],
+            "source_ids":["S-PDF"],"relation_ids":["R1"],"status":"OPEN",
+            "resolution_note":"No debe existir aún.",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("OPEN_DISCREPANCY_HAS_RESOLUTION",r.errors[0])
+
+    # ADP-T35: a relation cited by a discrepancy must also be indexed by its claim.
+    def test_35_claim_relation_index_must_match_relation_objects(self):
+        p=fixture()
+        p["doc_sources"].append({
+            "source_id":"S-BLOG","source_type":"PRIMARIA_OFICIAL",
+            "locator":"https://example.test/blog","issuer":"Microsoft",
+            "access_status":"LEIDO_COMPLETO",
+        })
+        p["doc_case"]["source_refs"].append("S-BLOG")
+        p["doc_relations"].append({
+            "relation_id":"R2","claim_id":"C1","source_id":"S-BLOG",
+            "relation_type":"CONTRADICTS","strength":"PARTIAL","rationale":"Formulación divergente.",
+        })
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"INCONSISTENCY",
+            "description":"Dos fuentes presentan alcances distintos.",
+            "claim_ids":["C1"],"source_ids":["S-PDF","S-BLOG"],
+            "relation_ids":["R1","R2"],"status":"OPEN",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("CLAIM_RELATION_INDEX_MISMATCH",r.errors[0])
+
+    # ADP-T36: discrepancy status is a closed enum.
+    def test_36_discrepancy_rejects_unknown_status(self):
+        p=fixture()
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"OTHER",
+            "description":"Divergencia documentada.","claim_ids":["C1"],
+            "source_ids":["S-PDF"],"relation_ids":["R1"],"status":"CLOSED",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("DISCREPANCY_STATUS_INVALID",r.errors[0])
 
 if __name__ == "__main__":
     unittest.main()

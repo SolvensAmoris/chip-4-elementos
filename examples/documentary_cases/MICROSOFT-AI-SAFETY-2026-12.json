@@ -1,8 +1,8 @@
 {
   "adapter_schema": "DOCUMENTARY-CASE-IMPORT-ADAPTER-001",
-  "adapter_version": "0.1.0",
+  "adapter_version": "0.1.1",
   "target_contract": "DOCUMENTARY-CASE-IMPORT-001",
-  "target_contract_version": "0.1.1",
+  "target_contract_version": "0.1.2",
   "doc_case": {
     "case_id": "MICROSOFT-AI-SAFETY-2026-12",
     "case_type": "PUBLICATION_AUDIT",
