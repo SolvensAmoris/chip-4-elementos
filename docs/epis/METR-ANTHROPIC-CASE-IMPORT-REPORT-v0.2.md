@@ -29,9 +29,9 @@ El corte contiene las ocho afirmaciones importadas originalmente (A3, A5, A7, A9
 | ID | Tipo | Estado | Tratamiento |
 |---|---|---|---|
 | D1 | SCOPE_MISMATCH | PRESERVED_TENSION | Se conserva la tensión entre compromiso público F6 y los distintos marcos de publicación F1/F2; no se infiere incumplimiento. |
-| D2 | INCONSISTENCY | RESOLVED | La estimación global subjetiva de alrededor de 2× no es el mismo estimando que la tendencia AECI de 1.9× (IC 95% 1.5–2.8×). |
+| D2 | SCOPE_MISMATCH | RESOLVED | La estimación global subjetiva de alrededor de 2× no es el mismo estimando que la tendencia AECI de 1.9× (IC 95% 1.5–2.8×). |
 | D3 | TEMPORAL_MISMATCH | RESOLVED | Se separan fecha del evento (domingo por la noche en California) y fechas editoriales 6/7 dic. No se atribuye zona horaria a una marca que no la muestra. |
-| D4 | SCOPE_MISMATCH | RESOLVED | CSA describe el estado actual al 17 oct; Anthropic expresa una aspiración futura de incorporar varios evaluadores al nivel 3. |
+| D4 | TEMPORAL_MISMATCH | RESOLVED | CSA describe el estado actual al 17 oct; Anthropic expresa una aspiración futura de incorporar varios evaluadores al nivel 3. |
 | D5 | SCOPE_MISMATCH | RESOLVED | «Alto acceso» de F2 no equivale a acceso de nivel empleado en F1. |
 | D6 | SCOPE_MISMATCH | RESOLVED | Los términos de publicación de F1 no se trasladan a F2. |
 | D7 | SCOPE_MISMATCH | RESOLVED | Se distingue ausencia de honorarios en F2, tokens/acceso gratuitos y política general F4; no se afirma ausencia de toda relación económica. |
