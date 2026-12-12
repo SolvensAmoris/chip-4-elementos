@@ -504,16 +504,23 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         import json
         path = Path("examples/documentary_cases/METR-ANTHROPIC-2026-12.json")
         package = json.loads(path.read_text(encoding="utf-8"))
-        ledger = DocumentaryEventLedger()
-        report = import_documentary_case(package, ledger)
-        self.assertEqual(report.execution_status, "VALID", report.errors)
-        self.assertEqual(report.objects["sources"], 3)
-        self.assertEqual(report.objects["claims"], 8)
-        self.assertEqual(report.objects["relations"], 8)
-        self.assertEqual(report.objects["discrepancies"], 3)
-        self.assertEqual(report.objects["changes"], 1)
-        self.assertEqual(len(ledger.events), 1)
-        self.assertEqual(ledger.events[0]["kind"], "DOCUMENTARY_CASE_IMPORTED")
+        from chip4_elements.persistent_ledger import SQLiteDocumentaryEventLedger
+        with tempfile.TemporaryDirectory() as directory:
+            ledger_path = Path(directory) / "metr.sqlite3"
+            ledger = SQLiteDocumentaryEventLedger(ledger_path)
+            report = import_documentary_case(package, ledger)
+            self.assertEqual(report.execution_status, "VALID", report.errors)
+            self.assertEqual(report.objects["sources"], 3)
+            self.assertEqual(report.objects["claims"], 8)
+            self.assertEqual(report.objects["relations"], 8)
+            self.assertEqual(report.objects["discrepancies"], 3)
+            self.assertEqual(report.objects["changes"], 1)
+            self.assertEqual(len(ledger.events), 1)
+            self.assertEqual(ledger.events[0]["kind"], "DOCUMENTARY_CASE_IMPORTED")
+            reopened = SQLiteDocumentaryEventLedger(ledger_path)
+            self.assertTrue(reopened.verify(reopened.events))
+            self.assertEqual(reopened.events[0]["event_hash"], ledger.events[0]["event_hash"])
+            self.assertEqual(reopened.events[0]["payload"]["case_id"], "METR-ANTHROPIC-2026-12")
         self.assertEqual(
             {d["discrepancy_id"]: d["status"] for d in package["doc_discrepancies"]},
             {"D1": "PRESERVED_TENSION", "D5": "RESOLVED", "D6": "RESOLVED"},
