@@ -414,6 +414,7 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
             "relation_id":"R2","claim_id":"C1","source_id":"S-BLOG",
             "relation_type":"CONTEXTUALIZES","strength":"PARTIAL","rationale":"Contexto.",
         })
+        p["doc_claims"][0]["relation_ids"].append("R2")
         p["doc_discrepancies"]=[{
             "discrepancy_id":"D1","discrepancy_type":"OTHER",
             "description":"Divergencia documentada.","claim_ids":["C1"],
