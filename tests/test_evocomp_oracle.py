@@ -4,6 +4,8 @@ import numpy as np
 import pytest
 
 from src.evocomp_oracle import (
+    diploid_additive_frequency_after_selection,
+    frequency_after_directional_mutation,
     frequency_after_symmetric_mutation,
     sample_next_count,
     selected_frequency_after_selection,
@@ -58,3 +60,30 @@ def test_conditional_binomial_mean_and_variance():
     variance_relative_se = math.sqrt(2 / (reps - 1))
     assert abs(observed_mean - expected_mean) <= 5 * mean_se
     assert abs(observed_var / expected_var - 1.0) <= 5 * variance_relative_se
+
+
+def test_d7_symmetric_haploid_numeric_case():
+    p_sel = selected_frequency_after_selection(0.3, 0.2)
+    q_A = frequency_after_symmetric_mutation(p_sel, 0.01)
+    assert p_sel == pytest.approx(18 / 53)
+    assert q_A == pytest.approx(1817 / 5300)
+    assert 10 * q_A == pytest.approx(3.4283018867924526)
+    assert 10 * q_A * (1 - q_A) == pytest.approx(2.2529765040939838)
+
+
+def test_d7_directional_haploid_numeric_case():
+    p_sel = selected_frequency_after_selection(0.3, 0.2)
+    q_A = frequency_after_directional_mutation(p_sel, 0.02, 0.005)
+    assert p_sel == pytest.approx(18 / 53)
+    assert q_A == pytest.approx(3563 / 10600)
+    assert 10 * q_A == pytest.approx(3.361320754716981)
+    assert 10 * q_A * (1 - q_A) == pytest.approx(2.2314730331078674)
+
+
+def test_d7_diploid_additive_numeric_case():
+    p_sel = diploid_additive_frequency_after_selection(0.3, 0.2)
+    q_A = frequency_after_directional_mutation(p_sel, 0.02, 0.005)
+    assert p_sel == pytest.approx(0.319811320754717)
+    assert q_A == pytest.approx(0.31681603773584904)
+    assert 20 * q_A == pytest.approx(6.336320754716981)
+    assert 20 * q_A * (1 - q_A) == pytest.approx(4.3288727193841225)
