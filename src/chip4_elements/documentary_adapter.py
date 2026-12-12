@@ -326,6 +326,12 @@ def _validate_package(package: dict) -> tuple[dict, str]:
     for c in claims:
         if not set(c["relation_ids"]).issubset(relation_ids):
             raise AdapterInputError("CLAIM_RELATION_REF_MISSING", f"relaciones faltantes en {c['claim_id']}")
+        actual_relation_ids = {r["relation_id"] for r in relations if r["claim_id"] == c["claim_id"]}
+        if set(c["relation_ids"]) != actual_relation_ids:
+            raise AdapterInputError(
+                "CLAIM_RELATION_INDEX_MISMATCH",
+                f"relation_ids de {c['claim_id']} no coincide con las relaciones que apuntan a esa afirmación",
+            )
         if not set(c["limitation_ids"]).issubset(limitation_ids):
             raise AdapterInputError("CLAIM_LIMITATION_REF_MISSING", f"limitaciones faltantes en {c['claim_id']}")
 

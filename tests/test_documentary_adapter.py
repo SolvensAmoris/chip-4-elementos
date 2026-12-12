@@ -376,6 +376,9 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
             "relation_type":"CONTRADICTS","strength":"PARTIAL",
             "rationale":"El artículo presenta una formulación distinta.",
         })
+        p["doc_claims"][0]["relation_ids"].append("R2")
+        p["doc_claims"][0]["doc_status"]="LIMITADO"
+        p["doc_claims"][0]["status_note"]="Existe una relación de contradicción que limita el alcance de la afirmación."
         p["doc_discrepancies"]=[{
             "discrepancy_id":"D1","discrepancy_type":"INCONSISTENCY",
             "description":"La formulación del PDF y la del artículo no coinciden en el alcance.",
@@ -458,6 +461,41 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         r=import_documentary_case(p)
         self.assertEqual(r.execution_status,"INVALID")
         self.assertIn("OPEN_DISCREPANCY_HAS_RESOLUTION",r.errors[0])
+
+    # ADP-T35: a relation cited by a discrepancy must also be indexed by its claim.
+    def test_35_claim_relation_index_must_match_relation_objects(self):
+        p=fixture()
+        p["doc_sources"].append({
+            "source_id":"S-BLOG","source_type":"PRIMARIA_OFICIAL",
+            "locator":"https://example.test/blog","issuer":"Microsoft",
+            "access_status":"LEIDO_COMPLETO",
+        })
+        p["doc_case"]["source_refs"].append("S-BLOG")
+        p["doc_relations"].append({
+            "relation_id":"R2","claim_id":"C1","source_id":"S-BLOG",
+            "relation_type":"CONTRADICTS","strength":"PARTIAL","rationale":"Formulación divergente.",
+        })
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"INCONSISTENCY",
+            "description":"Dos fuentes presentan alcances distintos.",
+            "claim_ids":["C1"],"source_ids":["S-PDF","S-BLOG"],
+            "relation_ids":["R1","R2"],"status":"OPEN",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("CLAIM_RELATION_INDEX_MISMATCH",r.errors[0])
+
+    # ADP-T36: discrepancy status is a closed enum.
+    def test_36_discrepancy_rejects_unknown_status(self):
+        p=fixture()
+        p["doc_discrepancies"]=[{
+            "discrepancy_id":"D1","discrepancy_type":"OTHER",
+            "description":"Divergencia documentada.","claim_ids":["C1"],
+            "source_ids":["S-PDF"],"relation_ids":["R1"],"status":"CLOSED",
+        }]
+        r=import_documentary_case(p)
+        self.assertEqual(r.execution_status,"INVALID")
+        self.assertIn("DISCREPANCY_STATUS_INVALID",r.errors[0])
 
 if __name__ == "__main__":
     unittest.main()
