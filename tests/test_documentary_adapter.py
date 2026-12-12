@@ -552,6 +552,8 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         package = json.loads(Path("examples/documentary_cases/METR-ANTHROPIC-2026-12.json").read_text(encoding="utf-8"))
         by_id = {d["discrepancy_id"]: d for d in package["doc_discrepancies"]}
         self.assertEqual(set(by_id), {"D1","D2","D3","D4","D5","D6","D7"})
+        self.assertEqual(by_id["D2"]["discrepancy_type"], "SCOPE_MISMATCH")
+        self.assertEqual(by_id["D4"]["discrepancy_type"], "TEMPORAL_MISMATCH")
         self.assertEqual(by_id["D2"]["claim_ids"], ["D2-C1","D2-C2"])
         self.assertIn("estimación subjetiva global", by_id["D2"]["resolution_note"])
         self.assertIn("fecha del evento", by_id["D3"]["resolution_note"])
