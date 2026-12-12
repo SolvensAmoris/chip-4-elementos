@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "src/evocomp_oracle.py"
+      - "src/evocomp_distribution.py"
+      - "tests/test_evocomp_distribution.py"
       - "tests/test_evocomp_oracle.py"
       - ".github/workflows/evocomp-transition.yml"
   pull_request:
@@ -26,6 +28,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test dependencies
-        run: python -m pip install --upgrade pip numpy pytest
+        run: python -m pip install --upgrade pip numpy scipy pytest
       - name: Run EVOCOMP transition tests
-        run: python -m pytest -q tests/test_evocomp_oracle.py
+        run: python -m pytest -q tests/test_evocomp_oracle.py tests/test_evocomp_distribution.py
