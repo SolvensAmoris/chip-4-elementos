@@ -521,6 +521,8 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
             self.assertTrue(reopened.verify(reopened.events))
             self.assertEqual(reopened.events[0]["event_hash"], ledger.events[0]["event_hash"])
             self.assertEqual(reopened.events[0]["payload"]["case_id"], "METR-ANTHROPIC-2026-12")
+            self.assertNotIn("CLAIM_VALIDATED", [e["kind"] for e in reopened.events])
+            self.assertNotIn("AUTHORIZATION_GRANTED", [e["kind"] for e in reopened.events])
         self.assertEqual(
             {d["discrepancy_id"]: d["status"] for d in package["doc_discrepancies"]},
             {"D1": "PRESERVED_TENSION", "D5": "RESOLVED", "D6": "RESOLVED"},
@@ -530,8 +532,6 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         self.assertEqual(corrected["previous_text"],
                          "La evaluación F2 era la misma evaluación que el programa integrado anunciado en F1.")
         self.assertEqual(package["doc_changes"][0]["target_id"], "A41")
-        self.assertNotIn("CLAIM_VALIDATED", [e["kind"] for e in ledger.events])
-        self.assertNotIn("AUTHORIZATION_GRANTED", [e["kind"] for e in ledger.events])
 
     # ADP-T38: a real-case discrepancy cannot cite a relation outside its declared source scope.
     def test_38_metr_anthropic_case_rejects_out_of_scope_discrepancy_relation(self):
