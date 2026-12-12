@@ -1,7 +1,7 @@
 # DOCUMENTARY-CASE-IMPORT-001 — Contrato de importación y auditoría de publicaciones
 
 **Namespace:** `starkcore-doc`  
-**Versión:** 0.1.1  
+**Versión:** 0.1.2  
 **Estado:** DISEÑO CORREGIDO / PENDIENTE DE PRUEBA ADVERSARIAL  
 **Repositorio anfitrión:** `SolvensAmoris/chip-4-elementos`  
 **Base:** EPIS-001-SPEC v0.1.0, EventLedger y expediente `CASE_STUDY_METR_ANTHROPIC.md` v0.4  
@@ -129,13 +129,27 @@ La relación expresa el papel de una fuente; no convierte por sí sola ese vínc
 
 ### 2.6 DocDiscrepancy (DISCREPANCY)
 
+Una discrepancia es una relación analítica explícita entre afirmaciones y evidencia que no encajan, divergen o requieren una explicación de alcance. No se crea automáticamente por una búsqueda NOT_FOUND ni por la mera diferencia entre dos documentos.
+
 | Campo | Tipo | Req. | Definición |
 |---|---|---:|---|
-| discrepancy_id | string | sí | ID estable. |
-| claim_ids | string[] | sí | Dos o más afirmaciones implicadas. |
-| source_ids | string[] | sí | Fuentes relevantes; puede incluir fuentes ausentes registradas. |
+| discrepancy_id | string | sí | ID estable dentro del caso. |
+| discrepancy_type | enum | sí | CONTRADICTION, INCONSISTENCY, SCOPE_MISMATCH, TEMPORAL_MISMATCH, ATTRIBUTION_CONFLICT, OMISSION, OTHER. |
+| description | string | sí | Descripción concreta de qué no coincide y por qué merece registro. |
+| claim_ids | string[] | sí | Una o más afirmaciones implicadas. Una discrepancia entre fuentes sobre una sola afirmación puede tener un único claim_id. |
+| source_ids | string[] | sí | Una o más fuentes implicadas. Toda fuente, incluso no recuperada, debe existir como DocSource con su access_status correspondiente. |
+| relation_ids | string[] | sí | Una o más DocRelation que documentan los vínculos examinados. Cada relación debe apuntar a un claim_id y source_id incluidos en este objeto. |
 | status | enum | sí | OPEN, RESOLVED, PRESERVED_TENSION. |
-| resolution_note | string | no | Tratamiento y razón. |
+| resolution_note | string | cond. | Obligatorio para RESOLVED y PRESERVED_TENSION; explica tratamiento, criterio y evidencia de resolución o razón para preservar la tensión. |
+| resolved_at | ISO-8601 | cond. | Obligatorio para RESOLVED y PRESERVED_TENSION; fecha de la decisión de tratamiento, no fecha en que surgió la discrepancia. |
+
+Reglas:
+1. claim_ids, source_ids y relation_ids deben ser arrays no vacíos, sin IDs duplicados y con referencias resolubles.
+2. La discrepancia debe describir una relación verificable entre los objetos referidos; no basta una etiqueta como “contradicción”.
+3. OPEN no admite resolution_note ni resolved_at.
+4. RESOLVED y PRESERVED_TENSION exigen resolution_note y resolved_at. RESOLVED describe cómo se resolvió el punto; PRESERVED_TENSION declara que la divergencia permanece abierta en lo sustantivo y explica por qué no se fuerza una síntesis.
+5. Una discrepancia no cambia automáticamente el doc_status de los claims implicados ni demuestra que alguno sea falso.
+6. Resolver no elimina ni sobrescribe la discrepancia. Una revisión posterior crea una nueva versión del expediente y conserva el historial mediante DocChange.
 
 RESOLVED no significa que una parte haya sido borrada: debe conservarse el registro de la tensión y explicar por qué se resolvió.
 
@@ -353,7 +367,7 @@ La respuesta debe ser proporcional: corregir el punto verificable, reconocer lo 
 
 ## 10. Criterio de cierre y control de cambios
 
-Estado actual: **DISEÑO / PENDIENTE DE PRUEBA ADVERSARIAL**.
+Estado actual: **DISEÑO v0.1.2 / IMPLEMENTACIÓN PARCIAL DEL ADAPTADOR; PRUEBAS DE DISCREPANCIAS PENDIENTES DE CI**.
 
 | Elemento | Estado |
 |---|---|
@@ -366,8 +380,8 @@ Estado actual: **DISEÑO / PENDIENTE DE PRUEBA ADVERSARIAL**.
 | Evento DOCUMENTARY_CASE_IMPORTED | DEFINIDO |
 | Serialización canónica | DEFINIDA |
 | Caso METR de referencia | CORREGIDO |
-| Pruebas DAI-T01–T14 | ESPECIFICADAS / NO EJECUTADAS |
-| Implementación del adaptador | PENDIENTE |
+| Pruebas DAI-T01–T14 | EJECUTADAS EN SUITE ANTERIOR; NO CUBREN POR SÍ SOLAS EL NUEVO CONTRATO DE DISCREPANCIAS |
+| Implementación del adaptador | PARCIAL; validación estructural de discrepancias ampliada en v0.1.1 |
 | Integración con receptor externo Criptocromo | FUERA DE ALCANCE |
 
 No declarar el contrato IMPLEMENTADO, VALIDADO ni CONGELADO hasta ejecutar las pruebas y revisar sus resultados. Una modificación de objetos, estados, hashes, eventos o controles requiere nueva versión y changelog; no se ajustan criterios para acomodar resultados.

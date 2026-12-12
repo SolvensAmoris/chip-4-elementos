@@ -1,8 +1,8 @@
 # DOCUMENTARY-CASE-IMPORT-ADAPTER-001 — Especificación del adaptador de ingestión
 
 **Namespace:** `starkcore-doc.adapter`  
-**Versión:** 0.1.0  
-**Contrato destino:** DOCUMENTARY-CASE-IMPORT-001 v0.1.1  
+**Versión:** 0.1.1  
+**Contrato destino:** DOCUMENTARY-CASE-IMPORT-001 v0.1.2  
 **Motor destino:** EPIS-001  
 **Estado:** IMPLEMENTACIÓN INICIAL PUBLICADA / 28 PRUEBAS INTEGRADAS PASS / SQLITE LOCAL PROBADO / LÍMITES DE INTEGRACIÓN ABIERTOS  
 **Repositorio:** `SolvensAmoris/chip-4-elementos`  
@@ -43,9 +43,9 @@ El JSON conceptual del expediente se acepta únicamente dentro de un sobre versi
 ```json
 {
   "adapter_schema": "DOCUMENTARY-CASE-IMPORT-ADAPTER-001",
-  "adapter_version": "0.1.0",
+  "adapter_version": "0.1.1",
   "target_contract": "DOCUMENTARY-CASE-IMPORT-001",
-  "target_contract_version": "0.1.1",
+  "target_contract_version": "0.1.2",
   "doc_case": {},
   "doc_sources": [],
   "publications": [],
@@ -175,9 +175,19 @@ El tipo de búsqueda (literal, frase normalizada, paráfrasis, tabla, OCR, trans
 
 Cada relación debe resolver IDs existentes y usar los tipos del contrato destino. No se infiere INDEPENDENT_CORROBORATION por tener dos URLs. La independencia de origen requiere una justificación explícita.
 
-### 4.7 discrepancies, limitations y changes
+### 4.7 doc_discrepancies[], doc_limitations[] y doc_changes[]
 
-Se mapean sin pérdida a los objetos del contrato destino. Las discrepancias preservadas no se eliminan por el hecho de que dos fuentes tengan relación temática. Las correcciones requieren historial append-only y referencias a la formulación previa.
+Las discrepancias se validan como objetos de primera clase, no como notas narrativas. Cada DocDiscrepancy exige:
+- ID único y tipo explícito;
+- descripción concreta del desajuste;
+- al menos una afirmación, una fuente y una relación;
+- referencias resolubles y coherentes: cada relación debe pertenecer al conjunto de claims y sources declarado;
+- estado OPEN, RESOLVED o PRESERVED_TENSION;
+- nota y fecha de tratamiento cuando el estado no sea OPEN.
+
+El adaptador rechaza estados desconocidos, arrays vacíos, referencias inexistentes, relaciones ajenas al conjunto declarado y metadatos de resolución incompatibles con OPEN. Para RESOLVED y PRESERVED_TENSION exige resolución documentada y fecha ISO-8601. No deduce discrepancias por NOT_FOUND ni cambia automáticamente los estados documentales de los claims.
+
+Las discrepancias preservadas no se eliminan por el hecho de que dos fuentes tengan relación temática. Las correcciones requieren historial append-only y referencias a la formulación previa.
 
 ## 5. Regla de cálculo de estado documental
 

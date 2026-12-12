@@ -15,9 +15,9 @@ from typing import Any
 from .starkcore_epis.ledger import EventLedger
 
 SCHEMA = "DOCUMENTARY-CASE-IMPORT-ADAPTER-001"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 CONTRACT = "DOCUMENTARY-CASE-IMPORT-001"
-CONTRACT_VERSION = "0.1.1"
+CONTRACT_VERSION = "0.1.2"
 IMPORT_EVENT = "DOCUMENTARY_CASE_IMPORTED"
 FORBIDDEN = {
     "event_emitted", "epis_status", "authorization_granted",
@@ -29,6 +29,11 @@ DOC_STATUSES = {
     "NO_VERIFICADO", "CORREGIDA",
 }
 MAXIMUM_STATUSES = {"INSCRITO", "LIMITADO", "NO_ESTABLECIDO", "NO_VERIFICADO"}
+DISCREPANCY_TYPES = {
+    "CONTRADICTION", "INCONSISTENCY", "SCOPE_MISMATCH",
+    "TEMPORAL_MISMATCH", "ATTRIBUTION_CONFLICT", "OMISSION", "OTHER",
+}
+DISCREPANCY_STATUSES = {"OPEN", "RESOLVED", "PRESERVED_TENSION"}
 CLAIM_KINDS = {
     "FACTUAL", "QUOTATION", "NUMERICAL", "CAUSAL", "PREDICTIVE",
     "OPINION", "NORMATIVE", "META",
@@ -362,12 +367,53 @@ def _validate_package(package: dict) -> tuple[dict, str]:
             raise AdapterInputError("FOUND_WITHOUT_LOCATOR", "FOUND exige localizador")
 
     discrepancies = deepcopy(package["doc_discrepancies"])
+    relation_by_id = {rel["relation_id"]: rel for rel in relations}
     for d in discrepancies:
-        _require(d, ("discrepancy_id", "claim_ids", "source_ids", "status"), "discrepancy")
-        if len(d["claim_ids"]) < 1 or not set(d["claim_ids"]).issubset(claim_ids):
+        _require(d, (
+            "discrepancy_id", "discrepancy_type", "description",
+            "claim_ids", "source_ids", "relation_ids", "status",
+        ), "discrepancy")
+        if d["discrepancy_type"] not in DISCREPANCY_TYPES:
+            raise AdapterInputError("DISCREPANCY_TYPE_INVALID", "discrepancy_type inválido")
+        if not isinstance(d["description"], str) or not d["description"].strip():
+            raise AdapterInputError("DISCREPANCY_DESCRIPTION_EMPTY", "description de discrepancia no puede estar vacía")
+        for field_name in ("claim_ids", "source_ids", "relation_ids"):
+            values = d[field_name]
+            _strings(values, f"discrepancy.{field_name}")
+            if len(values) != len(set(values)):
+                raise AdapterInputError("DISCREPANCY_DUPLICATE_REF", f"{field_name} contiene IDs duplicados")
+            if not values:
+                raise AdapterInputError("DISCREPANCY_REFS_EMPTY", f"{field_name} no puede estar vacío")
+        if not set(d["claim_ids"]).issubset(claim_ids):
             raise AdapterInputError("DISCREPANCY_CLAIM_REF_INVALID", "claim_ids de discrepancia inválidos")
         if not set(d["source_ids"]).issubset(source_ids):
             raise AdapterInputError("DISCREPANCY_SOURCE_REF_INVALID", "source_ids de discrepancia inválidos")
+        if not set(d["relation_ids"]).issubset(relation_ids):
+            raise AdapterInputError("DISCREPANCY_RELATION_REF_INVALID", "relation_ids de discrepancia inválidos")
+        for relation_id in d["relation_ids"]:
+            rel = relation_by_id[relation_id]
+            if rel["claim_id"] not in d["claim_ids"] or rel["source_id"] not in d["source_ids"]:
+                raise AdapterInputError(
+                    "DISCREPANCY_RELATION_SCOPE_MISMATCH",
+                    "cada relación debe pertenecer a los claims y sources declarados por la discrepancia",
+                )
+        if d["status"] not in DISCREPANCY_STATUSES:
+            raise AdapterInputError("DISCREPANCY_STATUS_INVALID", "status de discrepancia inválido")
+        note = d.get("resolution_note")
+        resolved_at = d.get("resolved_at")
+        if d["status"] == "OPEN":
+            if note not in (None, "") or resolved_at not in (None, ""):
+                raise AdapterInputError("OPEN_DISCREPANCY_HAS_RESOLUTION", "OPEN no admite metadatos de resolución")
+        else:
+            if not isinstance(note, str) or not note.strip():
+                raise AdapterInputError("DISCREPANCY_RESOLUTION_NOTE_REQUIRED", "RESOLVED/PRESERVED_TENSION exige resolution_note")
+            if not isinstance(resolved_at, str) or not resolved_at.strip():
+                raise AdapterInputError("DISCREPANCY_RESOLVED_AT_REQUIRED", "RESOLVED/PRESERVED_TENSION exige resolved_at ISO-8601")
+            try:
+                from datetime import datetime
+                datetime.fromisoformat(resolved_at.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise AdapterInputError("DISCREPANCY_RESOLVED_AT_INVALID", "resolved_at debe ser ISO-8601") from exc
 
     normalized = {
         **deepcopy(package),
