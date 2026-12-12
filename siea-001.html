@@ -42,8 +42,7 @@
     @media(max-width:620px){.wrap{width:min(100% - 28px,1080px)}main{padding-top:43px}.cases{grid-template-columns:1fr}.panel{padding:19px}.section-head{display:block}.section-head .mono{display:block;margin-top:8px}.request-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.nav .wrap{height:60px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
   </style>
-
-  <style id="siea-sketchbook-redesign">
+<style id="siea-sketchbook-redesign">
     :root{
       color-scheme:dark;
       --ink:#f1eee5;--muted:#aaa69b;--line:#393a38;--paper:#090a0a;
@@ -146,7 +145,6 @@
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
     @supports not (-webkit-text-stroke:1px white){h1{color:#f0e9da}}
   </style>
-
 </head>
 <body>
   <div class="top"><div class="wrap"><div><span class="tag mono">SIEA-001 v0.1</span> &nbsp; Propuesta piloto para validación comercial · No es un servicio certificado ni auditoría legal.</div><div class="mono">Cohorte inicial: hasta 2 organizaciones</div></div></div>
@@ -213,17 +211,17 @@
           <div><div class="kicker">TARIFA EXPERIMENTAL</div><div class="amount">$4,500 <span style="font-size:15px;font-weight:500;color:#bdc7d5">MXN</span></div><p class="muted" style="font-size:12px">Precio piloto para las primeras dos organizaciones. 50% al inicio y 50% contra entrega.</p>
             <div class="disclosure"><strong>Transparencia operativa</strong><br>El adaptador documental cuenta con 28/28 pruebas integradas PASS y 31/31 pruebas de regresión PASS, según su informe de implementación. Esos resultados prueban controles del software, no la revisión automática de estas muestras. Los dos expedientes demostrativos fueron revisados manualmente; su importación por el adaptador y su persistencia SQLite no están demostradas.</div>
           </div>
-          <div><a class="btn" href="#ficha">Preparar ficha de solicitud</a><p class="note" style="margin-top:10px">La ficha se genera localmente. No se envía automáticamente ni reserva un cupo.</p></div>
+          <div><a class="btn" href="#ficha">Preparar ficha de solicitud</a><p class="note" style="margin-top:10px">La ficha se genera localmente y se envía desde tu WhatsApp o tu correo. No reserva un cupo.</p></div>
         </article>
       </div>
       <div class="request" id="ficha">
-        <h3>Delimitación inicial de la solicitud</h3><p class="note" style="margin:5px 0 15px">Completa los datos básicos para generar un resumen que puedas copiar y enviar por el canal de contacto acordado.</p>
+        <h3>Delimitación inicial de la solicitud</h3><p class="note" style="margin:5px 0 15px">Completa los datos básicos y envía la ficha por WhatsApp o correo, o cópiala para compartirla por otro canal.</p>
         <div class="request-grid">
           <div class="field"><label for="org">Organización / nombre de contacto</label><input id="org" type="text" placeholder="Organización o contacto"></div>
           <div class="field"><label for="url">URL del documento público</label><input id="url" type="url" placeholder="https://..."></div>
           <div class="field full"><label for="scope">Pregunta principal o sección crítica</label><textarea id="scope" rows="3" placeholder="¿Qué afirmaciones necesitas contrastar?"></textarea></div>
         </div>
-        <button class="btn" id="copy" type="button">Generar y copiar ficha</button><div class="status" id="status" role="status" aria-live="polite"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="send-wa" type="button">Enviar por WhatsApp</button><button class="btn" id="send-mail" type="button">Enviar por correo</button><button class="btn secondary" id="copy" type="button">Generar y copiar ficha</button></div><div class="status" id="status" role="status" aria-live="polite"></div>
         <p class="note" style="margin-top:8px">Al generar la ficha declaras que el material propuesto es público y no contiene secretos comerciales, datos personales sensibles ni credenciales. No incluyas información confidencial en este formulario.</p>
       </div>
     </section>
@@ -231,13 +229,12 @@
   <footer><div class="wrap"><span><strong>Solvens Amoris</strong> · SIEA-001 v0.1 · Ensenada, B.C., México.</span><a href="https://github.com/SolvensAmoris/chip-4-elementos" target="_blank" rel="noopener noreferrer">Repositorio chip-4-elementos ↗</a></div></footer>
   <script>
     (() => {
-      const button = document.getElementById('copy');
       const status = document.getElementById('status');
-      button.addEventListener('click', async () => {
+      const buildBrief = () => {
         const org = document.getElementById('org').value.trim() || '[No especificado]';
         const url = document.getElementById('url').value.trim() || '[URL pendiente]';
         const scope = document.getElementById('scope').value.trim() || '[Revisión general de hasta 10 afirmaciones]';
-        const brief = [
+        return [
           'SOLICITUD DE PILOTO — SIEA-001 · SOLVENS AMORIS',
           'Organización / contacto: ' + org,
           'Documento público: ' + url,
@@ -247,6 +244,20 @@
           'Condición: material exclusivamente público; sin secretos comerciales, datos personales sensibles ni credenciales.',
           'Nota: esta ficha no constituye aceptación del encargo ni reserva de cupo.'
         ].join('\n');
+      };
+      document.getElementById('send-wa').addEventListener('click', () => {
+        const link = 'https://wa.me/526221128639?text=' + encodeURIComponent(buildBrief());
+        window.open(link, '_blank', 'noopener');
+        status.textContent = 'Se abrió WhatsApp con la ficha precargada. Tú decides si la envías.';
+      });
+      document.getElementById('send-mail').addEventListener('click', () => {
+        const subject = encodeURIComponent('Solicitud de piloto SIEA-001 — Solvens Amoris');
+        const body = encodeURIComponent(buildBrief());
+        window.location.href = 'mailto:luis.albm77@gmail.com?subject=' + subject + '&body=' + body;
+        status.textContent = 'Se abrió tu correo con la ficha precargada. Tú decides si la envías.';
+      });
+      document.getElementById('copy').addEventListener('click', async () => {
+        const brief = buildBrief();
         try {
           if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(brief);
@@ -258,7 +269,7 @@
             const ok = document.execCommand('copy'); area.remove();
             if (!ok) throw new Error('copy failed');
           }
-          status.textContent = 'Ficha copiada. La página no la envió: debes compartirla por un canal de contacto acordado.';
+          status.textContent = 'Ficha copiada. Puedes pegarla en WhatsApp, correo u otro canal.';
         } catch (e) {
           status.textContent = 'No se pudo copiar automáticamente. Puedes seleccionar y copiar los datos manualmente.';
         }
