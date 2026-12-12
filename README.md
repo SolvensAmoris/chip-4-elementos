@@ -29,6 +29,10 @@ Este repositorio desarrolla modelos numéricos reproducibles y contratos formale
 | **EPIS-001** | Integridad epistémica multiagente | Ensaya actores deterministas, registro encadenado, verificación independiente y autorización separada. |
 | **DOCUMENTARY-CASE-IMPORT-001** | Auditoría documental de publicaciones | Define el contrato para recorrer publicaciones por el motor sin confundir integridad, evidencia, verdad ni autorización. |
 
+### EVOCOMP-001 — Benchmark de simuladores evolutivos
+
+La especificación revisada [EVOCOMP-001 v0.1-RC2](docs/EVOCOMP-001-v0.1-RC2.md) define un modelo Wright–Fisher haploide, métricas separadas de rendimiento y fidelidad, referencias condicionales, controles negativos y requisitos de reproducibilidad. Su estado es **RC2 metodológico; no congelado**. No hay implementación ni validación empírica; las tolerancias confirmatorias y el tamaño muestral aún deben justificarse antes del preregistro.
+
 Cada experimento cuenta con un protocolo en `docs/`. EPIS-001 está especificado en [docs/epis/EPIS-001-SPEC.md](docs/epis/EPIS-001-SPEC.md) y su prerregistro canónico en [docs/epis/EPIS-001-PREREGISTRATION.json](docs/epis/EPIS-001-PREREGISTRATION.json).
 
 El contrato documental está especificado en [docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md](docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md). El contrato documental define la capa de importación, no la verdad de las afirmaciones. Su implementación inicial se prueba mediante el adaptador descrito abajo. El caso METR-Anthropic v0.4 se mantiene como fixture de contrato, no como validación retroactiva de sus afirmaciones.
