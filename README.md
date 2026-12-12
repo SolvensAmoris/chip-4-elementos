@@ -37,7 +37,7 @@ Cada experimento cuenta con un protocolo en `docs/`. EPIS-001 está especificado
 
 El contrato documental está especificado en [docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md](docs/epis/DOCUMENTARY-CASE-IMPORT-001-SPEC.md). El contrato define la capa de importación, no la verdad de las afirmaciones. El repositorio contiene un fixture Microsoft y un corte de importación del expediente METR-Anthropic v0.4; ninguno constituye validación retroactiva de sus afirmaciones.
 
-La transformación del JSON de intercambio hacia ese contrato está implementada en `src/chip4_elements/documentary_adapter.py`, con CLI en `scripts/import_documentary_case.py` y especificación [DOCUMENTARY-CASE-IMPORT-ADAPTER-001 v0.1.1](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-SPEC.md). La suite integrada ejecutó **38/38 pruebas PASS**: DAI-T01–T14, ADP-T29–T38 y controles de integridad del adaptador. El fixture Microsoft y el corte METR-Anthropic se importaron por CLI a SQLite; el test METR también reabrió el ledger y verificó su cadena. Las 31 regresiones EPIS/contrato epistemológico pasaron. Esto no demuestra persistencia operativa fuera de CI ni integración con el receptor externo de Criptocromo. Véanse el [informe de implementación del adaptador](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md) y el [informe de importación METR-Anthropic](docs/epis/METR-ANTHROPIC-CASE-IMPORT-REPORT-v0.1.md).
+La transformación del JSON de intercambio hacia ese contrato está implementada en `src/chip4_elements/documentary_adapter.py`, con CLI en `scripts/import_documentary_case.py` y especificación [DOCUMENTARY-CASE-IMPORT-ADAPTER-001 v0.1.1](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-SPEC.md). La suite integrada ejecutó **40/40 pruebas PASS**: DAI-T01–T14 y ADP-T29–T40. El fixture Microsoft y el corte METR-Anthropic v0.4-import.2 (D1–D7) se importaron por CLI a SQLite; el test METR reabrió el ledger y verificó su cadena. Las 31 regresiones EPIS/contrato epistemológico pasaron. Esto no demuestra persistencia operativa fuera de CI ni integración con el receptor externo de Criptocromo. Véanse el [informe de implementación del adaptador](docs/epis/DOCUMENTARY-CASE-IMPORT-ADAPTER-001-IMPLEMENTATION-REPORT.md) y el [informe actualizado de importación METR-Anthropic](docs/epis/METR-ANTHROPIC-CASE-IMPORT-REPORT-v0.2.md).
 
 ### Importación documental
 
@@ -48,7 +48,7 @@ PYTHONPATH=src python scripts/import_documentary_case.py \
   --ledger artifacts/documentary/epis.sqlite3 \
   --report artifacts/documentary/import-report.json
 
-# Corte de importación METR-Anthropic v0.4 (D1, D5 y D6)
+# Corte de importación METR-Anthropic v0.4-import.2 (D1–D7)
 PYTHONPATH=src python scripts/import_documentary_case.py \
   --input examples/documentary_cases/METR-ANTHROPIC-2026-12.json \
   --ledger artifacts/documentary/metr-anthropic-epis.sqlite3 \

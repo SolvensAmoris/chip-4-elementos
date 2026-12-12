@@ -510,10 +510,10 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
             ledger = SQLiteDocumentaryEventLedger(ledger_path)
             report = import_documentary_case(package, ledger)
             self.assertEqual(report.execution_status, "VALID", report.errors)
-            self.assertEqual(report.objects["sources"], 3)
-            self.assertEqual(report.objects["claims"], 8)
-            self.assertEqual(report.objects["relations"], 8)
-            self.assertEqual(report.objects["discrepancies"], 3)
+            self.assertEqual(report.objects["sources"], 8)
+            self.assertEqual(report.objects["claims"], 17)
+            self.assertEqual(report.objects["relations"], 21)
+            self.assertEqual(report.objects["discrepancies"], 7)
             self.assertEqual(report.objects["changes"], 1)
             self.assertEqual(len(ledger.events), 1)
             self.assertEqual(ledger.events[0]["kind"], "DOCUMENTARY_CASE_IMPORTED")
@@ -525,7 +525,7 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
             self.assertNotIn("AUTHORIZATION_GRANTED", [e["kind"] for e in reopened.events])
         self.assertEqual(
             {d["discrepancy_id"]: d["status"] for d in package["doc_discrepancies"]},
-            {"D1": "PRESERVED_TENSION", "D5": "RESOLVED", "D6": "RESOLVED"},
+            {"D1": "PRESERVED_TENSION", "D2": "RESOLVED", "D3": "RESOLVED", "D4": "RESOLVED", "D5": "RESOLVED", "D6": "RESOLVED", "D7": "RESOLVED"},
         )
         corrected = next(c for c in package["doc_claims"] if c["claim_id"] == "A41")
         self.assertEqual(corrected["doc_status"], "CORREGIDA")
@@ -539,6 +539,39 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         path = Path("examples/documentary_cases/METR-ANTHROPIC-2026-12.json")
         package = json.loads(path.read_text(encoding="utf-8"))
         package["doc_discrepancies"][1]["source_ids"] = ["F2"]
+        ledger = DocumentaryEventLedger()
+        report = import_documentary_case(package, ledger)
+        self.assertEqual(report.execution_status, "INVALID")
+        self.assertIn("DISCREPANCY_RELATION_SCOPE_MISMATCH", report.errors[0])
+        self.assertEqual(tuple(ledger.events), ())
+
+
+    # ADP-T39: all seven METR-Anthropic discrepancies retain their declared treatment and scoped evidence.
+    def test_39_metr_anthropic_d2_d4_d7_are_imported_with_distinct_claims(self):
+        import json
+        package = json.loads(Path("examples/documentary_cases/METR-ANTHROPIC-2026-12.json").read_text(encoding="utf-8"))
+        by_id = {d["discrepancy_id"]: d for d in package["doc_discrepancies"]}
+        self.assertEqual(set(by_id), {"D1","D2","D3","D4","D5","D6","D7"})
+        self.assertEqual(by_id["D2"]["discrepancy_type"], "SCOPE_MISMATCH")
+        self.assertEqual(by_id["D4"]["discrepancy_type"], "TEMPORAL_MISMATCH")
+        self.assertEqual(by_id["D2"]["claim_ids"], ["D2-C1","D2-C2"])
+        self.assertIn("estimación subjetiva global", by_id["D2"]["resolution_note"])
+        self.assertIn("fecha del evento", by_id["D3"]["resolution_note"])
+        self.assertIn("aspiración futura", by_id["D4"]["resolution_note"])
+        self.assertIn("honorarios", by_id["D7"]["resolution_note"])
+        claims = {c["claim_id"]: c for c in package["doc_claims"]}
+        self.assertEqual(claims["D2-C1"]["doc_status"], "CORROBORADO")
+        self.assertEqual(claims["D2-C2"]["doc_status"], "CORROBORADO")
+        self.assertEqual(claims["D3-C1"]["doc_status"], "LIMITADO")
+        self.assertEqual(claims["D4-C2"]["doc_status"], "INSCRITO")
+        self.assertEqual(claims["A28"]["doc_status"], "CORROBORADO")
+
+    # ADP-T40: date discrepancy rejects a source relation outside its declared scope.
+    def test_40_metr_anthropic_d3_rejects_out_of_scope_source(self):
+        import json
+        package = json.loads(Path("examples/documentary_cases/METR-ANTHROPIC-2026-12.json").read_text(encoding="utf-8"))
+        d3 = next(d for d in package["doc_discrepancies"] if d["discrepancy_id"] == "D3")
+        d3["source_ids"] = ["F2"]
         ledger = DocumentaryEventLedger()
         report = import_documentary_case(package, ledger)
         self.assertEqual(report.execution_status, "INVALID")

@@ -7,12 +7,14 @@
     "case_id": "METR-ANTHROPIC-2026-12",
     "case_type": "DOCUMENTARY_CASE",
     "title": "METR ↔ Anthropic: tres encargos, límites de acceso y publicación",
-    "version": "v0.4-import.1",
+    "version": "v0.4-import.2",
     "status": "AUDITED_DRAFT",
     "scope_in": [
       "Registrar la distinción entre F1 (programa integrado anunciado por Anthropic), F2 (evaluación de aceleración de I+D de METR) y F6 (compromiso público de Amodei).",
       "Importar las discrepancias D1, D5 y D6 documentadas en la sección 9 del expediente v0.4.",
-      "Conservar atribuciones, relaciones y tratamientos históricos sin convertirlos en conclusiones sobre intención o incumplimiento."
+      "Conservar atribuciones, relaciones y tratamientos históricos sin convertirlos en conclusiones sobre intención o incumplimiento.",
+      "Incorporar D2, D3, D4 y D7 desde la matriz de discrepancias del expediente v0.4, manteniendo separadas las fuentes y los estimandos.",
+      "Añadir las fuentes F4, F5 y reportes secundarios individualizados para D3; no inferir independencia entre republicaciones."
     ],
     "scope_out": [
       "Determinar la seguridad material de los modelos de Anthropic.",
@@ -23,7 +25,12 @@
     "source_refs": [
       "F1",
       "F2",
-      "F6"
+      "F6",
+      "F4",
+      "F5",
+      "F9-REUTERS",
+      "F9-AA",
+      "F9-EDGE"
     ],
     "created_at": "2026-12-07",
     "cutoff_at": "2026-12-07",
@@ -56,6 +63,56 @@
       "published_at": "2026-09",
       "access_status": "READ_COMPLETE",
       "notes": "Fuente primaria de los compromisos públicos atribuidos al CEO. La fecha visible del sitio se conserva con precisión mensual; no se inventa día."
+    },
+    {
+      "source_id": "F4",
+      "source_type": "PRIMARY_OBSERVER",
+      "locator": "https://metr.org/blog/2026-10-14-our-approach-to-risk-assessment/",
+      "issuer": "METR",
+      "published_at": "2026-10-14",
+      "access_status": "READ_COMPLETE",
+      "hierarchy_rank": 1,
+      "notes": "Política pública de METR sobre independencia financiera, acceso, transparencia y restricciones contractuales. Acredita lo que METR declara como política; no es auditoría externa de sus finanzas."
+    },
+    {
+      "source_id": "F5",
+      "source_type": "SECONDARY",
+      "locator": "https://labs.cloudsecurityalliance.org/research/csa-research-note-embedded-independent-evaluators-governance/",
+      "issuer": "Cloud Security Alliance AI Safety Initiative",
+      "published_at": "2026-10-17",
+      "access_status": "READ_COMPLETE",
+      "hierarchy_rank": 4,
+      "notes": "Nota secundaria que describe a METR como único participante actual del nivel 3 a fecha de publicación; se basa en F1 y advierte que los términos proceden de Anthropic."
+    },
+    {
+      "source_id": "F9-REUTERS",
+      "source_type": "SECONDARY_AGENCY",
+      "locator": "https://www.investing.com/news/stock-market-news/anthropic-ceo-amodei-calls-for-global-verifiable-ai-pause-including-china-5069910",
+      "issuer": "Reuters (republicado por Investing.com)",
+      "published_at": "2026-12-06 23:10; zona horaria no indicada; actualizado 2026-12-07 04:10",
+      "access_status": "READ_COMPLETE",
+      "hierarchy_rank": 3,
+      "notes": "El artículo atribuye a Amodei una publicación en X del domingo por la noche. No se recuperó el post original; la página identifica copyright Reuters."
+    },
+    {
+      "source_id": "F9-AA",
+      "source_type": "SECONDARY_AGENCY",
+      "locator": "https://aa.com.tr/en/science-technology/anthropic-ceo-says-us-should-only-pause-ai-development-if-china-joins/4150257",
+      "issuer": "Anadolu Agency",
+      "published_at": "2026-12-07",
+      "access_status": "READ_COMPLETE",
+      "hierarchy_rank": 3,
+      "notes": "Reporta que Amodei habló tarde el domingo y fecha la publicación del artículo el 7 de diciembre."
+    },
+    {
+      "source_id": "F9-EDGE",
+      "source_type": "SECONDARY",
+      "locator": "https://theedgemalaysia.com/node/828752",
+      "issuer": "The Edge Malaysia",
+      "published_at": "2026-12-07",
+      "access_status": "READ_COMPLETE",
+      "hierarchy_rank": 4,
+      "notes": "Indica expresamente que el post fue escrito el domingo por la noche en California y que la noticia fue publicada el 7 de diciembre; autoría/origen de sindicación no queda completamente establecido."
     }
   ],
   "publications": [],
@@ -165,6 +222,127 @@
       "previous_claim_id": "A41-PREV",
       "previous_text": "La evaluación F2 era la misma evaluación que el programa integrado anunciado en F1.",
       "status_note": "Se conserva la formulación retirada como historial. METR declara expresamente que F2 no era el proyecto descrito en la actualización de Anthropic del 15 de octubre."
+    },
+    {
+      "claim_id": "A2",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "Anthropic describe a METR como el arreglo de tercer nivel, con derechos de publicación similares al segundo nivel.",
+      "claim_kind": "FACTUAL",
+      "attribution": "Anthropic",
+      "doc_status": "INSCRITO",
+      "relation_ids": [
+        "R-A2-F1"
+      ],
+      "limitation_ids": [],
+      "status_note": "Caracterización de Anthropic del programa anunciado; no acredita que METR fuera el único participante ni que el programa operara eficazmente."
+    },
+    {
+      "claim_id": "A14",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "En F2, METR declara que no hubo honorarios pagados en ninguna dirección, que los tokens y créditos fueron gratuitos y que cada parte cubrió sus costes.",
+      "claim_kind": "FACTUAL",
+      "attribution": "METR",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A14-F2"
+      ],
+      "limitation_ids": [],
+      "status_note": "Corroborado como contenido de la declaración contractual publicada por METR; no equivale a auditoría contable externa."
+    },
+    {
+      "claim_id": "A28",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "METR declara en F4 que no acepta pagos ni donaciones de empresas de IA de frontera, aunque acepta acceso y tokens gratuitos.",
+      "claim_kind": "FACTUAL",
+      "attribution": "METR",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A28-F4"
+      ],
+      "limitation_ids": [],
+      "status_note": "Política pública autodeclarada por METR; no es verificación financiera independiente."
+    },
+    {
+      "claim_id": "A37",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "Amodei declaró que apoyaría una pausa global y verificable que incluyera a China y que no apoyaba una pausa unilateral de Anthropic o de la industria estadounidense.",
+      "claim_kind": "FACTUAL",
+      "attribution": "Dario Amodei, según reportes secundarios",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A37-REUTERS",
+        "R-A37-AA",
+        "R-A37-EDGE"
+      ],
+      "limitation_ids": [],
+      "status_note": "Corroborado como contenido reportado por medios/agencias; la publicación original de X no se recuperó directamente y no se ha establecido independencia completa entre todos los reportes."
+    },
+    {
+      "claim_id": "D2-C1",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "METR estima que Anthropic mejoraba las capacidades de sus modelos en tareas bien especificadas a alrededor del doble de la tasa histórica entre marzo de 2024 y octubre de 2025, con incertidumbre alta.",
+      "claim_kind": "NUMERICAL",
+      "attribution": "METR",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-D2-C1-F2"
+      ],
+      "limitation_ids": [],
+      "status_note": "Estimación subjetiva global publicada por METR; el informe indica incertidumbre alta y un rango plausible aproximado de 1.3× a 3×. No es el estimador AECI."
+    },
+    {
+      "claim_id": "D2-C2",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "METR estima que los puntajes de benchmark medidos mediante AECI crecieron a 1.9× la tasa previa a octubre de 2025, con intervalo de confianza del 95% de 1.5× a 2.8×.",
+      "claim_kind": "NUMERICAL",
+      "attribution": "METR",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-D2-C2-F2"
+      ],
+      "limitation_ids": [],
+      "status_note": "Estimación específica de la tendencia AECI; el informe advierte que puede depender de la metodología AECI y no equivale a la estimación global subjetiva."
+    },
+    {
+      "claim_id": "D3-C1",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "Los reportes sitúan la declaración de Amodei en la noche del domingo 6 de diciembre en California, mientras que varias publicaciones llevan fecha 7 de diciembre; la fecha del evento y la fecha editorial de publicación son campos distintos.",
+      "claim_kind": "META",
+      "attribution": "Síntesis del analista a partir de F9",
+      "doc_status": "LIMITADO",
+      "relation_ids": [
+        "R-D3-C1-REUTERS",
+        "R-D3-C1-AA",
+        "R-D3-C1-EDGE"
+      ],
+      "limitation_ids": [],
+      "status_note": "Reuters/Investing.com muestra publicación el 6 dic 23:10 y actualización el 7 dic 04:10 sin zona horaria visible; Anadolu y The Edge publican el 7 dic y describen el post como ocurrido tarde el domingo. El post original sigue sin recuperarse."
+    },
+    {
+      "claim_id": "D4-C1",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "La nota de Cloud Security Alliance del 17 de octubre describe a METR como el único participante actual del nivel 3 en ese momento.",
+      "claim_kind": "FACTUAL",
+      "attribution": "Cloud Security Alliance AI Safety Initiative",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-D4-C1-F5"
+      ],
+      "limitation_ids": [],
+      "status_note": "Afirmación secundaria temporalmente acotada al 17 oct 2026; CSA dice que su descripción se basa en F1."
+    },
+    {
+      "claim_id": "D4-C2",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "Anthropic declara que espera incorporar varios evaluadores al tercer nivel con el tiempo.",
+      "claim_kind": "FACTUAL",
+      "attribution": "Anthropic",
+      "doc_status": "INSCRITO",
+      "relation_ids": [
+        "R-D4-C2-F1"
+      ],
+      "limitation_ids": [],
+      "status_note": "Aspiración futura expresada por Anthropic; no demuestra que ya existieran varios participantes."
     }
   ],
   "source_claim_checks": [],
@@ -232,6 +410,110 @@
       "relation_type": "DIRECT_ATTRIBUTION",
       "strength": "STRONG",
       "rationale": "La corrección se apoya en la declaración explícita de METR que distingue F2 del proyecto descrito en F1."
+    },
+    {
+      "relation_id": "R-A2-F1",
+      "claim_id": "A2",
+      "source_id": "F1",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "F1 identifica el arreglo de METR como el tercer nivel."
+    },
+    {
+      "relation_id": "R-A14-F2",
+      "claim_id": "A14",
+      "source_id": "F2",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "El resumen de términos del encargo F2 declara ausencia de honorarios y reparto de costes."
+    },
+    {
+      "relation_id": "R-A28-F4",
+      "claim_id": "A28",
+      "source_id": "F4",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "F4 declara que METR no acepta pagos o donaciones de empresas de IA de frontera y que acepta acceso/tokens gratuitos."
+    },
+    {
+      "relation_id": "R-A37-REUTERS",
+      "claim_id": "A37",
+      "source_id": "F9-REUTERS",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "PARTIAL",
+      "rationale": "Reuters atribuye a Amodei la declaración sobre pausa global verificable y rechazo de una pausa unilateral; el post original no se inspeccionó."
+    },
+    {
+      "relation_id": "R-A37-AA",
+      "claim_id": "A37",
+      "source_id": "F9-AA",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "PARTIAL",
+      "rationale": "Anadolu atribuye la posición a una publicación de Amodei en X; es un reporte secundario."
+    },
+    {
+      "relation_id": "R-A37-EDGE",
+      "claim_id": "A37",
+      "source_id": "F9-EDGE",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "PARTIAL",
+      "rationale": "The Edge atribuye el contenido a un post dominical en X; la independencia de su origen editorial no queda establecida."
+    },
+    {
+      "relation_id": "R-D2-C1-F2",
+      "claim_id": "D2-C1",
+      "source_id": "F2",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "F2 presenta la estimación subjetiva global alrededor de 2× y su incertidumbre."
+    },
+    {
+      "relation_id": "R-D2-C2-F2",
+      "claim_id": "D2-C2",
+      "source_id": "F2",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "F2 presenta la tendencia AECI de 1.9× y el intervalo de confianza de 95% de 1.5×–2.8×."
+    },
+    {
+      "relation_id": "R-D3-C1-REUTERS",
+      "claim_id": "D3-C1",
+      "source_id": "F9-REUTERS",
+      "relation_type": "SUPPORTS",
+      "strength": "STRONG",
+      "rationale": "La página muestra hora de publicación el 6 dic 23:10 y actualización el 7 dic 04:10; no muestra zona horaria."
+    },
+    {
+      "relation_id": "R-D3-C1-AA",
+      "claim_id": "D3-C1",
+      "source_id": "F9-AA",
+      "relation_type": "SUPPORTS",
+      "strength": "PARTIAL",
+      "rationale": "La página está fechada 7 dic y dice que Amodei habló tarde el domingo."
+    },
+    {
+      "relation_id": "R-D3-C1-EDGE",
+      "claim_id": "D3-C1",
+      "source_id": "F9-EDGE",
+      "relation_type": "SUPPORTS",
+      "strength": "STRONG",
+      "rationale": "La página está fechada 7 dic y especifica que el post ocurrió el domingo por la noche en California."
+    },
+    {
+      "relation_id": "R-D4-C1-F5",
+      "claim_id": "D4-C1",
+      "source_id": "F5",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "La nota CSA afirma que METR era el único participante actual del nivel 3 al 17 oct."
+    },
+    {
+      "relation_id": "R-D4-C2-F1",
+      "claim_id": "D4-C2",
+      "source_id": "F1",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "F1 expresa que Anthropic espera tener varios evaluadores en el tercer nivel con el tiempo."
     }
   ],
   "doc_discrepancies": [
@@ -305,6 +587,92 @@
       "status": "RESOLVED",
       "resolution_note": "F2 declara expresamente que no era el proyecto descrito en F1 y publica sus propios términos contractuales. Se impide trasladar retroactivamente las reglas de publicación de F1 a F2. La fecha se conserva con precisión de día conforme a la versión/corte del expediente v0.4; la hora exacta de la decisión no está documentada.",
       "resolved_at": "2026-12-07"
+    },
+    {
+      "discrepancy_id": "D2",
+      "discrepancy_type": "SCOPE_MISMATCH",
+      "description": "El expediente usa «aproximadamente el doble» para la estimación global de aceleración y «1.9×» para el crecimiento de la tendencia AECI. Si se leen como el mismo estimando parecen discrepantes; F2 las define como medidas relacionadas pero no idénticas.",
+      "claim_ids": [
+        "D2-C1",
+        "D2-C2"
+      ],
+      "source_ids": [
+        "F2"
+      ],
+      "relation_ids": [
+        "R-D2-C1-F2",
+        "R-D2-C2-F2"
+      ],
+      "status": "RESOLVED",
+      "resolution_note": "No son cifras contradictorias: D2-C1 es la estimación subjetiva global de progreso en tareas bien especificadas, con incertidumbre alta; D2-C2 es el estimador específico de tendencia AECI con IC 95% de 1.5×–2.8×. Se preservan ambos valores y sus distintos estimandos, sin reducirlos a una cifra única. Esta fecha registra la formalización de la resolución en el contrato v0.1.2; el expediente v0.4 no individualiza la fecha histórica de tratamiento.",
+      "resolved_at": "2026-12-12"
+    },
+    {
+      "discrepancy_id": "D3",
+      "discrepancy_type": "TEMPORAL_MISMATCH",
+      "description": "La declaración de Amodei se sitúa en la noche del domingo 6 de diciembre en California, mientras algunos reportes se publicaron o actualizaron el 7 de diciembre. La fecha del evento se confundió con la fecha editorial de las noticias.",
+      "claim_ids": [
+        "A37",
+        "D3-C1"
+      ],
+      "source_ids": [
+        "F9-REUTERS",
+        "F9-AA",
+        "F9-EDGE"
+      ],
+      "relation_ids": [
+        "R-A37-REUTERS",
+        "R-A37-AA",
+        "R-A37-EDGE",
+        "R-D3-C1-REUTERS",
+        "R-D3-C1-AA",
+        "R-D3-C1-EDGE"
+      ],
+      "status": "RESOLVED",
+      "resolution_note": "Se separan fecha del evento y fecha de publicación: el post se describe como ocurrido el domingo por la noche en California; los reportes llevan fechas editoriales 6 o 7 de diciembre y Reuters muestra además actualización al día siguiente. No se recuperó el post original de X ni se atribuye una zona horaria a la marca de Investing.com que no la muestra. Esta fecha registra la formalización de la resolución en el contrato v0.1.2; el expediente v0.4 no individualiza la fecha histórica de tratamiento.",
+      "resolved_at": "2026-12-12"
+    },
+    {
+      "discrepancy_id": "D4",
+      "discrepancy_type": "TEMPORAL_MISMATCH",
+      "description": "Una nota secundaria describe a METR como único participante actual del tercer nivel, mientras Anthropic expresa la aspiración de incorporar varios evaluadores a ese nivel con el tiempo. Sin delimitar el momento temporal, ambas frases pueden parecer incompatibles.",
+      "claim_ids": [
+        "A2",
+        "D4-C1",
+        "D4-C2"
+      ],
+      "source_ids": [
+        "F1",
+        "F5"
+      ],
+      "relation_ids": [
+        "R-A2-F1",
+        "R-D4-C1-F5",
+        "R-D4-C2-F1"
+      ],
+      "status": "RESOLVED",
+      "resolution_note": "No existe contradicción: F5 describe el estado que considera actual al 17 oct 2026; F1 formula una aspiración futura («over time»). F1 no acredita que ya existieran varios participantes y F5 no afirma exclusividad permanente. Se conserva la distinción entre estado temporal y objetivo futuro. Esta fecha registra la formalización de la resolución en el contrato v0.1.2; el expediente v0.4 no individualiza la fecha histórica de tratamiento.",
+      "resolved_at": "2026-12-12"
+    },
+    {
+      "discrepancy_id": "D7",
+      "discrepancy_type": "SCOPE_MISMATCH",
+      "description": "Las expresiones «Anthropic financió a METR» o «Anthropic no financió a METR» son demasiado amplias si no se define financiación. F2 describe el flujo económico de un encargo concreto; F4 formula una política general sobre pagos y donaciones, mientras admite acceso y tokens gratuitos.",
+      "claim_ids": [
+        "A14",
+        "A28"
+      ],
+      "source_ids": [
+        "F2",
+        "F4"
+      ],
+      "relation_ids": [
+        "R-A14-F2",
+        "R-A28-F4"
+      ],
+      "status": "RESOLVED",
+      "resolution_note": "La formulación se limita a lo que las fuentes permiten: en F2 no hubo honorarios en ninguna dirección, Anthropic proporcionó tokens/créditos gratuitos y cada parte cubrió sus costes; F4 declara que METR no acepta pagos ni donaciones de empresas de IA de frontera, pero sí acceso y tokens gratuitos. No se convierte esto en una afirmación más amplia sobre toda relación económica o dependencia sin precisar el alcance. Esta fecha registra la formalización de la resolución en el contrato v0.1.2; el expediente v0.4 no individualiza la fecha histórica de tratamiento.",
+      "resolved_at": "2026-12-12"
     }
   ],
   "doc_limitations": [],
