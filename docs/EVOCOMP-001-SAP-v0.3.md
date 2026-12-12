@@ -140,7 +140,7 @@ Se variarán parámetros uno a la vez y combinaciones justificadas, con rangos r
 | D3: modelo base | ESPECIFICADO conforme a RC2 |
 | D4: transición condicional | ESPECIFICADA analíticamente |
 | D7: casos analíticos ilustrativos | DOCUMENTADOS y cubiertos por tests numéricos |
-| D7: referencia estocástica final | PENDIENTE de implementación y validación |
+| D7-DIST-001: propagador truncado | PROTOTIPO IMPLEMENTADO; 5 tests PASS; coste objetivo y convergencia global pendientes |\n| D7: referencia estocástica final | PENDIENTE de validación; el prototipo no se acepta aún como referencia final |
 | D1: margen de fidelidad | PENDING_JUSTIFICATION |
 | D2: margen de equivalencia | PENDING_JUSTIFICATION |
 | Tamaño confirmatorio / potencia / α | PENDIENTE |
