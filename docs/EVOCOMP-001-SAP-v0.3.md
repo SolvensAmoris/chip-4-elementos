@@ -115,7 +115,7 @@ Un control negativo fallido invalida la interpretación de las métricas que pro
 
 ## 8. Fase 1 ejecutable y alcance del workflow
 
-Se añadieron casos analíticos ilustrativos para transición haploide con mutación simétrica, haploide con mutación direccional y diploide con selección aditiva por genotipo: [D7 Transition Cases v0.1](EVOCOMP-001-D7-TRANSITION-CASES-v0.1.md). Los dos últimos son extensiones y no modifican el modelo haploide RC2. Estos ejemplos verifican cálculos puntuales; no constituyen la matriz de transición enumerada ni la referencia estocástica final de D7.
+Se añadieron casos analíticos ilustrativos para transición haploide con mutación simétrica, haploide con mutación direccional y diploide con selección aditiva por genotipo: [D7 Transition Cases v0.1](EVOCOMP-001-D7-TRANSITION-CASES-v0.1.md). Los dos últimos son extensiones y no modifican el modelo haploide RC2. Estos ejemplos verifican cálculos puntuales; no constituyen la matriz de transición enumerada ni la referencia estocástica final de D7. Se abrió el prototipo [D7-DIST-001](EVOCOMP-001-D7-DIST-001-v0.1.md): propagación adaptativa sin matriz densa, con colas omitidas contabilizadas y sin renormalización. Su CI inicial pasó; esto valida los controles pequeños implementados, no la viabilidad para N=10,000 y G=10,000 ni una distribución final aceptada.
 
 El primer workflow automatizado comprobará:
 - fórmulas de selección y mutación;
@@ -140,7 +140,8 @@ Se variarán parámetros uno a la vez y combinaciones justificadas, con rangos r
 | D3: modelo base | ESPECIFICADO conforme a RC2 |
 | D4: transición condicional | ESPECIFICADA analíticamente |
 | D7: casos analíticos ilustrativos | DOCUMENTADOS y cubiertos por tests numéricos |
-| D7: referencia estocástica final | PENDIENTE de implementación y validación |
+| D7-DIST-001: propagador truncado | PROTOTIPO IMPLEMENTADO; 5 tests PASS; coste objetivo y convergencia global pendientes |
+| D7: referencia estocástica final | PENDIENTE de validación; el prototipo no se acepta aún como referencia final |
 | D1: margen de fidelidad | PENDING_JUSTIFICATION |
 | D2: margen de equivalencia | PENDING_JUSTIFICATION |
 | Tamaño confirmatorio / potencia / α | PENDIENTE |
