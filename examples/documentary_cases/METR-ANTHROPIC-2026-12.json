@@ -590,7 +590,7 @@
     },
     {
       "discrepancy_id": "D2",
-      "discrepancy_type": "INCONSISTENCY",
+      "discrepancy_type": "SCOPE_MISMATCH",
       "description": "El expediente usa «aproximadamente el doble» para la estimación global de aceleración y «1.9×» para el crecimiento de la tendencia AECI. Si se leen como el mismo estimando parecen discrepantes; F2 las define como medidas relacionadas pero no idénticas.",
       "claim_ids": [
         "D2-C1",
@@ -634,7 +634,7 @@
     },
     {
       "discrepancy_id": "D4",
-      "discrepancy_type": "SCOPE_MISMATCH",
+      "discrepancy_type": "TEMPORAL_MISMATCH",
       "description": "Una nota secundaria describe a METR como único participante actual del tercer nivel, mientras Anthropic expresa la aspiración de incorporar varios evaluadores a ese nivel con el tiempo. Sin delimitar el momento temporal, ambas frases pueden parecer incompatibles.",
       "claim_ids": [
         "A2",
