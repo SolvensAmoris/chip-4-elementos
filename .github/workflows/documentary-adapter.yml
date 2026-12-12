@@ -36,6 +36,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: python scripts/import_documentary_case.py --input examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json --ledger /tmp/microsoft-epis.sqlite3 --report /tmp/microsoft-import-report.json
+      - name: Import METR-Anthropic fixture through CLI (SQLite durable ledger)
+        env:
+          PYTHONPATH: src
+        run: python scripts/import_documentary_case.py --input examples/documentary_cases/METR-ANTHROPIC-2026-12.json --ledger /tmp/metr-anthropic-epis.sqlite3 --report /tmp/metr-anthropic-import-report.json
       - name: Run existing EPIS and epistemic contract regression tests
         env:
           PYTHONPATH: src
