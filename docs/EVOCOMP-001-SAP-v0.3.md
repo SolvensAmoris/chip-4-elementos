@@ -115,7 +115,7 @@ Un control negativo fallido invalida la interpretación de las métricas que pro
 
 ## 8. Fase 1 ejecutable y alcance del workflow
 
-Se añadieron casos analíticos ilustrativos para transición haploide con mutación simétrica, haploide con mutación direccional y diploide con selección aditiva por genotipo: [D7 Transition Cases v0.1](EVOCOMP-001-D7-TRANSITION-CASES-v0.1.md). Los dos últimos son extensiones y no modifican el modelo haploide RC2. Estos ejemplos verifican cálculos puntuales; no constituyen la matriz de transición enumerada ni la referencia estocástica final de D7.
+Se añadieron casos analíticos ilustrativos para transición haploide con mutación simétrica, haploide con mutación direccional y diploide con selección aditiva por genotipo: [D7 Transition Cases v0.1](EVOCOMP-001-D7-TRANSITION-CASES-v0.1.md). Los dos últimos son extensiones y no modifican el modelo haploide RC2. Estos ejemplos verifican cálculos puntuales; no constituyen la matriz de transición enumerada ni la referencia estocástica final de D7. Se abrió el prototipo [D7-DIST-001](EVOCOMP-001-D7-DIST-001-v0.1.md): propagación adaptativa sin matriz densa, con colas omitidas contabilizadas y sin renormalización. Su CI inicial pasó; esto valida los controles pequeños implementados, no la viabilidad para N=10,000 y G=10,000 ni una distribución final aceptada.
 
 El primer workflow automatizado comprobará:
 - fórmulas de selección y mutación;
