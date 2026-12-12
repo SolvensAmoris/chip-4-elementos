@@ -2,7 +2,7 @@
 
 **Namespace:** `starkcore-doc`  
 **Versión:** 0.1.2  
-**Estado:** DISEÑO CORREGIDO / PENDIENTE DE PRUEBA ADVERSARIAL  
+**Estado:** CONTRATO v0.1.2 / VALIDACIÓN ESTRUCTURAL DEL ADAPTADOR 38/38 PASS / IMPORTACIÓN DE CASO REAL PARCIAL  
 **Repositorio anfitrión:** `SolvensAmoris/chip-4-elementos`  
 **Base:** EPIS-001-SPEC v0.1.0, EventLedger y expediente `CASE_STUDY_METR_ANTHROPIC.md` v0.4  
 **Caso inicial:** METR-ANTHROPIC-2026-12  
