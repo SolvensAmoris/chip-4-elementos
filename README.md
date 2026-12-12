@@ -47,6 +47,12 @@ PYTHONPATH=src python scripts/import_documentary_case.py \
   --input examples/documentary_cases/MICROSOFT-AI-SAFETY-2026-12.json \
   --ledger artifacts/documentary/epis.sqlite3 \
   --report artifacts/documentary/import-report.json
+
+# Corte de importación METR-Anthropic v0.4 (D1, D5 y D6)
+PYTHONPATH=src python scripts/import_documentary_case.py \
+  --input examples/documentary_cases/METR-ANTHROPIC-2026-12.json \
+  --ledger artifacts/documentary/metr-anthropic-epis.sqlite3 \
+  --report artifacts/documentary/metr-anthropic-import-report.json
 ```
 
 La ruta SQLite es local al entorno donde se ejecuta el comando. No conecta por sí sola con el receptor externo de Criptocromo.
