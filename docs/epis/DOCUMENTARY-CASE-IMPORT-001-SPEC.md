@@ -95,7 +95,7 @@ Una afirmación atómica, delimitada y atribuida. El texto debe conservar el sen
 | previous_claim_id | string | no | Formulación previa, obligatorio si CORREGIDA. |
 | status_note | string | sí | Justificación breve del estado y alcance. |
 
-No existe un `source_id` obligatorio duplicado en DocClaim. La procedencia se representa mediante DocRelation, que admite varias fuentes y varios tipos de relación. Una afirmación sin fuente recuperable puede conservarse como INSCRITO o NO_VERIFICADO, pero no puede recibir CORROBORADO por ausencia de procedencia.
+No existe un `source_id` obligatorio duplicado en DocClaim. La procedencia se representa mediante DocRelation, que admite varias fuentes y varios tipos de relación. `relation_ids` debe enumerar exactamente las DocRelation cuyo `claim_id` corresponde a la afirmación; no se admiten referencias omitidas ni relaciones atribuidas a otra afirmación. Una afirmación sin fuente recuperable puede conservarse como INSCRITO o NO_VERIFICADO, pero no puede recibir CORROBORADO por ausencia de procedencia.
 
 ### 2.4 DocSource (SOURCE)
 
@@ -367,7 +367,7 @@ La respuesta debe ser proporcional: corregir el punto verificable, reconocer lo 
 
 ## 10. Criterio de cierre y control de cambios
 
-Estado actual: **DISEÑO v0.1.2 / IMPLEMENTACIÓN PARCIAL DEL ADAPTADOR; PRUEBAS DE DISCREPANCIAS PENDIENTES DE CI**.
+Estado actual: **CONTRATO v0.1.2 / VALIDACIÓN ESTRUCTURAL PARCIAL / 36 PRUEBAS DEL ADAPTADOR Y 31 REGRESIONES PASS EN CI**.
 
 | Elemento | Estado |
 |---|---|

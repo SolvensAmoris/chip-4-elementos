@@ -173,7 +173,7 @@ El tipo de búsqueda (literal, frase normalizada, paráfrasis, tabla, OCR, trans
 
 ### 4.6 doc_relations[] → DocRelation
 
-Cada relación debe resolver IDs existentes y usar los tipos del contrato destino. No se infiere INDEPENDENT_CORROBORATION por tener dos URLs. La independencia de origen requiere una justificación explícita.
+Cada relación debe resolver IDs existentes y usar los tipos del contrato destino. El índice `relation_ids` de cada claim debe coincidir exactamente con todas las relaciones cuyo `claim_id` apunta a ese claim. No se infiere INDEPENDENT_CORROBORATION por tener dos URLs. La independencia de origen requiere una justificación explícita.
 
 ### 4.7 doc_discrepancies[], doc_limitations[] y doc_changes[]
 
