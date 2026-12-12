@@ -106,7 +106,7 @@ Para un locus neutral con mutación simétrica, sea Hₜ la heterocigosidad espe
 
 Hₜ₊₁ = (1−1/N)[2a + (1−4a)Hₜ]
 
-Con H₀=0 para los loci neutrales inicialmente monomórficos. Esta recurrencia es una referencia analítica marginal para heterocigosidad neutral bajo el modelo descrito. No autoriza a tratar los 999 loci ligados como 999 réplicas poblacionales independientes.
+Con H₀=0 para los loci neutrales inicialmente monomórficos. Esta recurrencia es una referencia analítica marginal para heterocigosidad neutral únicamente cuando no actúa selección sobre ningún locus. En la condición base, los loci están completamente ligados al locus seleccionado porque la recombinación es cero; la selección puede cambiar la genealogía de los loci neutrales por arrastre genético (hitchhiking). Por tanto, esta recurrencia NO es criterio de aceptación para la diversidad neutral de la condición base. Allí se reportará diversidad descriptiva y se comparará, si se usa como criterio, con una referencia estocástica independiente que reproduzca el genoma ligado completo. En ningún caso los 999 loci se tratarán como 999 réplicas poblacionales independientes.
 
 ### 2.5 Qué significa “referencia”
 
@@ -181,8 +181,9 @@ Resultados primarios:
 - distribución de frecuencia del alelo seleccionado en generaciones predefinidas, incluida la generación final;
 - media y varianza entre réplicas;
 - proporción de pérdida y fijación del alelo, con definiciones operativas p=0 y p=1;
-- heterocigosidad neutral media por población, comparada con la recurrencia de la sección 2.4;
 - tasa de eventos mutacionales observada frente a la tasa especificada.
+
+La heterocigosidad de los loci neutrales en la condición base se reportará como resultado descriptivo. Debido al ligamiento completo y al arrastre genético, no se juzgará con la recurrencia neutral de la sección 2.4. Esa recurrencia se usará únicamente en el control sin selección; cualquier criterio de aceptación de diversidad en la condición base requerirá una referencia estocástica que incluya el genoma ligado completo.
 
 Se reportarán diferencias, tamaños de efecto e intervalos de confianza. Para el locus seleccionado se compararán las distribuciones con la referencia estocástica independiente; la trayectoria determinista se mostrará solo como referencia de campo medio.
 
