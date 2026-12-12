@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SIEA-001: revisión independiente de afirmaciones técnicas e institucionales. Matriz trazable de afirmaciones, fuentes, discrepancias y límites.">
+  <meta name="theme-color" content="#101827">
+  <title>SIEA-001 | Auditoría Independiente de Evidencia Documental — Solvens Amoris</title>
+  <style>
+    :root{color-scheme:light;--ink:#101827;--muted:#586579;--line:#dce3ec;--paper:#f5f7fa;--white:#fff;--accent:#b7791f;--green:#176b4a}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:5.5rem}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:inherit}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #d69e2e;outline-offset:3px}
+    .wrap{width:min(1080px,calc(100% - 40px));margin:auto}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+    .top{background:#101827;color:#dce3ec;font-size:12px}.top .wrap{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 0}
+    .tag{color:#f6c76b;font-weight:700;letter-spacing:.1em}.nav{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .nav .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+    .mark{width:36px;height:36px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
+    .brand small{display:block;color:var(--muted);font-size:11px}.links{display:flex;gap:22px;font-size:13px;color:var(--muted)}.links a{text-decoration:none}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ink);border-radius:9px;padding:10px 15px;background:var(--ink);color:#fff;text-decoration:none;font-size:13px;font-weight:650;cursor:pointer}
+    .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}.btn:hover{filter:brightness(1.12)}
+    main{padding:64px 0 76px}.hero{max-width:850px;margin-bottom:54px}.eyebrow{display:inline-block;border:1px solid var(--line);border-radius:7px;background:#fff;padding:5px 9px;color:#455267;font-size:11px}
+    h1{font-size:clamp(34px,5vw,55px);line-height:1.1;letter-spacing:-.04em;margin:22px 0 18px;max-width:850px}
+    h2{font-size:25px;line-height:1.2;letter-spacing:-.025em;margin:0 0 10px}h3{font-size:18px;line-height:1.3;margin:0}
+    p{margin:0 0 14px}.lead{font-size:18px;color:#4b586b;max-width:790px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}
+    section{margin-top:54px}.panel,.case,.scope-card{background:var(--white);border:1px solid var(--line);border-radius:15px}
+    .panel{padding:28px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;border-bottom:1px solid #edf0f4;padding-bottom:17px;margin-bottom:20px}
+    .sub{font-size:13px;color:var(--muted);max-width:720px}.grid{display:grid;gap:12px}.principles{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .principle{padding:14px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}.principle b{font:600 12px/1.4 ui-monospace,monospace;display:block;margin-bottom:7px}.principle p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
+    .taxonomy{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.pill{font:11px ui-monospace,monospace;border:1px solid var(--line);background:#f8fafc;padding:5px 8px;border-radius:6px}
+    .cases{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}.case{padding:23px;display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+    .case-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.case-label{font:11px ui-monospace,monospace;background:var(--ink);color:#fff;padding:5px 8px;border-radius:5px}.commit{font:11px ui-monospace,monospace;color:var(--muted)}
+    .case p{font-size:13px;color:var(--muted);margin:12px 0}.facts{background:#f7f9fb;border:1px solid #edf0f4;border-radius:9px;padding:11px 13px;font:11px/1.8 ui-monospace,monospace;color:#435066}
+    .case a{display:block;text-align:center;background:#edf1f5;padding:10px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:650}.case a:hover{background:#e2e8f0}
+    .scope{grid-template-columns:repeat(3,minmax(0,1fr))}.scope-card{padding:22px}.scope-card ul{padding-left:18px;margin:12px 0 0;color:var(--muted);font-size:13px}.scope-card li{margin:8px 0}.scope-card .kicker{font:11px ui-monospace,monospace;color:var(--green);margin-bottom:10px}.scope-card.excluded .kicker{color:#9b3c3c}
+    .price{background:var(--ink);color:#fff;border:0}.price .kicker{color:#f6c76b}.price .muted{color:#b9c3d1}.amount{font-size:34px;font-weight:750;letter-spacing:-.04em;margin:8px 0}.disclosure{font-size:12px;color:#d3dbe6;background:#1b293d;border:1px solid #34445b;border-radius:9px;padding:13px;margin:17px 0}
+    .price .btn{background:#fff;color:var(--ink);border-color:#fff;width:100%}.note{font-size:12px;color:var(--muted)}.price .note{color:#bdc7d5}
+    .request{margin-top:15px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}.request-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:650;margin-bottom:5px}input,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;font:13px system-ui;background:#fff;color:var(--ink)}textarea{resize:vertical}
+    .request .btn{margin-top:12px}.status{font-size:12px;color:var(--green);margin-top:10px;min-height:18px}
+    footer{border-top:1px solid var(--line);background:#fff;padding:25px 0;color:var(--muted);font-size:12px}footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:850px){.principles{grid-template-columns:repeat(2,minmax(0,1fr))}.scope{grid-template-columns:1fr}.links{display:none}}
+    @media(max-width:620px){.wrap{width:min(100% - 28px,1080px)}main{padding-top:43px}.cases{grid-template-columns:1fr}.panel{padding:19px}.section-head{display:block}.section-head .mono{display:block;margin-top:8px}.request-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.nav .wrap{height:60px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="top"><div class="wrap"><div><span class="tag mono">SIEA-001 v0.1</span> &nbsp; Propuesta piloto para validación comercial · No es un servicio certificado ni auditoría legal.</div><div class="mono">Cohorte inicial: hasta 2 organizaciones</div></div></div>
+  <header class="nav"><div class="wrap">
+    <a class="brand" href="#inicio"><span class="mark mono">SA</span><span><strong>Solvens Amoris</strong><small>Auditoría documental independiente</small></span></a>
+    <nav class="links" aria-label="Navegación principal"><a href="#metodo">Método</a><a href="#muestras">Expedientes</a><a href="#alcance">Alcance y límites</a></nav>
+    <a class="btn" href="#solicitar">Preparar solicitud</a>
+  </div></header>
+  <main class="wrap" id="inicio">
+    <section class="hero" style="margin-top:0">
+      <span class="eyebrow mono">Base técnica: chip-4-elementos · DOCUMENTARY-CASE-IMPORT-001</span>
+      <h1>Separamos lo que un documento afirma de lo que su evidencia realmente sostiene.</h1>
+      <p class="lead">Revisión independiente de afirmaciones técnicas o institucionales en informes, whitepapers, evaluaciones de IA y páginas de producto. Entregamos un mapa trazable de afirmaciones, fuentes, discrepancias y límites metodológicos.</p>
+      <div class="actions"><a class="btn" href="#muestras">Inspeccionar expedientes demostrativos</a><a class="btn secondary" href="#alcance">Ver alcance del piloto · $4,500 MXN</a></div>
+    </section>
+
+    <section id="metodo" class="panel">
+      <div class="section-head"><div><h2>Principios de separación documental</h2><p class="sub">Los vacíos de acceso se registran; nunca se rellenan por inferencia.</p></div><span class="mono note">5 controles operativos</span></div>
+      <div class="grid principles">
+        <div class="principle"><b>Afirmación ≠ Evidencia</b><p>Una conclusión declarada no demuestra por sí sola su soporte empírico.</p></div>
+        <div class="principle"><b>Integridad ≠ Verdad</b><p>Un registro intacto y con hash no valida la veracidad material de su contenido.</p></div>
+        <div class="principle"><b>Autenticidad ≠ Verdad</b><p>La autoría verificada de un reporte no elimina sesgos ni límites de muestra.</p></div>
+        <div class="principle"><b>VALID ≠ AUTHORIZED</b><p>La consistencia estructural se mantiene separada de las facultades de autorización.</p></div>
+        <div class="principle"><b>NOT_FOUND ≠ FALSE</b><p>La ausencia de evidencia pública o los datos redactados no demuestran falsedad.</p></div>
+      </div>
+      <div class="taxonomy" aria-label="Estados de clasificación documental"><span class="note">Estados usados en la oferta:</span><span class="pill">INSCRITO</span><span class="pill">CORROBORADO</span><span class="pill">LIMITADO</span><span class="pill">NO_ESTABLECIDO</span><span class="pill">NO_VERIFICADO</span><span class="pill">CORREGIDA</span></div>
+    </section>
+
+    <section id="muestras">
+      <div><h2>Expedientes demostrativos verificables</h2><p class="sub">Muestras metodológicas propias sobre documentos públicos. No constituyen certificaciones ni cuentan con respaldo o aval de METR o Anthropic.</p></div>
+      <div class="grid cases">
+        <article class="case">
+          <div>
+            <div class="case-top"><span class="case-label">MUESTRA 01</span><span class="commit">Commit: 1d4835a</span></div>
+            <h3 style="margin-top:17px">Revisión METR sobre riesgo de desalineación (Anthropic, octubre de 2026)</h3>
+            <p>Examina 10 afirmaciones y la relación entre la clasificación de riesgo bajo, la suficiencia de la justificación metodológica, la revisión de incidentes y la sensibilidad al encuadre de prompts.</p>
+            <div class="facts">Objeto: revisión pública del 20-oct-2026<br>Resultado: 10 afirmaciones · 4 hallazgos<br>Tipo: revisión documental humana</div>
+          </div>
+          <a href="https://github.com/SolvensAmoris/chip-4-elementos/blob/main/docs/commercial/SIEA-001-DEMO-CASE-METR-ANTHROPIC-2026-v0.1.md" target="_blank" rel="noopener noreferrer">Abrir expediente en GitHub ↗</a>
+        </article>
+        <article class="case">
+          <div>
+            <div class="case-top"><span class="case-label">MUESTRA 02 · CONTRASTE ADVERSARIAL</span><span class="commit">Commit: 6803218</span></div>
+            <h3 style="margin-top:17px">Evaluación de aceleración de I+D en IA (METR / Anthropic, noviembre de 2026)</h3>
+            <p>Contrasta 10 afirmaciones con referencias por página. Examina derechos de redacción, cancelación del componente de cómputo, uso de Claude en el análisis y sensibilidad de las estimaciones AECI.</p>
+            <div class="facts">Objeto: informe del 5-nov-2026 y registro de cambios del 6 y 25-nov<br>Resultado: 10 afirmaciones · 5 hallazgos<br>Tipo: revisión documental humana</div>
+          </div>
+          <a href="https://github.com/SolvensAmoris/chip-4-elementos/blob/main/docs/commercial/SIEA-001-DEMO-CASE-METR-ANTHROPIC-RD-ACCELERATION-v0.1.md" target="_blank" rel="noopener noreferrer">Abrir expediente en GitHub ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="alcance">
+      <div class="grid scope">
+        <article class="scope-card">
+          <div class="kicker">ALCANCE CERRADO DEL PILOTO</div><h3>Qué incluye la entrega</h3>
+          <ul><li>Una pieza documental pública, hasta 10 afirmaciones y 8 fuentes.</li><li>Delimitación del objeto, fecha de corte y matriz afirmación × fuente.</li><li>Registro de discrepancias, redacciones y límites probatorios.</li><li>Informe en PDF o Markdown en un máximo de 5 días hábiles desde la recepción completa.</li><li>Sesión de devolución de hasta 45 minutos y una ronda de correcciones por errores factuales del informe.</li></ul>
+        </article>
+        <article class="scope-card excluded">
+          <div class="kicker">EXCLUSIONES EXPLÍCITAS</div><h3>Qué no es este servicio</h3>
+          <ul><li>No es certificación oficial, sello de aprobación ni aval regulatorio.</li><li>No incluye dictamen legal, auditoría financiera ni peritaje judicial.</li><li>No realiza pentesting, auditoría de ciberseguridad ni acceso a modelos privados.</li><li>Durante el piloto solo se aceptan materiales públicos. No enviar secretos comerciales, datos personales sensibles ni credenciales.</li></ul>
+        </article>
+        <article class="scope-card price" id="solicitar">
+          <div><div class="kicker">TARIFA EXPERIMENTAL</div><div class="amount">$4,500 <span style="font-size:15px;font-weight:500;color:#bdc7d5">MXN</span></div><p class="muted" style="font-size:12px">Precio piloto para las primeras dos organizaciones. 50% al inicio y 50% contra entrega.</p>
+            <div class="disclosure"><strong>Transparencia operativa</strong><br>El adaptador documental cuenta con 28/28 pruebas integradas PASS y 31/31 pruebas de regresión PASS, según su informe de implementación. Esos resultados prueban controles del software, no la revisión automática de estas muestras. Los dos expedientes demostrativos fueron revisados manualmente; su importación por el adaptador y su persistencia SQLite no están demostradas.</div>
+          </div>
+          <div><a class="btn" href="#ficha">Preparar ficha de solicitud</a><p class="note" style="margin-top:10px">La ficha se genera localmente. No se envía automáticamente ni reserva un cupo.</p></div>
+        </article>
+      </div>
+      <div class="request" id="ficha">
+        <h3>Delimitación inicial de la solicitud</h3><p class="note" style="margin:5px 0 15px">Completa los datos básicos para generar un resumen que puedas copiar y enviar por el canal de contacto acordado.</p>
+        <div class="request-grid">
+          <div class="field"><label for="org">Organización / nombre de contacto</label><input id="org" type="text" placeholder="Organización o contacto"></div>
+          <div class="field"><label for="url">URL del documento público</label><input id="url" type="url" placeholder="https://..."></div>
+          <div class="field full"><label for="scope">Pregunta principal o sección crítica</label><textarea id="scope" rows="3" placeholder="¿Qué afirmaciones necesitas contrastar?"></textarea></div>
+        </div>
+        <button class="btn" id="copy" type="button">Generar y copiar ficha</button><div class="status" id="status" role="status" aria-live="polite"></div>
+        <p class="note" style="margin-top:8px">Al generar la ficha declaras que el material propuesto es público y no contiene secretos comerciales, datos personales sensibles ni credenciales. No incluyas información confidencial en este formulario.</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span><strong>Solvens Amoris</strong> · SIEA-001 v0.1 · Ensenada, B.C., México.</span><a href="https://github.com/SolvensAmoris/chip-4-elementos" target="_blank" rel="noopener noreferrer">Repositorio chip-4-elementos ↗</a></div></footer>
+  <script>
+    (() => {
+      const button = document.getElementById('copy');
+      const status = document.getElementById('status');
+      button.addEventListener('click', async () => {
+        const org = document.getElementById('org').value.trim() || '[No especificado]';
+        const url = document.getElementById('url').value.trim() || '[URL pendiente]';
+        const scope = document.getElementById('scope').value.trim() || '[Revisión general de hasta 10 afirmaciones]';
+        const brief = [
+          'SOLICITUD DE PILOTO — SIEA-001 · SOLVENS AMORIS',
+          'Organización / contacto: ' + org,
+          'Documento público: ' + url,
+          'Objetivo de revisión: ' + scope,
+          'Alcance propuesto: hasta 10 afirmaciones y 8 fuentes; entrega en 5 días hábiles desde la recepción completa; informe PDF o Markdown; devolución de hasta 45 minutos.',
+          'Tarifa piloto experimental: $4,500 MXN (50% inicio / 50% entrega).',
+          'Condición: material exclusivamente público; sin secretos comerciales, datos personales sensibles ni credenciales.',
+          'Nota: esta ficha no constituye aceptación del encargo ni reserva de cupo.'
+        ].join('\n');
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(brief);
+          } else {
+            const area = document.createElement('textarea');
+            area.value = brief; area.setAttribute('readonly','');
+            area.style.position = 'fixed'; area.style.opacity = '0';
+            document.body.appendChild(area); area.select();
+            const ok = document.execCommand('copy'); area.remove();
+            if (!ok) throw new Error('copy failed');
+          }
+          status.textContent = 'Ficha copiada. La página no la envió: debes compartirla por un canal de contacto acordado.';
+        } catch (e) {
+          status.textContent = 'No se pudo copiar automáticamente. Puedes seleccionar y copiar los datos manualmente.';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
