@@ -48,7 +48,7 @@ PYTHONPATH=src python scripts/import_documentary_case.py \
   --ledger artifacts/documentary/epis.sqlite3 \
   --report artifacts/documentary/import-report.json
 
-# Corte de importación METR-Anthropic v0.4 (D1, D5 y D6)
+# Corte de importación METR-Anthropic v0.4-import.2 (D1–D7)
 PYTHONPATH=src python scripts/import_documentary_case.py \
   --input examples/documentary_cases/METR-ANTHROPIC-2026-12.json \
   --ledger artifacts/documentary/metr-anthropic-epis.sqlite3 \
