@@ -498,5 +498,52 @@ class DocumentaryAdapterAdversarialTests(unittest.TestCase):
         self.assertEqual(r.execution_status,"INVALID")
         self.assertIn("DISCREPANCY_STATUS_INVALID",r.errors[0])
 
+
+    # ADP-T37: import the authentic METR-Anthropic v0.4 case without rewriting its conclusions.
+    def test_37_metr_anthropic_case_imports_with_historical_discrepancies(self):
+        import json
+        path = Path("examples/documentary_cases/METR-ANTHROPIC-2026-12.json")
+        package = json.loads(path.read_text(encoding="utf-8"))
+        from chip4_elements.persistent_ledger import SQLiteDocumentaryEventLedger
+        with tempfile.TemporaryDirectory() as directory:
+            ledger_path = Path(directory) / "metr.sqlite3"
+            ledger = SQLiteDocumentaryEventLedger(ledger_path)
+            report = import_documentary_case(package, ledger)
+            self.assertEqual(report.execution_status, "VALID", report.errors)
+            self.assertEqual(report.objects["sources"], 3)
+            self.assertEqual(report.objects["claims"], 8)
+            self.assertEqual(report.objects["relations"], 8)
+            self.assertEqual(report.objects["discrepancies"], 3)
+            self.assertEqual(report.objects["changes"], 1)
+            self.assertEqual(len(ledger.events), 1)
+            self.assertEqual(ledger.events[0]["kind"], "DOCUMENTARY_CASE_IMPORTED")
+            reopened = SQLiteDocumentaryEventLedger(ledger_path)
+            self.assertTrue(reopened.verify(reopened.events))
+            self.assertEqual(reopened.events[0]["event_hash"], ledger.events[0]["event_hash"])
+            self.assertEqual(reopened.events[0]["payload"]["case_id"], "METR-ANTHROPIC-2026-12")
+            self.assertNotIn("CLAIM_VALIDATED", [e["kind"] for e in reopened.events])
+            self.assertNotIn("AUTHORIZATION_GRANTED", [e["kind"] for e in reopened.events])
+        self.assertEqual(
+            {d["discrepancy_id"]: d["status"] for d in package["doc_discrepancies"]},
+            {"D1": "PRESERVED_TENSION", "D5": "RESOLVED", "D6": "RESOLVED"},
+        )
+        corrected = next(c for c in package["doc_claims"] if c["claim_id"] == "A41")
+        self.assertEqual(corrected["doc_status"], "CORREGIDA")
+        self.assertEqual(corrected["previous_text"],
+                         "La evaluación F2 era la misma evaluación que el programa integrado anunciado en F1.")
+        self.assertEqual(package["doc_changes"][0]["target_id"], "A41")
+
+    # ADP-T38: a real-case discrepancy cannot cite a relation outside its declared source scope.
+    def test_38_metr_anthropic_case_rejects_out_of_scope_discrepancy_relation(self):
+        import json
+        path = Path("examples/documentary_cases/METR-ANTHROPIC-2026-12.json")
+        package = json.loads(path.read_text(encoding="utf-8"))
+        package["doc_discrepancies"][1]["source_ids"] = ["F2"]
+        ledger = DocumentaryEventLedger()
+        report = import_documentary_case(package, ledger)
+        self.assertEqual(report.execution_status, "INVALID")
+        self.assertIn("DISCREPANCY_RELATION_SCOPE_MISMATCH", report.errors[0])
+        self.assertEqual(tuple(ledger.events), ())
+
 if __name__ == "__main__":
     unittest.main()

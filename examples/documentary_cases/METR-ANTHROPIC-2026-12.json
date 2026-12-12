@@ -1,0 +1,322 @@
+{
+  "adapter_schema": "DOCUMENTARY-CASE-IMPORT-ADAPTER-001",
+  "adapter_version": "0.1.1",
+  "target_contract": "DOCUMENTARY-CASE-IMPORT-001",
+  "target_contract_version": "0.1.2",
+  "doc_case": {
+    "case_id": "METR-ANTHROPIC-2026-12",
+    "case_type": "DOCUMENTARY_CASE",
+    "title": "METR ↔ Anthropic: tres encargos, límites de acceso y publicación",
+    "version": "v0.4-import.1",
+    "status": "AUDITED_DRAFT",
+    "scope_in": [
+      "Registrar la distinción entre F1 (programa integrado anunciado por Anthropic), F2 (evaluación de aceleración de I+D de METR) y F6 (compromiso público de Amodei).",
+      "Importar las discrepancias D1, D5 y D6 documentadas en la sección 9 del expediente v0.4.",
+      "Conservar atribuciones, relaciones y tratamientos históricos sin convertirlos en conclusiones sobre intención o incumplimiento."
+    ],
+    "scope_out": [
+      "Determinar la seguridad material de los modelos de Anthropic.",
+      "Inferir mala fe, parcialidad o incumplimiento contractual.",
+      "Generalizar las condiciones de F2 al programa F1 o a otras colaboraciones.",
+      "Reproducir evidencia interna redactada que no está disponible públicamente."
+    ],
+    "source_refs": [
+      "F1",
+      "F2",
+      "F6"
+    ],
+    "created_at": "2026-12-07",
+    "cutoff_at": "2026-12-07",
+    "epis_version": "0.1.0"
+  },
+  "doc_sources": [
+    {
+      "source_id": "F1",
+      "source_type": "PRIMARY_OFFICIAL",
+      "locator": "https://www.anthropic.com/news/an-update-on-independent-evaluators",
+      "issuer": "Anthropic",
+      "published_at": "2026-10-15",
+      "access_status": "READ_COMPLETE",
+      "notes": "Fuente primaria de la descripción pública del programa de evaluadores integrados. Acredita lo anunciado por Anthropic, no el desempeño posterior del programa."
+    },
+    {
+      "source_id": "F2",
+      "source_type": "PRIMARY_OBSERVER",
+      "locator": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/",
+      "issuer": "METR (Model Evaluation and Threat Research)",
+      "published_at": "2026-11-05",
+      "access_status": "READ_COMPLETE",
+      "notes": "Fuente primaria del evaluador para los términos, alcance, acceso, redacciones y hallazgos de la evaluación de aceleración de I+D. No es una segunda corroboración independiente de sí misma."
+    },
+    {
+      "source_id": "F6",
+      "source_type": "PRIMARY_ORIGINATOR",
+      "locator": "https://darioamodei.com/post/we-must-pace-the-frontier",
+      "issuer": "Dario Amodei",
+      "published_at": "2026-09",
+      "access_status": "READ_COMPLETE",
+      "notes": "Fuente primaria de los compromisos públicos atribuidos al CEO. La fecha visible del sitio se conserva con precisión mensual; no se inventa día."
+    }
+  ],
+  "publications": [],
+  "doc_claims": [
+    {
+      "claim_id": "A3",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "Anthropic declara que no puede vetar la publicación de METR en el programa integrado, pero puede exigir redacciones de categorías predefinidas.",
+      "claim_kind": "FACTUAL",
+      "attribution": "Anthropic",
+      "doc_status": "INSCRITO",
+      "relation_ids": [
+        "R-A3-F1"
+      ],
+      "limitation_ids": [],
+      "status_note": "Declaración de diseño del programa F1; no demuestra desempeño práctico ni libertad de publicación irrestricta."
+    },
+    {
+      "claim_id": "A5",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "La evaluación de aceleración de I+D F2 no era el proyecto de acceso pleno de empleado descrito en F1.",
+      "claim_kind": "FACTUAL",
+      "attribution": "METR",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A5-F2"
+      ],
+      "limitation_ids": [],
+      "status_note": "METR lo declara expresamente en la sección de alcance y acceso de F2."
+    },
+    {
+      "claim_id": "A7",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "F2 fue una evaluación de alto acceso, pero no implicó acceso pleno de empleado ni acceso a muestras de modelos no públicos.",
+      "claim_kind": "FACTUAL",
+      "attribution": "METR",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A7-F2"
+      ],
+      "limitation_ids": [],
+      "status_note": "Se conserva la distinción entre alto acceso mediado y acceso de nivel empleado."
+    },
+    {
+      "claim_id": "A9",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "En F2, Anthropic tenía derechos unilaterales de redacción sobre toda la información no pública del informe.",
+      "claim_kind": "FACTUAL",
+      "attribution": "METR",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A9-F2"
+      ],
+      "limitation_ids": [],
+      "status_note": "Término específico del encargo F2, según el resumen contractual publicado por METR."
+    },
+    {
+      "claim_id": "A10",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "Anthropic redactó la mayoría de la evidencia que METR consideraba más informativa para sus conclusiones en F2.",
+      "claim_kind": "FACTUAL",
+      "attribution": "METR",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A10-F2"
+      ],
+      "limitation_ids": [],
+      "status_note": "Declaración explícita de METR. No permite inferir que cada redacción fuera injustificada."
+    },
+    {
+      "claim_id": "A16",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "En F2, los hallazgos públicos propuestos se sometían a revisión y las solicitudes de redacción de Anthropic prevalecían en el proceso descrito.",
+      "claim_kind": "FACTUAL",
+      "attribution": "METR",
+      "doc_status": "CORROBORADO",
+      "relation_ids": [
+        "R-A16-F2"
+      ],
+      "limitation_ids": [],
+      "status_note": "Condiciones de publicación del encargo F2; no se atribuyen automáticamente al programa F1."
+    },
+    {
+      "claim_id": "A30",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "Amodei afirma en F6 que los evaluadores deberían poder publicar hallazgos clave sin control editorial de Anthropic y que la empresa no debería redactar hallazgos solo por ser desfavorables.",
+      "claim_kind": "FACTUAL",
+      "attribution": "Dario Amodei",
+      "doc_status": "INSCRITO",
+      "relation_ids": [
+        "R-A30-F6"
+      ],
+      "limitation_ids": [],
+      "status_note": "Compromiso público del CEO; no prueba por sí mismo los términos contractuales de cada encargo."
+    },
+    {
+      "claim_id": "A41",
+      "case_id": "METR-ANTHROPIC-2026-12",
+      "text": "F2 es un encargo distinto del programa integrado de F1; no debe describirse como la misma evaluación ni recibir retroactivamente sus condiciones de acceso.",
+      "claim_kind": "FACTUAL",
+      "attribution": "Expediente v0.4, corrección del analista basada en F2",
+      "doc_status": "CORREGIDA",
+      "relation_ids": [
+        "R-A41-F2"
+      ],
+      "limitation_ids": [],
+      "previous_claim_id": "A41-PREV",
+      "previous_text": "La evaluación F2 era la misma evaluación que el programa integrado anunciado en F1.",
+      "status_note": "Se conserva la formulación retirada como historial. METR declara expresamente que F2 no era el proyecto descrito en la actualización de Anthropic del 15 de octubre."
+    }
+  ],
+  "source_claim_checks": [],
+  "doc_relations": [
+    {
+      "relation_id": "R-A3-F1",
+      "claim_id": "A3",
+      "source_id": "F1",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "F1 contiene la descripción pública de Anthropic sobre el arreglo de tercer nivel y sus categorías predefinidas de redacción."
+    },
+    {
+      "relation_id": "R-A5-F2",
+      "claim_id": "A5",
+      "source_id": "F2",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "METR afirma expresamente que F2 no era el proyecto descrito en la actualización de Anthropic del 15 de octubre."
+    },
+    {
+      "relation_id": "R-A7-F2",
+      "claim_id": "A7",
+      "source_id": "F2",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "METR describe el acceso de F2 como alto, pero no pleno de empleado, y señala que no recibió muestras de modelos no públicos."
+    },
+    {
+      "relation_id": "R-A9-F2",
+      "claim_id": "A9",
+      "source_id": "F2",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "METR describe los derechos unilaterales de redacción de información no pública para F2."
+    },
+    {
+      "relation_id": "R-A10-F2",
+      "claim_id": "A10",
+      "source_id": "F2",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "METR declara que Anthropic redactó la mayoría de la evidencia que consideraba más informativa."
+    },
+    {
+      "relation_id": "R-A16-F2",
+      "claim_id": "A16",
+      "source_id": "F2",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "METR describe el proceso de revisión y la prevalencia de solicitudes de redacción en F2."
+    },
+    {
+      "relation_id": "R-A30-F6",
+      "claim_id": "A30",
+      "source_id": "F6",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "F6 contiene el compromiso público atribuido a Amodei sobre publicación de hallazgos y redacciones."
+    },
+    {
+      "relation_id": "R-A41-F2",
+      "claim_id": "A41",
+      "source_id": "F2",
+      "relation_type": "DIRECT_ATTRIBUTION",
+      "strength": "STRONG",
+      "rationale": "La corrección se apoya en la declaración explícita de METR que distingue F2 del proyecto descrito en F1."
+    }
+  ],
+  "doc_discrepancies": [
+    {
+      "discrepancy_id": "D1",
+      "discrepancy_type": "SCOPE_MISMATCH",
+      "description": "F6 formula un compromiso público sobre publicación de hallazgos desfavorables; F1 describe las reglas anunciadas para el programa integrado; F2 documenta derechos de redacción propios de otro encargo. La tensión existe entre el compromiso público y los distintos marcos de publicación, pero no constituye por sí sola una contradicción ni prueba incumplimiento.",
+      "claim_ids": [
+        "A3",
+        "A9",
+        "A16",
+        "A30"
+      ],
+      "source_ids": [
+        "F1",
+        "F2",
+        "F6"
+      ],
+      "relation_ids": [
+        "R-A3-F1",
+        "R-A9-F2",
+        "R-A16-F2",
+        "R-A30-F6"
+      ],
+      "status": "PRESERVED_TENSION",
+      "resolution_note": "Se conserva la tensión con alcance separado: F2 no es el programa F1; F6 es un compromiso público y no sustituye los términos de cada contrato. No se infiere incumplimiento, mala fe ni equivalencia contractual. La fecha se conserva con precisión de día conforme a la versión/corte del expediente v0.4; la hora exacta de la decisión no está documentada.",
+      "resolved_at": "2026-12-07"
+    },
+    {
+      "discrepancy_id": "D5",
+      "discrepancy_type": "SCOPE_MISMATCH",
+      "description": "La expresión «alto acceso» de F2 puede confundirse con el «acceso de nivel empleado» descrito para F1. METR niega expresamente que F2 fuera el proyecto de F1 y delimita su acceso como no pleno de empleado.",
+      "claim_ids": [
+        "A3",
+        "A5",
+        "A7"
+      ],
+      "source_ids": [
+        "F1",
+        "F2"
+      ],
+      "relation_ids": [
+        "R-A3-F1",
+        "R-A5-F2",
+        "R-A7-F2"
+      ],
+      "status": "RESOLVED",
+      "resolution_note": "La discrepancia se resuelve separando los encargos: «alto acceso» describe F2 y no equivale a «acceso de nivel empleado» del programa F1. La resolución no generaliza estas condiciones a otras colaboraciones. La fecha se conserva con precisión de día conforme a la versión/corte del expediente v0.4; la hora exacta de la decisión no está documentada.",
+      "resolved_at": "2026-12-07"
+    },
+    {
+      "discrepancy_id": "D6",
+      "discrepancy_type": "SCOPE_MISMATCH",
+      "description": "Se atribuyen a F2 los derechos de publicación anunciados por Anthropic para F1, aunque F2 declara términos propios de revisión y redacción.",
+      "claim_ids": [
+        "A3",
+        "A5",
+        "A9",
+        "A16"
+      ],
+      "source_ids": [
+        "F1",
+        "F2"
+      ],
+      "relation_ids": [
+        "R-A3-F1",
+        "R-A5-F2",
+        "R-A9-F2",
+        "R-A16-F2"
+      ],
+      "status": "RESOLVED",
+      "resolution_note": "F2 declara expresamente que no era el proyecto descrito en F1 y publica sus propios términos contractuales. Se impide trasladar retroactivamente las reglas de publicación de F1 a F2. La fecha se conserva con precisión de día conforme a la versión/corte del expediente v0.4; la hora exacta de la decisión no está documentada.",
+      "resolved_at": "2026-12-07"
+    }
+  ],
+  "doc_limitations": [],
+  "doc_changes": [
+    {
+      "change_id": "CH-A41",
+      "target_id": "A41",
+      "change_type": "TEXT_CORRECTION",
+      "previous_value": "La evaluación F2 era la misma evaluación que el programa integrado anunciado en F1.",
+      "new_value": "F2 es un encargo distinto del programa integrado de F1; no debe describirse como la misma evaluación ni recibir retroactivamente sus condiciones de acceso.",
+      "reason": "METR afirma expresamente en la sección de alcance y acceso que F2 no era el proyecto descrito en la actualización del 15 de octubre. Se conserva la formulación previa como historial; el día corresponde al corte de la versión v0.4 y no se conoce la hora exacta del cambio.",
+      "changed_at": "2026-12-07"
+    }
+  ]
+}
