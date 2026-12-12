@@ -14,6 +14,9 @@ on:
     paths:
       - "src/chip4_elements/documentary_adapter.py"
       - "tests/test_documentary_adapter.py"
+      - "tests/test_metr_source_claim_matrix.py"
+      - "examples/documentary_cases/**"
+      - "docs/epis/METR-ANTHROPIC-SOURCE-CLAIM-MATRIX-v0.3.md"
       - ".github/workflows/documentary-adapter.yml"
   workflow_dispatch:
 
