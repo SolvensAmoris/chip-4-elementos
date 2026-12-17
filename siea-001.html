@@ -245,12 +245,31 @@
           'Nota: esta ficha no constituye aceptación del encargo ni reserva de cupo.'
         ].join('\n');
       };
+      const validate = () => {
+        const orgEl = document.getElementById('org');
+        const urlEl = document.getElementById('url');
+        if (!orgEl.value.trim()) {
+          status.textContent = 'Falta la organización o contacto. Completa ese campo antes de enviar.';
+          orgEl.focus();
+          return false;
+        }
+        let parsed;
+        try { parsed = new URL(urlEl.value.trim()); } catch (e) { parsed = null; }
+        if (!parsed || (parsed.protocol !== 'http:' && parsed.protocol !== 'https:')) {
+          status.textContent = 'Falta la URL pública del documento, o no tiene formato válido (debe empezar con https://).';
+          urlEl.focus();
+          return false;
+        }
+        return true;
+      };
       document.getElementById('send-wa').addEventListener('click', () => {
+        if (!validate()) return;
         const link = 'https://wa.me/526221128639?text=' + encodeURIComponent(buildBrief());
         window.open(link, '_blank', 'noopener');
         status.textContent = 'Se abrió WhatsApp con la ficha precargada. Tú decides si la envías.';
       });
       document.getElementById('send-mail').addEventListener('click', () => {
+        if (!validate()) return;
         const subject = encodeURIComponent('Solicitud de piloto SIEA-001 — Solvens Amoris');
         const body = encodeURIComponent(buildBrief());
         window.location.href = 'mailto:luis.albm77@gmail.com?subject=' + subject + '&body=' + body;
