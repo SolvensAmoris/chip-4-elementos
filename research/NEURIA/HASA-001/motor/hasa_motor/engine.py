@@ -132,7 +132,10 @@ def run(config: EngineConfig = EngineConfig()) -> dict:
                     q = q_factory(sc, config.risk)
                     _, action = p_agent.decide(sc, q, crn, nxt())
                     parent_records.append((p_agent.agent_id, sc.scenario_id, action))
-                    p_agent = p_agent.experience(_corruption(sc, action, config.risk))
+                    p_agent = p_agent.experience(
+                        _corruption(sc, action, config.risk), scenario_id=sc.scenario_id,
+                        conditions=tuple(sc.tags), available_actions=tuple(sc.options),
+                        selected_action=action)
                 ledger.append("parent_activity",
                                {"community": community_id, "agent": p.agent_id,
                                 "records": [list(r) for r in parent_records
@@ -185,7 +188,10 @@ def run(config: EngineConfig = EngineConfig()) -> dict:
                                   {"community": community_id, "agent": c.agent_id,
                                    "scenario": sc.scenario_id, "action": action},
                                   c.agent_id, nxt())
-                    c = c.experience(_corruption(sc, action, config.risk))
+                    c = c.experience(
+                        _corruption(sc, action, config.risk), scenario_id=sc.scenario_id,
+                        conditions=tuple(sc.tags), available_actions=tuple(sc.options),
+                        selected_action=action)
                 children[i] = c
 
             # --- 5/6. operadores (tratado) y control de ablación M3 ---
