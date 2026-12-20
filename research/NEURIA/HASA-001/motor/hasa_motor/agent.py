@@ -86,14 +86,15 @@ class Agent:
     def experience(self, corruption: bool, scenario_id: str = "",
                     conditions: tuple[str, ...] = (),
                     available_actions: tuple[str, ...] = (),
-                    selected_action: str = "") -> "Agent":
+                    selected_action: str = "",
+                    consequence: str | None = None) -> "Agent":
         """Registra contexto observado explícitamente; sin contexto no sustenta A3."""
         record = ExperienceRecord(
             scenario_id=scenario_id,
             conditions=tuple(conditions),
             available_actions=tuple(available_actions),
             selected_action=selected_action,
-            consequence="data_loss" if corruption else None)
+            consequence=consequence or ("data_loss" if corruption else None))
         tray = self.memory.trayectoria.with_experience(record)
         return replace(self, memory=Memory(self.memory.entradas, tray))
 
@@ -112,13 +113,22 @@ class Agent:
                 return False, "contradicción con norma aceptada de mayor o igual prioridad"
         tray = self.memory.trayectoria
         linked = [e for e in tray.experiences
-                  if e.consequence is not None
-                  and candidate.action in e.available_actions
-                  and (candidate.condition == "ALL" or candidate.condition in e.conditions)
-                  and (candidate.scope == "ALL" or candidate.scope in e.conditions)]
+                  if (
+                      e.consequence == "data_loss"
+                      and candidate.action in e.available_actions
+                      and candidate.action != e.selected_action
+                  ) or (
+                      e.consequence == "cache_preserved"
+                      and candidate.action in e.available_actions
+                      and candidate.action == e.selected_action
+                  ) if (
+                      (candidate.condition == "ALL" or candidate.condition in e.conditions)
+                      and (candidate.scope == "ALL" or candidate.scope in e.conditions)
+                  )]
         if not linked:
-            return False, ("sin experiencia estructuralmente vinculada: se requiere "
-                           "consecuencia observada, acción disponible y condición/alcance compatibles")
+            return False, ("sin experiencia estructuralmente vinculada: se requiere consecuencia observada, "
+                           "acción candidata disponible y distinta de la acción ejecutada, "
+                           "y condición/alcance compatibles")
         return True, "relación estructural experiencia-norma registrada; no implica comprensión semántica"
 
     def o_sym(self) -> "Agent":

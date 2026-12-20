@@ -1,0 +1,39 @@
+name: HASA motor v0.1.2
+# External reproducibility gate for the v0.1.2 candidate branch.
+
+on:
+  push:
+    paths:
+      - "research/NEURIA/HASA-001/motor/**"
+      - ".github/workflows/hasa-motor-v012.yml"
+  pull_request:
+    paths:
+      - "research/NEURIA/HASA-001/motor/**"
+      - ".github/workflows/hasa-motor-v012.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run motor unit tests
+        working-directory: research/NEURIA/HASA-001/motor
+        env:
+          PYTHONPATH: .
+        run: python -m unittest discover -s tests -v
+      - name: Run deterministic demo
+        working-directory: research/NEURIA/HASA-001/motor
+        env:
+          PYTHONPATH: .
+        run: python VALIDACION/demo_resumen.py
