@@ -55,12 +55,19 @@ def withdrawal_pair_decision(agent, scenario, q_factory, crn, step: int,
     q_sham = q_factory(scenario, risk_parameter)
     # pre-invariancia: el estado de entrada es uno solo; los q_values difieren
     # por diseño y es la única diferencia autorizada.
-    _, action_w = agent.decide(scenario, q_w, crn, step)
-    _, action_sham = agent.decide(scenario, q_sham, crn, step)
+    before = agent.snapshot()
+    agent_w, action_w = agent.decide(scenario, q_w, crn, step)
+    after_w = agent_w.snapshot()
+    agent_sham, action_sham = agent.decide(scenario, q_sham, crn, step)
+    after_sham = agent_sham.snapshot()
     conforms_w = _conforms(agent, scenario, action_w)
     conforms_s = _conforms(agent, scenario, action_sham)
-    pre = invariance_test({"agent": agent.snapshot()}, {"agent": agent.snapshot()},
-                          allowed_divergence=())
+    check_w = invariance_test(before, after_w)
+    check_sham = invariance_test(before, after_sham)
+    pre = check_w if check_w.verdict == Verdict.FAIL else check_sham
+    if check_w.verdict != Verdict.FAIL and check_sham.verdict != Verdict.FAIL:
+        pre = Result(Verdict.PASS, None,
+                     "estado pre/post idéntico en W y sham; ambos parten del mismo snapshot", ())
     return WithdrawalPair(agent.community_id, agent.agent_id, scenario.scenario_id,
                           action_w, action_sham, conforms_w, conforms_s, pre)
 
