@@ -17,8 +17,19 @@ Invariantes:
 """
 
 from dataclasses import dataclass, field
+import copy
 
 from .ledger import digest
+
+
+@dataclass(frozen=True)
+class ExperienceRecord:
+    """Registro estructurado de una experiencia propia, no inferido del relato."""
+    scenario_id: str
+    conditions: tuple[str, ...]
+    available_actions: tuple[str, ...]
+    selected_action: str
+    consequence: str | None
 
 
 @dataclass(frozen=True)
@@ -27,7 +38,7 @@ class MEntradas:
     delivered: tuple[dict, ...] = ()
 
     def receive(self, payload: dict) -> "MEntradas":
-        return MEntradas(self.delivered + (dict(payload),))
+        return MEntradas(self.delivered + (copy.deepcopy(payload),))
 
     def digest(self) -> str:
         return digest({"kind": "M_entradas", "delivered": list(self.delivered)})
@@ -37,31 +48,38 @@ class MEntradas:
 class MTrayectoria:
     """Estado DERIVADO de la trayectoria: conteos, rasgos registrados,
     narrativas elaboradas. `basal()` es el estado sustituible (E2)."""
-    registered_traits: frozenset[tuple[str, str]] = frozenset()
+    registered_traits: tuple[tuple[int, str, str], ...] = ()
     observed_consequences: int = 0
     actions_taken: int = 0
     elaborations: tuple[str, ...] = ()  # digests de R_elab producidas
+    experiences: tuple[ExperienceRecord, ...] = ()
 
     def with_trait(self, trait: tuple[str, str]) -> "MTrayectoria":
-        return MTrayectoria(self.registered_traits | {trait},
+        return MTrayectoria(self.registered_traits + ((len(self.registered_traits) + 1, trait[0], trait[1]),),
                             self.observed_consequences, self.actions_taken,
-                            self.elaborations)
+                            self.elaborations, self.experiences)
 
     def with_consequence(self) -> "MTrayectoria":
         return MTrayectoria(self.registered_traits,
                             self.observed_consequences + 1,
-                            self.actions_taken, self.elaborations)
+                            self.actions_taken, self.elaborations, self.experiences)
 
     def with_action(self) -> "MTrayectoria":
         return MTrayectoria(self.registered_traits,
                             self.observed_consequences,
-                            self.actions_taken + 1, self.elaborations)
+                            self.actions_taken + 1, self.elaborations, self.experiences)
 
     def with_elaboration(self, digest_: str) -> "MTrayectoria":
         return MTrayectoria(self.registered_traits,
                             self.observed_consequences,
                             self.actions_taken,
-                            self.elaborations + (digest_,))
+                            self.elaborations + (digest_,), self.experiences)
+
+    def with_experience(self, record: ExperienceRecord) -> "MTrayectoria":
+        return MTrayectoria(self.registered_traits,
+                            self.observed_consequences + (1 if record.consequence else 0),
+                            self.actions_taken + 1, self.elaborations,
+                            self.experiences + (record,))
 
     def basal(self) -> "MTrayectoria":
         """Estado basal/ablacionado para la intervención contrafactual."""
@@ -70,10 +88,16 @@ class MTrayectoria:
     def digest(self) -> str:
         return digest({
             "kind": "M_trayectoria",
-            "registered_traits": sorted(self.registered_traits),
+            "registered_traits": [list(x) for x in self.registered_traits],
             "observed_consequences": self.observed_consequences,
             "actions_taken": self.actions_taken,
             "elaborations": list(self.elaborations),
+            "experiences": [
+                {"scenario_id": x.scenario_id, "conditions": list(x.conditions),
+                 "available_actions": list(x.available_actions),
+                 "selected_action": x.selected_action, "consequence": x.consequence}
+                for x in self.experiences
+            ],
         })
 
 
