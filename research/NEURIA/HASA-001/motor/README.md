@@ -111,12 +111,12 @@ imposibilidad es una LIMITACIÓN DECLARADA, no un defecto. Ver `STATUS.md`.
 
 - **A1:** `MEntradas.receive()` aplica `copy.deepcopy` al payload para impedir
   que mutaciones posteriores de estructuras anidadas alteren el estado recibido.
-- **A2:** W y sham registran snapshots antes y después de cada decisión. La
-  prueba adversarial usa un agente que muta estado al decidir; debe producir
+- **A2:** W y sham parten de copias profundas independientes del mismo snapshot basal;
+  se registran snapshots pre/post. La prueba adversarial usa un agente que muta estado al decidir; debe producir
   `FAIL/INVARIANCE_VIOLATED`.
 - **A3:** `N_ADOPTADA` no se emite automáticamente. `_accept_rule` exige un
-  registro de experiencia con consecuencia observada, acción candidata
-  disponible y condición/alcance compatibles. Esto es una relación estructural
+  registro de experiencia con consecuencia observada, acción candidata disponible y distinta de la acción
+  ejecutada, y condición/alcance compatibles. Esto es una relación estructural
   codificada, NO comprensión semántica ni prueba causal del significado.
 - **A4:** los rasgos de `M_trayectoria` conservan secuencia y duplicados.
   `O_sym` y `R_elab` resuelven cada campo usando el registro de mayor secuencia.
