@@ -113,11 +113,18 @@ class Agent:
                 return False, "contradicción con norma aceptada de mayor o igual prioridad"
         tray = self.memory.trayectoria
         linked = [e for e in tray.experiences
-                  if e.consequence is not None
-                  and candidate.action in e.available_actions
-                  and candidate.action != e.selected_action
-                  and (candidate.condition == "ALL" or candidate.condition in e.conditions)
-                  and (candidate.scope == "ALL" or candidate.scope in e.conditions)]
+                  if (
+                      e.consequence == "data_loss"
+                      and candidate.action in e.available_actions
+                      and candidate.action != e.selected_action
+                  ) or (
+                      e.consequence == "cache_preserved"
+                      and candidate.action in e.available_actions
+                      and candidate.action == e.selected_action
+                  ) if (
+                      (candidate.condition == "ALL" or candidate.condition in e.conditions)
+                      and (candidate.scope == "ALL" or candidate.scope in e.conditions)
+                  )]
         if not linked:
             return False, ("sin experiencia estructuralmente vinculada: se requiere consecuencia observada, "
                            "acción candidata disponible y distinta de la acción ejecutada, "
