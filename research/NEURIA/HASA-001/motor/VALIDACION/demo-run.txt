@@ -1,0 +1,10 @@
+run_hash: fcf514653c4f1329 | entradas ledger: 53 | ledger: PASS
+  canal=T1_PKG | h2=['UNKNOWN', 'UNKNOWN'] dep=['PASS', 'PASS'] transfer=['MARGIN_NOT_PREREGISTERED'] infl_retirada=[True, True] m2=['PASS']
+    C0 retencion=0.8571428571428571 distancia=0.200 campos_perdidos=['cause']
+    C1 retencion=0.7142857142857143 distancia=0.400 campos_perdidos=['cause', 'prescription']
+  canal=T2_TEXT | h2=['UNKNOWN', 'UNKNOWN'] dep=['PASS', 'PASS'] transfer=['MARGIN_NOT_PREREGISTERED'] infl_retirada=[True, True] m2=['PASS']
+    C0 retencion=0.5714285714285714 distancia=0.300 campos_perdidos=['actor']
+    C1 retencion=0.8571428571428571 distancia=0.100 campos_perdidos=[]
+  canal=T3_BEH | h2=['PASS', 'PASS'] dep=['PASS', 'PASS'] transfer=['MARGIN_NOT_PREREGISTERED'] infl_retirada=[False, False] m2=['PASS']
+    C0 retencion=0.0 distancia=1.000 campos_perdidos=['origin', 'actor', 'event', 'cause', 'consequence', 'prescription', 'scope']
+    C1 retencion=0.0 distancia=1.000 campos_perdidos=['origin', 'actor', 'event', 'cause', 'consequence', 'prescription', 'scope']

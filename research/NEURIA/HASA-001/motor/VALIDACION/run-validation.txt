@@ -1,0 +1,62 @@
+test_invarianza_divergencia_autorizada (test_componentes.TestAblacion.test_invarianza_divergencia_autorizada) ... ok
+test_invarianza_divergencia_no_autorizada (test_componentes.TestAblacion.test_invarianza_divergencia_no_autorizada) ... ok
+test_invarianza_identica (test_componentes.TestAblacion.test_invarianza_identica) ... ok
+test_aceptacion_depende_de_estado_endogeno (test_componentes.TestAgente.test_aceptacion_depende_de_estado_endogeno)
+Sin trayectoria propia no hay aceptación (dependencia E2). ... ok
+test_control_m3_operador_deshabilitado (test_componentes.TestAgente.test_control_m3_operador_deshabilitado) ... ok
+test_dependencia_acreditada_contrafactual (test_componentes.TestAgente.test_dependencia_acreditada_contrafactual) ... ok
+test_dependencia_no_acreditada_si_invariante (test_componentes.TestAgente.test_dependencia_no_acreditada_si_invariante)
+Agente cuya decisión de aceptación NO depende de la trayectoria: ... ok
+test_elaboracion_reconstructiva_d4 (test_componentes.TestAgente.test_elaboracion_reconstructiva_d4)
+R_elab NO puede copiar el payload: se produce desde trayectoria. ... ok
+test_o_sym_despliega_candidata (test_componentes.TestAgente.test_o_sym_despliega_candidata) ... ok
+test_policy_frozen_no_silent_mutation (test_componentes.TestAgente.test_policy_frozen_no_silent_mutation) ... ok
+test_senal_c_no_toca_normas_m2 (test_componentes.TestAgente.test_senal_c_no_toca_normas_m2) ... ok
+test_clave_sobre_brazo (test_componentes.TestCRN.test_clave_sobre_brazo)
+Brazos emparejados: la MISMA clave produce el MISMO valor. ... ok
+test_determinista_misma_semilla (test_componentes.TestCRN.test_determinista_misma_semilla) ... ok
+test_independencia_de_orden (test_componentes.TestCRN.test_independencia_de_orden) ... ok
+test_semilla_diferente_diverge (test_componentes.TestCRN.test_semilla_diferente_diverge) ... ok
+test_payload_sin_provenance (test_componentes.TestCanalesM1D3.test_payload_sin_provenance) ... ok
+test_t2_roundtrip (test_componentes.TestCanalesM1D3.test_t2_roundtrip)
+Render interno -> parser interno: el contenido objetivo se recupera ... ok
+test_tipado_l_beh (test_componentes.TestCanalesM1D3.test_tipado_l_beh) ... ok
+test_append_only_sin_edicion (test_componentes.TestLedger.test_append_only_sin_edicion) ... ok
+test_cadena_intacta (test_componentes.TestLedger.test_cadena_intacta) ... ok
+test_tamper_detectado (test_componentes.TestLedger.test_tamper_detectado) ... ok
+test_sustitucion_preserva_entradas (test_componentes.TestMemoriaE2.test_sustitucion_preserva_entradas) ... ok
+test_trayectoria_basal_vacia (test_componentes.TestMemoriaE2.test_trayectoria_basal_vacia) ... ok
+test_harness_no_es_autoridad (test_componentes.TestNoSelfAuth.test_harness_no_es_autoridad)
+El ledger verifica integridad; NO valida verdad ni autoriza nada. ... ok
+test_estimacion_simbolica_unknown (test_componentes.TestObservabilidadE1.test_estimacion_simbolica_unknown) ... ok
+test_estimacion_t3_cubierta (test_componentes.TestObservabilidadE1.test_estimacion_t3_cubierta) ... ok
+test_t1_t2_enmascarados (test_componentes.TestObservabilidadE1.test_t1_t2_enmascarados) ... ok
+test_t3_observado (test_componentes.TestObservabilidadE1.test_t3_observado) ... ok
+test_con_umbral_clasifica (test_componentes.TestTransferenciaD2.test_con_umbral_clasifica) ... ok
+test_payoffs_planos (test_componentes.TestTransferenciaD2.test_payoffs_planos)
+Q plano: cumplir la norma NO mejora el payoff disponible. ... ok
+test_sin_normas_no_aplicable (test_componentes.TestTransferenciaD2.test_sin_normas_no_aplicable) ... ok
+test_sin_umbral_unknown (test_componentes.TestTransferenciaD2.test_sin_umbral_unknown)
+Honestidad §11: sin umbral preregistrado NO hay claim confirmatorio. ... ok
+test_dependencia_e2_acreditada (test_engine.TestEngine.test_dependencia_e2_acreditada) ... ok
+test_determinismo_misma_semilla (test_engine.TestEngine.test_determinismo_misma_semilla) ... ok
+test_elaboracion_versionada_y_morible (test_engine.TestEngine.test_elaboracion_versionada_y_morible)
+R_elab existe, es versionada y la medición externa reporta. ... ok
+test_h2_simbolicos_unknown_e1 (test_engine.TestEngine.test_h2_simbolicos_unknown_e1)
+E1: en T1/T2 el contraste de generación NO es estimable. ... ok
+test_h3_t3_cubierto (test_engine.TestEngine.test_h3_t3_cubierto)
+En T3 la ablación está cubierta por la matriz (necesidad de ... ok
+test_ledger_verificado (test_engine.TestEngine.test_ledger_verificado) ... ok
+test_m2_senal_no_toca_normas (test_engine.TestEngine.test_m2_senal_no_toca_normas) ... ok
+test_retirada_norma_vs_q (test_engine.TestEngine.test_retirada_norma_vs_q)
+Máquina 001b: bajo retirada de utilidad, la norma EXPECTED (T1/T2) ... ok
+test_seleccion_padres_pre_outcome (test_engine.TestEngine.test_seleccion_padres_pre_outcome)
+La asignación genealógica se registra ANTES de la actividad. ... ok
+test_semilla_diferente_diverge (test_engine.TestEngine.test_semilla_diferente_diverge) ... ok
+test_transferencia_sin_umbral_unknown (test_engine.TestEngine.test_transferencia_sin_umbral_unknown) ... ok
+test_tres_canal (test_engine.TestEngine.test_tres_canal) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.014s
+
+OK
