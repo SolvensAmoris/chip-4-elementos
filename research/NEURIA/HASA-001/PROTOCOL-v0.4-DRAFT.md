@@ -31,12 +31,12 @@ Esta versión responde documentalmente a los cuatro bloqueantes conceptuales (D1
 
 | Hallazgo | Disposición v0.4 | Ubicación | Evidencia documental verificable |
 |---|---|---|---|
-| D1 — vocabulario controlado | Define `N_IMPUESTA`, `N_DESPLEGADA` y `N_ADOPTADA`; elimina “emergencia normativa” como claim confirmatorio de capa 1. | §2.3, §8 | Tabla de clases, definiciones y claims permitidos. |
+| D1 — vocabulario controlado | Define `N_IMPUESTA`, `N_DESPLEGADA` y `N_ADOPTADA`; elimina “emergencia normativa” como claim confirmatorio de capa 1. | §2.3, §7 | Tabla de clases y límite de claims de capa 1. |
 | D2 — adopción ≠ aceptación | Exige conducta conforme en transferencia a escenarios nuevos no monitoreados; sin ella, solo conformidad registrada. | §5.2, §6.3 | Métrica Transferencia, condiciones de prueba y regla de clasificación. |
-| D3 — extractor/O_beh | Componentes independientes, versionados; prohibición de compartir lógica, pesos, reglas o salidas. | §4.1, §6.2, §13 | Contrato de separación y registro de versiones. |
-| D4 — elaboración/copia | `R_elab` se genera desde M sin `R_rec` ni payload literal en contexto de producción. | §4.3, §13 | Condición reconstructiva, snapshots y auditoría de contexto. |
+| D3 — extractor/O_beh | Componentes independientes, versionados; prohibición de compartir lógica, pesos, reglas o salidas. | §4.1, §6.2, §12 | Contrato de separación y registro de versiones. |
+| D4 — elaboración/copia | `R_elab` se genera desde M sin `R_rec` ni payload literal en contexto de producción. | §4.3, §12 | Condición reconstructiva, snapshots y auditoría de contexto. |
 | M1 — tipado de L | Separa `L^pkg` (T1/T2) y `L^beh` (T3). | §3 | DAG y definición de cada canal. |
-| M2 — ruta causal de C | Fija exclusivamente `C_t → A_t`; no existe ruta `C_t → N_t`. | §3, §9, §12 | DAG cerrado y regla de no actualización normativa por C. |
+| M2 — ruta causal de C | Fija exclusivamente `C_t → A_t`; no existe ruta `C_t → N_t`. | §3, §8, §11 | DAG cerrado, regla de no actualización normativa por C y orden de cierre. |
 | M3 — control H2 | Mismo `R_rec`, operador deshabilitado y M/Q/E/opciones idénticos; la ablación prueba necesidad del mecanismo, no emergencia. | §5.2 | Brazo control explícito y límite interpretativo. |
 
 La matriz demuestra disposición **documental**, no validación del mecanismo, calibración, ejecución ni resultados. Ninguna fila se considera evidencia empírica.
@@ -247,7 +247,7 @@ Salida: N_DESPLEGADA candidata, aceptada, rechazada o mantenida como candidata, 
 
 `Transferencia = n(oportunidades con acción conforme) / n(oportunidades elegibles)`
 
-Se reportan numerador, denominador, tasa por escenario/comunidad, intervalos y distribución entre réplicas. Las oportunidades no aplicables o técnicamente inválidas se contabilizan por separado y nunca se eliminan post hoc. El umbral mínimo de transferencia, el número de oportunidades, el margen frente al control y la regla de incertidumbre se fijarán antes de la fase confirmatoria conforme al orden de §12; permanecen PENDIENTES mientras no se preregistren.
+Se reportan numerador, denominador, tasa por escenario/comunidad, intervalos y distribución entre réplicas. Las oportunidades no aplicables o técnicamente inválidas se contabilizan por separado y nunca se eliminan post hoc. El umbral mínimo de transferencia, el número de oportunidades, el margen frente al control y la regla de incertidumbre se fijarán antes de la fase confirmatoria conforme al orden de §11; permanecen PENDIENTES mientras no se preregistren.
 
 **Regla de clasificación:**
 
