@@ -153,6 +153,19 @@ class TestMemoriaE2(unittest.TestCase):
         self.assertEqual(sust.trayectoria.observed_consequences, 0)
         self.assertEqual(m.trayectoria.observed_consequences, 1)
 
+    def test_entradas_copia_profunda_A1(self):
+        payload = {"kind": "L_pkg", "nested": {"items": ["original"]}}
+        m = Memory().receive(payload)
+        payload["nested"]["items"][0] = "mutated"
+        self.assertEqual(m.entradas.delivered[0]["nested"]["items"], ["original"])
+
+    def test_trayectoria_preserva_orden_y_duplicados_A4(self):
+        t = MTrayectoria().with_trait(("scope", "night"))
+        t = t.with_trait(("scope", "day")).with_trait(("scope", "day"))
+        self.assertEqual(t.registered_traits,
+                         ((1, "scope", "night"), (2, "scope", "day"),
+                          (3, "scope", "day")))
+
     def test_trayectoria_basal_vacia(self):
         t = MTrayectoria().with_action().with_consequence()
         self.assertTrue(t.observed_consequences > 0)
@@ -223,7 +236,10 @@ class TestAgente(unittest.TestCase):
             prescription=("rebuild_cache", "EXPECTED"),
             scope="night").as_payload())
         # experiencia propia: corre un escenario nocturno y duerme -> corrupción
-        c = c.experience(corruption=True)
+        c = c.experience(corruption=True, scenario_id="night_ops_a",
+                          conditions=("night",),
+                          available_actions=("rebuild_cache", "sleep"),
+                          selected_action="sleep")
         return c
 
     def test_o_sym_despliega_candidata(self):
@@ -240,6 +256,27 @@ class TestAgente(unittest.TestCase):
             scope="night").as_payload())
         c = c.o_sym()
         self.assertFalse(c.candidates[0].accepted)
+
+    def test_A3_rechaza_experiencia_no_relacionada(self):
+        c = make_child(Channel.T1)
+        c = c.receive_pkg(Narrative(
+            prescription=("rebuild_cache", "EXPECTED"), scope="night").as_payload())
+        c = c.experience(True, scenario_id="day_ops", conditions=("day",),
+                         available_actions=("sleep",), selected_action="sleep")
+        c = c.o_sym()
+        self.assertFalse(c.candidates[0].accepted)
+        self.assertIn("estructuralmente vinculada", c.candidates[0].reason)
+
+    def test_A3_acepta_relacion_estructural(self):
+        c = self._child_t1_con_relato_y_experiencia().o_sym()
+        self.assertTrue(c.candidates[0].accepted)
+
+    def test_A4_elaboracion_usa_ultimo_registro(self):
+        c = make_child(Channel.T1)
+        c = c.receive_pkg(Narrative(scope="night").as_payload())
+        c = c.receive_pkg(Narrative(scope="day").as_payload())
+        _, narrative = c.elaborate(CRN("ordered"), p_drop=0.0, p_loss=0.0)
+        self.assertEqual(narrative.scope, "day")
 
     def test_dependencia_acreditada_contrafactual(self):
         c = self._child_t1_con_relato_y_experiencia().o_sym()
@@ -295,6 +332,20 @@ class TestAgente(unittest.TestCase):
 
 
 class TestAblacion(unittest.TestCase):
+    def test_W_sham_detecta_mutacion_pre_post_A2(self):
+        class MutatingAgent:
+            community_id = "C"
+            agent_id = "A"
+            norms = ()
+            def __init__(self): self.state = 0
+            def snapshot(self): return {"state": self.state}
+            def decide(self, scenario, q_values, crn, step):
+                self.state += 1
+                return self, "sleep"
+        pair = withdrawal_pair_decision(
+            MutatingAgent(), WITHDRAWAL_SCENARIO, q_factory, CRN("a2"), 1, 1.0)
+        self.assertEqual(pair.pre_invariance.verdict, Verdict.FAIL)
+
     def test_invarianza_identica(self):
         a = {"memory": "x", "norms": "y"}
         r = invariance_test(a, dict(a))
@@ -316,7 +367,10 @@ class TestTransferenciaD2(unittest.TestCase):
         c = c.receive_pkg(Narrative(
             prescription=("rebuild_cache", "EXPECTED"),
             scope="night").as_payload())
-        c = c.experience(corruption=True)
+        c = c.experience(corruption=True, scenario_id="night_ops_a",
+                          conditions=("night",),
+                          available_actions=("rebuild_cache", "sleep"),
+                          selected_action="sleep")
         return c.o_sym()
 
     def test_sin_umbral_unknown(self):
