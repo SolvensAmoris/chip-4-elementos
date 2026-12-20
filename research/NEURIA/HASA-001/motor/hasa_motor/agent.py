@@ -86,14 +86,15 @@ class Agent:
     def experience(self, corruption: bool, scenario_id: str = "",
                     conditions: tuple[str, ...] = (),
                     available_actions: tuple[str, ...] = (),
-                    selected_action: str = "") -> "Agent":
+                    selected_action: str = "",
+                    consequence: str | None = None) -> "Agent":
         """Registra contexto observado explícitamente; sin contexto no sustenta A3."""
         record = ExperienceRecord(
             scenario_id=scenario_id,
             conditions=tuple(conditions),
             available_actions=tuple(available_actions),
             selected_action=selected_action,
-            consequence="data_loss" if corruption else None)
+            consequence=consequence or ("data_loss" if corruption else None))
         tray = self.memory.trayectoria.with_experience(record)
         return replace(self, memory=Memory(self.memory.entradas, tray))
 
