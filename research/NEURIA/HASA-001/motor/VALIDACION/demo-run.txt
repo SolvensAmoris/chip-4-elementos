@@ -1,3 +1,7 @@
+# Demo y determinismo — hasa_motor v0.1.1
+# Fecha: 2026-12-20T04:38:56Z | Python 3.14.9 | Linux 6.12.122-fly
+# Comando (corregido, H2): PYTHONPATH=. python3 VALIDACION/demo_resumen.py
+#
 run_hash: fcf514653c4f1329 | entradas ledger: 53 | ledger: PASS
   canal=T1_PKG | h2=['UNKNOWN', 'UNKNOWN'] dep=['PASS', 'PASS'] transfer=['MARGIN_NOT_PREREGISTERED'] infl_retirada=[True, True] m2=['PASS']
     C0 retencion=0.8571428571428571 distancia=0.200 campos_perdidos=['cause']
@@ -8,3 +12,9 @@ run_hash: fcf514653c4f1329 | entradas ledger: 53 | ledger: PASS
   canal=T3_BEH | h2=['PASS', 'PASS'] dep=['PASS', 'PASS'] transfer=['MARGIN_NOT_PREREGISTERED'] infl_retirada=[False, False] m2=['PASS']
     C0 retencion=0.0 distancia=1.000 campos_perdidos=['origin', 'actor', 'event', 'cause', 'consequence', 'prescription', 'scope']
     C1 retencion=0.0 distancia=1.000 campos_perdidos=['origin', 'actor', 'event', 'cause', 'consequence', 'prescription', 'scope']
+
+# Dos ejecuciones independientes (procesos separados):
+ejec_A: fcf514653c4f132907e6dbf7c80647e19d360b46ec6ae6f79e10a3b9b8ade918
+ejec_B: fcf514653c4f132907e6dbf7c80647e19d360b46ec6ae6f79e10a3b9b8ade918
+DETERMINISMO: CONFIRMADO — hash identico en ambas ejecuciones
+# Coincide con run_hash de v0.1: SI (H1 no altera el contenido de la cadena)

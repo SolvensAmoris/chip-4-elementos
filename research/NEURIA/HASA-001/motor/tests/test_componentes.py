@@ -75,6 +75,71 @@ class TestLedger(unittest.TestCase):
             _ = l.delete  # no existe API de borrado
 
 
+class TestLedgerInmutabilidadH1(unittest.TestCase):
+    """H1 (v0.1.1): la interfaz pública no permite mutar el registro por
+    referencia. `entries` y `append` devuelven copias defensivas profundas;
+    `tamper` conserva su función adversarial exclusivamente para pruebas."""
+
+    def _ledger_dos_entradas(self) -> Ledger:
+        l = Ledger()
+        l.append("cfg", {"a": 1}, "HARNESS", 0)
+        l.append("act", {"b": {"c": 2}}, "A0", 1)
+        return l
+
+    def test_mutar_vista_entries_no_muta_registro(self):
+        l = self._ledger_dos_entradas()
+        vista = l.entries
+        vista[0]["payload"]["a"] = 999
+        vista[1]["kind"] = "hack"
+        self.assertEqual(l.entries[0]["payload"], {"a": 1})
+        self.assertEqual(l.entries[1]["kind"], "act")
+        self.assertEqual(l.verify().verdict, Verdict.PASS)
+
+    def test_mutar_payload_original_tras_append_no_muta_registro(self):
+        l = Ledger()
+        payload = {"cfg": {"seed": "s1"}}
+        l.append("cfg", payload, "HARNESS", 0)
+        payload["cfg"]["seed"] = "evil"
+        payload["extra"] = True
+        self.assertEqual(l.entries[0]["payload"], {"cfg": {"seed": "s1"}})
+        self.assertEqual(l.verify().verdict, Verdict.PASS)
+
+    def test_mutar_entrada_devuelta_por_append_no_muta_registro(self):
+        l = Ledger()
+        e = l.append("cfg", {"a": 1}, "HARNESS", 0)
+        e["payload"]["a"] = 999
+        e["kind"] = "hack"
+        self.assertEqual(l.entries[0]["payload"], {"a": 1})
+        self.assertEqual(l.entries[0]["kind"], "cfg")
+        self.assertEqual(l.verify().verdict, Verdict.PASS)
+
+    def test_cadena_intacta_tras_mutaciones_externas(self):
+        l = self._ledger_dos_entradas()
+        for e in l.entries:
+            e["payload"]["a"] = 999
+        r = l.verify()
+        self.assertEqual(r.verdict, Verdict.PASS)
+        self.assertIn("2 entradas", r.detail)
+        self.assertEqual(len(l.entries), 2)
+
+    def test_tamper_sigue_corrompiendo_para_pruebas(self):
+        """`tamper` conserva su función adversarial: corrompe el registro
+        real SIN rehashear y `verify` lo detecta."""
+        l = self._ledger_dos_entradas()
+        l.tamper("E000001", "payload", {"b": 999})
+        r = l.verify()
+        self.assertEqual(r.verdict, Verdict.FAIL)
+        self.assertEqual(r.reason, Reason.INVARIANCE_VIOLATED)
+
+    def test_copias_aisladas_entre_lecturas(self):
+        """Dos lecturas de `entries` no comparten objetos entre sí."""
+        l = self._ledger_dos_entradas()
+        v1, v2 = l.entries, l.entries
+        self.assertIsNot(v1[0], v2[0])
+        v1[0]["payload"]["a"] = 999
+        self.assertEqual(v2[0]["payload"], {"a": 1})
+
+
 class TestMemoriaE2(unittest.TestCase):
     """E2: la intervención sustituye SOLO M_trayectoria; entradas intactas."""
     def test_sustitucion_preserva_entradas(self):

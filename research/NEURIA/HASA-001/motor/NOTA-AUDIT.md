@@ -19,3 +19,17 @@ clasificación `IMPLEMENTED_AND_TESTED`, `IMPLEMENTED_UNVERIFIED`, `DESIGNED_ONL
 Si el revisor necesita un desglose componente por componente más fino que el del
 README, debe solicitarse como documento nuevo; no existe una versión previa
 recuperable.
+
+## Actualización v0.1.1
+
+La revisión externa del artefacto v0.1 produjo dos hallazgos, corregidos en
+v0.1.1 sin alterar ningún otro módulo:
+
+- **H1** — mutabilidad del ledger por referencia (`hasa_motor/ledger.py`);
+  corregido con copias defensivas profundas; 6 pruebas nuevas
+  (`TestLedgerInmutabilidadH1`).
+- **H2** — comando de ejecución del demo no reproducible desde el repo
+  (`VALIDACION/COMANDOS.md`); corregido y ejecutado realmente.
+
+Esta nota NO declara la auditoría adversarial de v0.1.1 completada: no lo
+está. `audit/COMPONENTS.md` sigue sin existir y no se fabricó.

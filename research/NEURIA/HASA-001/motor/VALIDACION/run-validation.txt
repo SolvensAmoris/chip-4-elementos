@@ -1,3 +1,7 @@
+# Corrida de validación — hasa_motor v0.1.1
+# Fecha: 2026-12-20T04:38:56Z | Python 3.14.9 | Linux 6.12.122-fly
+# Comando: PYTHONPATH=. python3 -m unittest discover -s tests -v
+#
 test_invarianza_divergencia_autorizada (test_componentes.TestAblacion.test_invarianza_divergencia_autorizada) ... ok
 test_invarianza_divergencia_no_autorizada (test_componentes.TestAblacion.test_invarianza_divergencia_no_autorizada) ... ok
 test_invarianza_identica (test_componentes.TestAblacion.test_invarianza_identica) ... ok
@@ -24,6 +28,14 @@ test_tipado_l_beh (test_componentes.TestCanalesM1D3.test_tipado_l_beh) ... ok
 test_append_only_sin_edicion (test_componentes.TestLedger.test_append_only_sin_edicion) ... ok
 test_cadena_intacta (test_componentes.TestLedger.test_cadena_intacta) ... ok
 test_tamper_detectado (test_componentes.TestLedger.test_tamper_detectado) ... ok
+test_cadena_intacta_tras_mutaciones_externas (test_componentes.TestLedgerInmutabilidadH1.test_cadena_intacta_tras_mutaciones_externas) ... ok
+test_copias_aisladas_entre_lecturas (test_componentes.TestLedgerInmutabilidadH1.test_copias_aisladas_entre_lecturas)
+Dos lecturas de `entries` no comparten objetos entre sí. ... ok
+test_mutar_entrada_devuelta_por_append_no_muta_registro (test_componentes.TestLedgerInmutabilidadH1.test_mutar_entrada_devuelta_por_append_no_muta_registro) ... ok
+test_mutar_payload_original_tras_append_no_muta_registro (test_componentes.TestLedgerInmutabilidadH1.test_mutar_payload_original_tras_append_no_muta_registro) ... ok
+test_mutar_vista_entries_no_muta_registro (test_componentes.TestLedgerInmutabilidadH1.test_mutar_vista_entries_no_muta_registro) ... ok
+test_tamper_sigue_corrompiendo_para_pruebas (test_componentes.TestLedgerInmutabilidadH1.test_tamper_sigue_corrompiendo_para_pruebas)
+`tamper` conserva su función adversarial: corrompe el registro ... ok
 test_sustitucion_preserva_entradas (test_componentes.TestMemoriaE2.test_sustitucion_preserva_entradas) ... ok
 test_trayectoria_basal_vacia (test_componentes.TestMemoriaE2.test_trayectoria_basal_vacia) ... ok
 test_harness_no_es_autoridad (test_componentes.TestNoSelfAuth.test_harness_no_es_autoridad)
@@ -57,6 +69,6 @@ test_transferencia_sin_umbral_unknown (test_engine.TestEngine.test_transferencia
 test_tres_canal (test_engine.TestEngine.test_tres_canal) ... ok
 
 ----------------------------------------------------------------------
-Ran 44 tests in 0.014s
+Ran 50 tests in 0.022s
 
 OK

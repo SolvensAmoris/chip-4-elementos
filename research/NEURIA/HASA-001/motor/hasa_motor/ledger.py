@@ -12,8 +12,16 @@ científica. El ledger no autoriza nada por sí mismo (NO_SELF_AUTHORIZATION).
 Inmutable por construcción: `append` solo encadena; no existe API de
 borrado ni edición. `tamper` existe EXCLUSIVAMENTE para pruebas adversariales
 de detección de corrupción.
+
+v0.1.1 (hallazgo H1 de auditoría): la interfaz pública está aislada por
+copias defensivas profundas (`copy.deepcopy`). Ni `entries` (vista) ni el
+valor devuelto por `append` comparten objetos mutables con el registro
+interno, y el payload se copia AL INGERIRLO: mutar el objeto original
+después de `append` no puede alterar el registro. `tamper` sigue mutando
+el registro interno real — es su función adversarial, solo para pruebas.
 """
 
+import copy
 import hashlib
 import json
 from typing import Any
@@ -44,18 +52,23 @@ class Ledger:
 
     @property
     def entries(self) -> tuple[dict, ...]:
-        return tuple(self._entries)
+        """Vista con copia defensiva profunda (H1): mutarla no muta el registro."""
+        return tuple(copy.deepcopy(e) for e in self._entries)
 
     def append(self, kind: str, payload: dict, actor: str, step: int) -> dict:
         entry_id = f"E{self._counter:06d}"
         prev = self.head_hash
+        # H1: copia defensiva profunda a la ingesta — el llamador no puede
+        # mutar el registro vía el payload original después de append.
+        payload = copy.deepcopy(payload)
         body = {"id": entry_id, "kind": kind, "actor": actor, "step": step,
                 "payload": payload, "prev_hash": prev}
         entry = dict(body, entry_hash=digest(body))
         self._entries.append(entry)
         self._index[entry_id] = entry
         self._counter += 1
-        return entry
+        # H1: la entrada devuelta es copia profunda — mutarla no muta el registro.
+        return copy.deepcopy(entry)
 
     def verify(self) -> Result:
         """Verificación de cadena: contenido == hash declarado, prev enlazado."""
