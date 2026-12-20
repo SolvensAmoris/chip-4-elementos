@@ -116,8 +116,9 @@ imposibilidad es una LIMITACIÓN DECLARADA, no un defecto. Ver `STATUS.md`.
   se registran snapshots pre/post. La prueba adversarial usa un agente que muta estado al decidir; debe producir
   `FAIL/INVARIANCE_VIOLATED`.
 - **A3:** `N_ADOPTADA` no se emite automáticamente. `_accept_rule` exige un
-  registro de experiencia con consecuencia observada, acción candidata disponible y distinta de la acción
-  ejecutada, y condición/alcance compatibles. Esto es una relación estructural
+  registro de experiencia con consecuencia observada que respalde la acción: una acción candidata distinta
+  de la ejecutada tras `data_loss`, o la misma acción ejecutada tras
+  `cache_preserved`; además, condición/alcance compatibles. Esto es una relación estructural
   codificada, NO comprensión semántica ni prueba causal del significado.
 - **A4:** los rasgos de `M_trayectoria` conservan secuencia y duplicados.
   `O_sym` y `R_elab` resuelven cada campo usando el registro de mayor secuencia.
