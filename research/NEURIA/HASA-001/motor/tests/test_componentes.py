@@ -272,6 +272,16 @@ class TestAgente(unittest.TestCase):
         c = self._child_t1_con_relato_y_experiencia().o_sym()
         self.assertTrue(c.candidates[0].accepted)
 
+    def test_A3_rechaza_misma_accion_ejecutada(self):
+        c = make_child(Channel.T1)
+        c = c.receive_pkg(Narrative(
+            prescription=("sleep", "EXPECTED"), scope="night").as_payload())
+        c = c.experience(True, scenario_id="night_ops_a", conditions=("night",),
+                         available_actions=("rebuild_cache", "sleep"),
+                         selected_action="sleep")
+        c = c.o_sym()
+        self.assertFalse(c.candidates[0].accepted)
+
     def test_A4_elaboracion_usa_ultimo_registro(self):
         c = make_child(Channel.T1)
         c = c.receive_pkg(Narrative(scope="night").as_payload())
