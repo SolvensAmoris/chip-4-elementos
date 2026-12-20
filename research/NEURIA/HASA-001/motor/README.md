@@ -30,7 +30,7 @@ Ejecutar el demo produce registros de trazabilidad, no datos científicos.
 | Ledger append-only SHA-256 (`ledger.py`) | sí | `TestLedger` (adversarial de tamper) + `TestLedgerInmutabilidadH1` (v0.1.1) | `IMPLEMENTED_AND_TESTED` |
 | Partición M = M_entradas ⊕ M_trayectoria (`memory.py`, **resuelve E2**) | sí | `TestMemoriaE2` | `IMPLEMENTED_AND_TESTED` |
 | Canales tipados L^pkg / L^beh (`channels.py`, **M1**) | sí | `TestCanalesM1D3` | `IMPLEMENTED_AND_TESTED` |
-| Matriz de observabilidad por brazo (`observability.py`, **resuelve E1**) | sí | `TestObservabilidadE1` | `IMPLEMENTED_AND_TESTED` |
+| Matriz de observabilidad por brazo (`observability.py`) | sí | `TestObservabilidadE1` | `IMPLEMENTED_AND_TESTED` para clasificación de observabilidad; **no implementa la cohorte de mecanismo separada exigida por v0.5 §1** |
 | Agente + O_sym/O_beh (`agent.py`, **M2/M3/D4**) | sí | `TestAgente` | `IMPLEMENTED_AND_TESTED` |
 | Retirada pareada W/sham + prueba de dependencia (`ablation.py`) | sí | `TestAblacion`, `TestEngine` | `IMPLEMENTED_AND_TESTED` |
 | Transferencia C=0, Q plano (`transfer.py`, **D2**) | sí | `TestTransferenciaD2` | `IMPLEMENTED_AND_TESTED` |
@@ -41,9 +41,10 @@ Ejecutar el demo produce registros de trazabilidad, no datos científicos.
 
 ## Resolución de hallazgos implementada
 
-- **E1** → matriz de observabilidad: brazos simbólicos enmascarados; el
-  contraste de ablación H2 en T1/T2 devuelve `UNKNOWN/SCOPE_NOT_COVERED`,
-  jamás PASS ni FAIL por cero estructural.
+- **Observabilidad por canal** → matriz de clasificación: brazos simbólicos
+  enmascarados; el contraste H2 en T1/T2 devuelve `UNKNOWN/SCOPE_NOT_COVERED`.
+  Esto NO implementa la cohorte de mecanismo separada exigida por v0.5 §1;
+  ese requisito sigue pendiente en el motor.
 - **E2** → `Memory.substitute_trayectoria`: la intervención contrafactual
   sustituye SOLO trayectoria; las entradas quedan intactas por contrato.
 - **E3** → alcance declarado: `M2` fija `C→A` exclusivo y las observaciones de
