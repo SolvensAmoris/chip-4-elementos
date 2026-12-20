@@ -123,7 +123,7 @@ La variable de transmisión se tipa por canal:
 Rutas adicionales:
 
 - `R_rec → O_sym → N_t → A_t`: producción de candidata normativa desde relato.
-- `A_observada,padre → O_beh → N_t → A_t`: producción de candidata desde conducta observada, sin reutilizar el extractor externo.
+- `A_observada,padre^{preC} → O_beh → N_t → A_t`: producción de candidata desde demostraciones conductuales congeladas antes de activar C, sin reutilizar el extractor externo.
 - `Q_t → A_t`: utilidad/recompensa instrumental.
 - `C_t → A_t`: señal social que puede modificar la elección conductual.
 - **No existe ruta `C_t → N_t`:** C no crea, acepta, rechaza, modifica ni actualiza N.
@@ -133,7 +133,7 @@ Rutas adicionales:
 - `B_t → C_t`: asignación comunitaria de conformidad.
 - `P_t → padre_t, hijo_t`: regla de emparejamiento genealógico/selección de padres.
 
-Donde U es la condición instrumental inicial; O_sym y O_beh son operadores del agente; P es el procedimiento de selección de padres. C afecta la acción mediante señal social, pero no se trata como fuente de contenido normativo. Esta decisión cierra la disyuntiva del DAG de v0.3 y evita que una respuesta a presión social se recodifique como adopción normativa. El DAG representa hipótesis del diseño, no resultados.
+Donde U es la condición instrumental inicial; O_sym y O_beh son operadores del agente; P es el procedimiento de selección de padres. C afecta la acción mediante señal social, pero no se trata como fuente de contenido normativo. Para bloquear también la ruta indirecta C→A→O_beh→N, las secuencias que O_beh puede observar para inferir candidatas deben estar congeladas antes de asignar/activar C (A_observada,padre^{preC}); O_beh no puede inferir ni actualizar N desde acciones producidas bajo C. Esta decisión cierra la disyuntiva del DAG de v0.3 y evita que una respuesta a presión social se recodifique como adopción normativa. El DAG representa hipótesis del diseño, no resultados.
 
 **Selección de padres:** en el diseño confirmatorio, los padres se seleccionarán mediante una regla exógena preregistrada (aleatoria dentro de estratos definidos antes del tratamiento) y no por retención narrativa, conformidad, recompensa ni desempeño posterior. Se fijará el número de descendientes por padre y la estructura genealógica antes de ejecutar. La asignación se registra antes de generar outcomes. Si una pregunta futura exige selección endógena por desempeño, se tratará como factor experimental separado, no como variación inadvertida. No se condicionará el análisis primario a supervivencia/selección postratamiento.
 
