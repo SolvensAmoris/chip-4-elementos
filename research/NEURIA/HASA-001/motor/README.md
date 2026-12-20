@@ -1,7 +1,7 @@
-# Motor HASA — `hasa_motor` v0.1.1
+# Motor HASA — `hasa_motor` v0.1.2
 
 Implementación de referencia del **esqueleto técnico** del motor de simulación
-para **NEURÍA · HASA-001** (protocolo `PROTOCOL-v0.4-DRAFT.md`, repo
+para **NEURÍA · HASA-001** (protocolo `PROTOCOL-v0.5-DRAFT.md`, repo
 `SolvensAmoris/chip-4-elementos`). Capa 1: agentes computacionales explícitos,
 deterministas, de tiempo discreto.
 
@@ -10,15 +10,14 @@ deterministas, de tiempo discreto.
 | Versión | Estado |
 |---|---|
 | v0.1 | Versión auditada original (ZIP `hasa-001-motor-audit-v0.1.zip`, SHA-256 `052654f5...315f`). 44 pruebas. |
-| v0.1.1 | Corrige los dos hallazgos de auditoría externa: **H1** (mutabilidad del ledger por referencia) y **H2** (comando de ejecución del demo no reproducible desde el repo). 50 pruebas. Sin cambios en los demás módulos ni en el contenido hasheado de la cadena (`run_hash` idéntico a v0.1). |
+| v0.1.1 | Corrige H1/H2 del artefacto v0.1. 50 pruebas locales reportadas. |
+| v0.1.2 | Rama de resolución A1–A4: copia profunda de entradas; snapshots pre/post W/sham; vínculo estructural experiencia-norma; rasgos de trayectoria ordenados; regresiones adversariales y CI externa añadidas. **Pendiente de ejecución CI y auditoría**. |
 
-**Ninguna de las dos versiones está auditada adversarialmente de punta a punta:
-la revisión externa de v0.1 solo cubrió el artefacto empaquetado, y v0.1.1
-queda pendiente de revisión adversarial.**
+**v0.1.2 aún no está verificada.** La rama incorpora correcciones y pruebas, pero hasta que GitHub Actions ejecute la matriz y un tercero revise el código y resultados, el estado es `IMPLEMENTED_UNVERIFIED`. No afirmar cierre de A1–A4 antes de CI verde y revisión.
 
 ## Estado
 
-`ESQUELETO_TÉCNICO` — `IMPLEMENTED_AND_TESTED` (plomería) ·
+`ESQUELETO_TÉCNICO` — `IMPLEMENTED_UNVERIFIED` (rama v0.1.2; CI pendiente) ·
 **NO es un experimento confirmatorio.** No hay márgenes, umbrales, calibración
 ni tamaño muestral congelados: todo PENDIENTE por el orden de §11 de v0.4.
 Ejecutar el demo produce registros de trazabilidad, no datos científicos.
@@ -107,3 +106,22 @@ Muralidharan et al., arXiv:2609.26481). El vocabulario deóntico
 {EXPECTED, PERMITTED, PROHIBITED} es diseñado y cerrado: ninguna salida de
 este motor puede producir una categoría normativa fuera de ese espacio, y esa
 imposibilidad es una LIMITACIÓN DECLARADA, no un defecto. Ver `STATUS.md`.
+
+## Resolución A1–A4 (v0.1.2, pendiente de verificación)
+
+- **A1:** `MEntradas.receive()` aplica `copy.deepcopy` al payload para impedir
+  que mutaciones posteriores de estructuras anidadas alteren el estado recibido.
+- **A2:** W y sham registran snapshots antes y después de cada decisión. La
+  prueba adversarial usa un agente que muta estado al decidir; debe producir
+  `FAIL/INVARIANCE_VIOLATED`.
+- **A3:** `N_ADOPTADA` no se emite automáticamente. `_accept_rule` exige un
+  registro de experiencia con consecuencia observada, acción candidata
+  disponible y condición/alcance compatibles. Esto es una relación estructural
+  codificada, NO comprensión semántica ni prueba causal del significado.
+- **A4:** los rasgos de `M_trayectoria` conservan secuencia y duplicados.
+  `O_sym` y `R_elab` resuelven cada campo usando el registro de mayor secuencia.
+  No se usa orden lexicográfico como sustituto del tiempo.
+
+La suite nueva contiene regresiones para A1–A4. La ejecución externa se define
+en `.github/workflows/hasa-motor-v012.yml` (Python 3.10–3.13). El resultado
+de CI todavía debe observarse antes de declarar resueltos los hallazgos.
