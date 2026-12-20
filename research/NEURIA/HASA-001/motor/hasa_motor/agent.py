@@ -115,11 +115,13 @@ class Agent:
         linked = [e for e in tray.experiences
                   if e.consequence is not None
                   and candidate.action in e.available_actions
+                  and candidate.action != e.selected_action
                   and (candidate.condition == "ALL" or candidate.condition in e.conditions)
                   and (candidate.scope == "ALL" or candidate.scope in e.conditions)]
         if not linked:
-            return False, ("sin experiencia estructuralmente vinculada: se requiere "
-                           "consecuencia observada, acción disponible y condición/alcance compatibles")
+            return False, ("sin experiencia estructuralmente vinculada: se requiere consecuencia observada, "
+                           "acción candidata disponible y distinta de la acción ejecutada, "
+                           "y condición/alcance compatibles")
         return True, "relación estructural experiencia-norma registrada; no implica comprensión semántica"
 
     def o_sym(self) -> "Agent":
