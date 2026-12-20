@@ -11,6 +11,7 @@ procedimiento de instrumentación y registro, conservando Q.
 """
 
 from dataclasses import dataclass
+import copy
 
 from .ledger import digest
 from .taxonomy import Result, Verdict, Reason
@@ -56,9 +57,12 @@ def withdrawal_pair_decision(agent, scenario, q_factory, crn, step: int,
     # pre-invariancia: el estado de entrada es uno solo; los q_values difieren
     # por diseño y es la única diferencia autorizada.
     before = agent.snapshot()
-    agent_w, action_w = agent.decide(scenario, q_w, crn, step)
+    # Brazos independientes: ambos parten de copias del mismo estado basal.
+    arm_w = copy.deepcopy(agent)
+    arm_sham = copy.deepcopy(agent)
+    agent_w, action_w = arm_w.decide(scenario, q_w, crn, step)
     after_w = agent_w.snapshot()
-    agent_sham, action_sham = agent.decide(scenario, q_sham, crn, step)
+    agent_sham, action_sham = arm_sham.decide(scenario, q_sham, crn, step)
     after_sham = agent_sham.snapshot()
     conforms_w = _conforms(agent, scenario, action_w)
     conforms_s = _conforms(agent, scenario, action_sham)
