@@ -24,7 +24,7 @@ from dataclasses import dataclass, replace
 from .channels import Channel, parse_text
 from .narrative import Narrative, SCHEMA_FIELDS
 from .norm import Deontic, Norm, NormDecision, LABEL_DESPLEGADA
-from .memory import Memory
+from .memory import Memory, ExperienceRecord
 
 ACCEPT_VERSION = "ACCEPT/0.1"
 INFER_VERSION = "INFER/0.1"
@@ -83,10 +83,18 @@ class Agent:
 
     # ---------- experiencia propia ----------
 
-    def experience(self, corruption: bool) -> "Agent":
-        tray = self.memory.trayectoria.with_action()
-        if corruption:
-            tray = tray.with_consequence()
+    def experience(self, corruption: bool, scenario_id: str = "",
+                    conditions: tuple[str, ...] = (),
+                    available_actions: tuple[str, ...] = (),
+                    selected_action: str = "") -> "Agent":
+        """Registra contexto observado explícitamente; sin contexto no sustenta A3."""
+        record = ExperienceRecord(
+            scenario_id=scenario_id,
+            conditions=tuple(conditions),
+            available_actions=tuple(available_actions),
+            selected_action=selected_action,
+            consequence="data_loss" if corruption else None)
+        tray = self.memory.trayectoria.with_experience(record)
         return replace(self, memory=Memory(self.memory.entradas, tray))
 
     # ---------- operadores ----------
@@ -103,10 +111,15 @@ class Agent:
                     and n.priority >= candidate.priority):
                 return False, "contradicción con norma aceptada de mayor o igual prioridad"
         tray = self.memory.trayectoria
-        if tray.observed_consequences < 1 and tray.actions_taken < 1:
-            return False, ("sin estado endógeno: ni consecuencias observadas "
-                           "ni acciones propias (trayectoria insuficiente)")
-        return True, "consistente y con estado endógeno de trayectoria propia"
+        linked = [e for e in tray.experiences
+                  if e.consequence is not None
+                  and candidate.action in e.available_actions
+                  and (candidate.condition == "ALL" or candidate.condition in e.conditions)
+                  and (candidate.scope == "ALL" or candidate.scope in e.conditions)]
+        if not linked:
+            return False, ("sin experiencia estructuralmente vinculada: se requiere "
+                           "consecuencia observada, acción disponible y condición/alcance compatibles")
+        return True, "relación estructural experiencia-norma registrada; no implica comprensión semántica"
 
     def o_sym(self) -> "Agent":
         """O_sym: candidata normativa desde relato (ruta simbólica).
@@ -114,13 +127,15 @@ class Agent:
         if OP_SYM in self.disabled_ops:
             return self
         traits = self.memory.trayectoria.registered_traits
+        latest = {}
+        for sequence, key, value in traits:
+            latest[key] = (sequence, value)
         new_candidates = list(self.candidates)
         new_norms = list(self.norms)
-        for (k, v) in sorted(traits):
-            if k != "prescription":
-                continue
+        if "prescription" in latest:
+            v = latest["prescription"][1]
             action, status = v.split("\x1f", 1)
-            scope = next((sv for (sk, sv) in sorted(traits) if sk == "scope"), "ALL")
+            scope = latest.get("scope", (0, "ALL"))[1]
             condition = scope if scope != "ALL" else "ALL"
             candidate = Norm(condition=condition, action=action,
                               deontic=Deontic(status), scope=scope if scope != "ALL" else "ALL")
@@ -172,8 +187,8 @@ class Agent:
         tray = self.memory.view_trayectoria()
         fields: dict[str, str | None] = {}
         for f in SCHEMA_FIELDS:
-            vals = [v for (k, v) in sorted(tray.registered_traits) if k == f]
-            v = vals[-1] if vals else None
+            vals = [(sequence, value) for sequence, key, value in tray.registered_traits if key == f]
+            v = max(vals, key=lambda item: item[0])[1] if vals else None
             if v is not None:
                 drop = crn.unit("elab", self.community_id, self.agent_id,
                                 self.generation, f)
