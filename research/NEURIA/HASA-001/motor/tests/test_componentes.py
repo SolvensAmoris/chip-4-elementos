@@ -18,10 +18,11 @@ from hasa_motor.observability import (ObservabilityMatrix,
 from hasa_motor.agent import Agent, PolicyParams, OP_SYM, OP_BEH
 from hasa_motor.narrative import Narrative
 from hasa_motor.norm import Deontic, Norm
-from hasa_motor.ablation import dependence_test, invariance_test
+from hasa_motor.ablation import (dependence_test, invariance_test,
+                                  withdrawal_pair_decision)
 from hasa_motor.transfer import run_transfer
 from hasa_motor.scenarios import (EXPOSURE_SCENARIOS, HELD_OUT_SCENARIOS,
-                                   q_factory)
+                                   q_factory, WITHDRAWAL_SCENARIO)
 
 
 def make_child(channel: Channel, agent_id="C0", community="TST#0") -> Agent:
