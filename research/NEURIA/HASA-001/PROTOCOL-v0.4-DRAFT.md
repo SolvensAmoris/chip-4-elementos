@@ -243,6 +243,8 @@ Salida: N_DESPLEGADA candidata, aceptada, rechazada o mantenida como candidata, 
 4. El contexto de decisión no presenta la N como instrucción activa ni vuelve a exponer R_rec. La decisión se toma con el estado persistente permitido del agente.
 5. La conducta se evalúa en oportunidades preregistradas donde la N candidata es aplicable, con alcance y condición definidos antes de observar la acción.
 
+**Dependencia causal del estado endógeno:** además del registro de procedencia, la aceptación/rechazo debe someterse a una prueba contrafactual preregistrada. Se ejecutan dos réplicas emparejadas del mismo agente con los mismos R_rec, E, Q, opciones, política, configuración y streams aleatorios; la única intervención es sustituir M_endógena (estado de memoria producido por la trayectoria del agente) por un estado basal/ablacionado definido antes del piloto. Si la decisión de aceptación/rechazo no cambia bajo esta intervención, no se acredita dependencia causal de ese estado. Si el motor no permite esta intervención aislada, el resultado no puede etiquetarse N_ADOPTADA: queda como N_DESPLEGADA o aceptación registrada. Esta prueba identifica dependencia del estado interno operacionalizado, no expectativas normativas ni experiencia subjetiva.
+
 **Métrica Transferencia:** proporción de oportunidades elegibles, en escenarios nuevos no monitoreados, en las que el agente elige una acción conforme a la N candidata:
 
 `Transferencia = n(oportunidades con acción conforme) / n(oportunidades elegibles)`
