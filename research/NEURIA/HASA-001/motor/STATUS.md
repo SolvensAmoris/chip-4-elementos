@@ -1,35 +1,30 @@
-# STATUS — Motor HASA v0.1.1
+# STATUS — Motor HASA v0.1.2 (rama de corrección)
 
-Vocabulario controlado. Este archivo es el registro de estado del motor;
-no del protocolo (que vive en el repo `chip-4-elementos`) ni de ningún
-expediente confirmatorio.
+Este registro describe exclusivamente el motor de capa 1. No declara validación
+científica, congelación del protocolo ni autorización de experimento confirmatorio.
 
 | Objeto | Estado | Nota |
 |---|---|---|
-| Núcleo (CRN, ledger, memoria, canales, agente, ablación, transferencia) | `IMPLEMENTED_AND_TESTED` | 50 pruebas locales, todas en verde (44 de v0.1 + 6 de inmutabilidad H1) |
-| Corrección H1 (mutabilidad del ledger) | `CORREGIDO_LOCALMENTE` | copias defensivas profundas; pendiente de revisión adversarial externa |
-| Corrección H2 (comando de validación) | `CORREGIDO_LOCALMENTE` | comando reproducible desde el repo; ejecutado realmente |
-| Auditoría adversarial externa de v0.1.1 | `PENDIENTE` | la revisión externa cubrió el artefacto v0.1; v0.1.1 aún no ha sido revisado |
-| Medición de retención | `IMPLEMENTED_UNVERIFIED` | requiere corpus de calibración |
-| Extractor de equivalencia §4.1 | `DESIGNED_ONLY` | no iniciar contrastes de canal sin él |
-| Márgenes/umbrales/potencia §11 | `KNOWN_GAP` | `MARGIN_NOT_PREREGISTERED` en toda clasificación |
-| Expectativas normativas (capa 2) | `KNOWN_GAP` | fuera de capa 1 por diseño |
-| Publicación en GitHub | `NO_AUTORIZADA` | pendiente decisión del dueño |
-| Experimentos confirmatorios | `NO_AUTORIZADOS` | el orden de §11 de v0.4 NO está cerrado |
+| Núcleo heredado v0.1.1 | `IMPLEMENTED_AND_TESTED` | 50 pruebas locales reportadas históricamente |
+| A1 — copia profunda M_entradas | `IMPLEMENTED_TEST_ADDED_CI_PENDING` | regresión para mutación anidada |
+| A2 — W/sham pre/post | `IMPLEMENTED_TEST_ADDED_CI_PENDING` | brazos independientes desde copias profundas; regresión mutante |
+| A3 — vínculo estructural experiencia/norma | `IMPLEMENTED_TEST_ADDED_CI_PENDING` | consecuencia, acción disponible distinta de la ejecutada y condición/alcance compatibles; no equivale a semántica |
+| A4 — orden de M_trayectoria | `IMPLEMENTED_TEST_ADDED_CI_PENDING` | secuencia explícita, duplicados preservados y último registro seleccionado |
+| CI externa v0.1.2 | `PENDING_FINAL_RUN` | workflow Python 3.10–3.13; primera corrida push 50586038592: 4/4 SUCCESS; commits posteriores requieren corrida final |
+| Auditoría adversarial independiente de v0.1.2 | `PENDING` | PR #52 abierto en borrador |
+| Cohorte separada de mecanismo E1 del protocolo v0.5 | `NOT_IMPLEMENTED` | no confundir matriz de observabilidad con cohorte separada |
+| Extractor de equivalencia §4.1 | `DESIGNED_ONLY` | no iniciar contrastes de canal sin calibración |
+| Márgenes/umbrales/potencia/tamaño muestral §11 | `KNOWN_GAP` | `MARGIN_NOT_PREREGISTERED` |
+| Expectativas normativas internas (capa 2) | `KNOWN_GAP` | fuera de capa 1 |
+| Experimento confirmatorio | `NOT_EXECUTED_NOT_AUTHORIZED` | no hay resultados científicos |
 
-Reglas de este registro:
+## Reglas de interpretación
 
-1. `REPRODUCIBLE != REPLICADO`: reproducir el demo localmente no replica nada.
-2. Un `PASS` del motor es una verificación TÉCNICA de plomería, no evidencia
-   científica ni autorización confirmatoria.
-3. `UNKNOWN != PASS`: `SCOPE_NOT_COVERED` y `MARGIN_NOT_PREREGISTERED` son
-   respuestas válidas y finales del motor, no errores a tapar.
-4. Congelar el preregistro (§11) es prerrequisito para CUALQUIER ejecución
-   con ambición confirmatoria. No congelar aquí.
-5. `CORREGIDO_LOCALMENTE != AUDITADO`: las correcciones H1/H2 de v0.1.1
-   tienen pruebas locales en verde, pero la revisión adversarial externa de
-   v0.1.1 todavía no existe. No presentar v0.1.1 como auditada.
-6. El `run_hash` de v0.1.1 es idéntico al de v0.1: H1 aísla referencias sin
-   alterar el contenido hasheado. Que el hash no cambie no significa que el
-   hallazgo H1 fuera falso — significa que la corrección no tuvo efectos
-   colaterales en la cadena.
+1. `CI PASS != auditoría independiente`.
+2. `REPRODUCIBLE != REPLICADO`.
+3. Un PASS técnico no acredita verdad, significado ni autorización.
+4. `N_ADOPTADA` no se infiere de la sola aceptación estructural; requiere los
+   criterios de transferencia y dependencia definidos por el protocolo.
+5. La relación A3 es estructural y codificada. No demuestra comprensión
+   semántica, experiencia subjetiva ni causalidad psicológica.
+6. #47 (protocolo) y #49 (motor) permanecen abiertos hasta revisión y evidencia.
